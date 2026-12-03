@@ -73,5 +73,17 @@ const suite = (b, seq, type) => seq.reduce((x, c) => M.observer(x, { correct: c,
   check('M25 plus d’erreurs que de réussites : estimation basse', fragile.p < 0.3, String(fragile.p));
 }
 
+// 7. Business : la même estimation à partir des preuves d'un collaborateur (OrgInsight.person)
+{
+  global.window = { Moteur: M };
+  require(path.join(path.resolve(__dirname, '..'), 'js/org-insight.js'));
+  const I = global.window.OrgInsight;
+  const ev = (o, at, extra = {}) => ({ user_id: 'u1', knowledge_id: 'k1', outcome: o, at: new Date(Date.UTC(2026, 10, at)).toISOString(), activity: 'diagnostic', ...extra });
+  const p = I.person('u1', [ev('faux', 1), ev('juste', 3, { activity: 'simulation', level: 4 }), ev('juste', 9, { activity: 'simulation', level: 4 })], [{ id: 'k1', title: 'Délai de retour' }]);
+  check('M26 Business : chaque connaissance d’un collaborateur a son estimation, calculée sur ses preuves dans l’ordre', typeof p.items[0].p === 'number' && p.items[0].p > 0.5, String(p.items[0].p));
+  const q = I.person('u1', [ev('juste', 1), ev('faux', 3, { activity: 'simulation', level: 4 })], [{ id: 'k1', title: 'Délai de retour' }]);
+  check('M27 Business : une erreur récente fait baisser l’estimation', q.items[0].p < p.items[0].p, `${q.items[0].p} < ${p.items[0].p}`);
+}
+
 console.log(failed ? `\n${failed} échec(s)` : '\nTous les tests passent');
 process.exit(failed ? 1 : 0);

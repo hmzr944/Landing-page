@@ -44,7 +44,9 @@
       if (!st) return null;
       const k = kById.get(kid) || { id: kid, title: 'Connaissance', kind: '' };
       const ev = window.Evidence ? window.Evidence.assess(list) : { level: 0, label: '', human: false, contexts: [] };
-      return { knowledge: k, state: st, label: STATES[st].label, why: STATES[st].why, n: list.length, last: list.reduce((a, e) => (e.at > a ? e.at : a), ''),
+      // Arbor 3 : estimation de la maîtrise (traçage bayésien, js/pedagogie/moteur.js) sur les preuves, dans l'ordre
+      const est = window.Moteur ? [...list].sort((a, b) => new Date(a.at) - new Date(b.at)).reduce((b, e) => window.Moteur.depuisObservation(b, { ...e, niveau: e.level }), null) : null;
+      return { knowledge: k, state: st, label: STATES[st].label, why: STATES[st].why, n: list.length, last: list.reduce((a, e) => (e.at > a ? e.at : a), ''), p: est ? est.p : null,
         level: ev.level, levelLabel: ev.label, contexts: ev.contexts, needsHuman: k.kind === 'sensible' && !ev.human, human: ev.human };
     }).filter(Boolean).sort((a, b) => STATES[a.state].rank - STATES[b.state].rank);
     const sessions = new Set(mine.filter((e) => e.activity === 'simulation' && e.session_id).map((e) => e.session_id));

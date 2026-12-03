@@ -148,7 +148,7 @@
   const knowledgeOrg = (org) => Tutor.rest('/rest/v1/knowledge_nodes', { method: 'GET', query: `?org_id=eq.${q(org)}&select=id,kind,title,page,status&limit=2000` });
   const membersOrg = (org) => Tutor.rest('/rest/v1/memberships', { method: 'GET', query: `?org_id=eq.${q(org)}&status=eq.active&select=user_id,role,email` });
 
-  const stateRows = (p) => p.items.length ? `<ul class="st-list">${p.items.map((x) => `<li class="st-${x.state}"><span class="st-pill">${x.label}</span><b>${d.esc(x.knowledge.title)}</b><small>${x.why} · ${x.n} preuve${x.n > 1 ? 's' : ''}${x.knowledge.page ? ` · p. ${x.knowledge.page}` : ''}${x.level ? ` · niveau ${x.level} : ${x.levelLabel}` : ''}</small></li>`).join('')}</ul>` : '<p class="hint">Aucune preuve pour l’instant.</p>';
+  const stateRows = (p) => p.items.length ? `<ul class="st-list">${p.items.map((x) => `<li class="st-${x.state}"><span class="st-pill">${x.label}</span><b>${d.esc(x.knowledge.title)}</b><small>${x.why} · ${x.n} preuve${x.n > 1 ? 's' : ''}${x.knowledge.page ? ` · p. ${x.knowledge.page}` : ''}${x.level ? ` · niveau ${x.level} : ${x.levelLabel}` : ''}${x.p != null ? ` · maîtrise estimée ${Math.min(99, Math.round(x.p * 100))} %` : ''}</small></li>`).join('')}</ul>` : '<p class="hint">Aucune preuve pour l’instant.</p>';
   const nextBox = (o, n) => `<div class="next-box">${d.ic('compass', true)}<div><b>Prochaine activité : ${d.esc(n.text)}</b><small>${d.esc(n.why)}</small></div>${n.kind === 'diagnostic' ? `<a class="btn sm" href="#/org/${o.id}/diagnostic">Commencer</a>` : n.kind === 'mystere' || n.kind === 'revoir' ? `<a class="btn sm" href="#/org/${o.id}/mystere">Client mystère</a>` : ''}</div>`;
 
   async function resultsView(app, o, head) {
