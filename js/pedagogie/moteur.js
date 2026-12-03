@@ -55,6 +55,20 @@
     return observer(bkt || depart('inconnu'), { correct: o.outcome === 'juste', type: typeDe(o), apprentissage: o.activity !== 'diagnostic', at: o.at || 0 });
   }
 
+  /* Estimation d'une notion travaillée avant le moteur (pas encore de bkt) : reprise de ses réponses passées, les
+     réussites puis les erreurs (prudent : la dernière impression est la moins favorable). Une mémoire prouvée dans le
+     temps vaut au moins le seuil de consolidation. Marquée « reprise » pour être dite comme telle. */
+  function estimation(n, prouvee) {
+    if (n && n.bkt && typeof n.bkt.p === 'number') return n.bkt;
+    const ev = (n && n.ev) || {}, ok = Math.min(+ev.ok || 0, 12), miss = Math.min(+ev.miss || 0, 12);
+    if (!ok && !miss && !prouvee) return null;
+    let b = depart('inconnu');
+    for (let i = 0; i < ok; i++) b = observer(b, { correct: true, type: 'rappel' });
+    for (let i = 0; i < miss; i++) b = observer(b, { correct: false, type: 'rappel' });
+    if (prouvee) b = { ...b, p: Math.max(b.p, P.seuils.consolider + 0.05) };
+    return { ...b, reprise: true };
+  }
+
   /* Activité suivante pour UNE notion. n : nœud (bkt, srs, ev). ctx : { du (révision due), confusion, transfert (déjà
      réussi), prouvee (mémoire prouvée) }. Renvoie { action, libelle, pourquoi, p }. */
   const LIBELLES = {
@@ -62,7 +76,7 @@
     pratiquer: 'S’exercer', consolider: 'Consolider par un rappel', transferer: 'L’appliquer à un cas nouveau', entretenir: 'Entretenir',
   };
   function action(n, ctx = {}) {
-    const b = (n && n.bkt) || null, p = b ? b.p : null, pct = p == null ? null : Math.round(p * 100);
+    const b = estimation(n, ctx.prouvee), p = b ? b.p : null, pct = p == null ? null : Math.min(99, Math.round(p * 100)); // une estimation n'atteint jamais 100 %
     const out = (a, why) => ({ action: a, libelle: LIBELLES[a], pourquoi: why, p });
     if (ctx.du) return out('rappeler', 'La révision est due : retrouver maintenant ce qu’on commence à oublier coûte le moins et ancre le plus.');
     if (ctx.confusion) return out('remedier', `Une confusion est repérée (${ctx.confusion}) : on la travaille avant d’aller plus loin.`);
@@ -87,7 +101,7 @@
     }
     return null;
   }
-  const acquise = (n, prouvee) => !!(prouvee || (n && n.bkt && n.bkt.p >= P.seuils.consolider));
+  const acquise = (n, prouvee) => { const b = estimation(n, prouvee); return !!(prouvee || (b && b.p >= P.seuils.consolider)); };
 
   /* Bilan de calibration (métacognition, EEF ; guide IES 2007, recommandation 6) : l'apprenant sait-il ce qu'il sait ?
      obs : observations avec confidence ('sait' | 'hesite' | 'devine') et outcome. */
@@ -102,6 +116,6 @@
       surconfiance: sur.length ? Math.round((fausses / sur.length) * 100) : 0 };
   }
 
-  const api = { PARAMS: P, observer, depart, typeDe, depuisObservation, action, LIBELLES, prerequisFragile, acquise, calibration };
+  const api = { PARAMS: P, observer, depart, typeDe, depuisObservation, estimation, action, LIBELLES, prerequisFragile, acquise, calibration };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Moteur = api;
 })(typeof window !== 'undefined' ? window : globalThis);

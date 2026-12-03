@@ -63,5 +63,15 @@ const suite = (b, seq, type) => seq.reduce((x, c) => M.observer(x, { correct: c,
   check('M21 moins de 5 réponses avec confiance : pas de conclusion', !M.calibration([o('sait', 'faux')]).assez);
 }
 
+// 6. Notions travaillées avant le moteur : estimation reprise des réponses passées
+{
+  check('M22 sans réponse ni preuve : aucune estimation (on ne prétend rien)', M.estimation({ ev: null }, false) === null);
+  const prouvee = M.estimation({ ev: { ok: 2, miss: 0 } }, true);
+  check('M23 mémoire prouvée dans le temps : au moins le seuil de consolidation, et marquée « reprise »', prouvee.p >= 0.85 && prouvee.reprise, JSON.stringify(prouvee));
+  check('M24 une notion maîtrisée et transférée n’est jamais renvoyée à « découvrir »', M.action({ ev: { ok: 3, miss: 0 } }, { prouvee: true, transfert: true }).action === 'entretenir');
+  const fragile = M.estimation({ ev: { ok: 1, miss: 3 } }, false);
+  check('M25 plus d’erreurs que de réussites : estimation basse', fragile.p < 0.3, String(fragile.p));
+}
+
 console.log(failed ? `\n${failed} échec(s)` : '\nTous les tests passent');
 process.exit(failed ? 1 : 0);

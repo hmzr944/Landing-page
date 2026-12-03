@@ -1839,11 +1839,12 @@
     const learnHref = `#/apprendre/${s.id}/${node.id}`;
     const href = ['rappeler', 'consolider', 'entretenir'].includes(a.action) ? '#/reviser' : learnHref;
     const cta = { rappeler: 'Réviser maintenant', consolider: 'Réviser maintenant', entretenir: 'Réviser', decouvrir: 'Commencer', pratiquer: 'S’exercer', transferer: 'Appliquer', remedier: 'Reprendre' }[a.action];
-    const pre = avant && (!node.bkt || node.bkt.p < Moteur.PARAMS.seuils.consolider) ? `<p class="ns-pre">${ic('flag')}<span>Dans l’ordre du cours, <a href="${link(s.id, avant.id)}">« ${esc(avant.title)} »</a> vient avant ${avant.bkt ? `(maîtrise estimée ${Math.round(avant.bkt.p * 100)} %)` : 'et n’a pas encore été travaillée'}. Arbor te conseille de la consolider d’abord : une notion s’apprend mieux quand celle qui la précède est acquise.</span></p>` : '';
+    const est = (n) => Moteur.estimation(n, Mastery.proven(n));
+    const pre = avant && !(a.p != null && a.p >= Moteur.PARAMS.seuils.consolider) ? `<p class="ns-pre">${ic('flag')}<span>Dans l’ordre du cours, <a href="${link(s.id, avant.id)}">« ${esc(avant.title)} »</a> vient avant ${est(avant) ? `(maîtrise estimée ${Math.round(est(avant).p * 100)} %)` : 'et n’a pas encore été travaillée'}. Arbor te conseille de la consolider d’abord : une notion s’apprend mieux quand celle qui la précède est acquise.</span></p>` : '';
     return `<section class="next-step card" aria-label="Prochaine étape">
       <div class="ns-head"><span class="ns-ic">${ic({ rappeler: 'clock-counter-clockwise', consolider: 'clock-counter-clockwise', entretenir: 'leaf', decouvrir: 'lightbulb', pratiquer: 'barbell', transferer: 'arrows-split', remedier: 'wrench' }[a.action], true)}</span>
         <div><small>Prochaine étape</small><b>${esc(a.libelle)}</b></div>
-        ${node.bkt ? `<span class="ns-p" title="Traçage bayésien : une estimation à partir de tes réponses, pas une preuve"><b class="num">${Math.round(node.bkt.p * 100)} %</b><small>maîtrise estimée</small></span>` : ''}</div>
+        ${a.p != null ? `<span class="ns-p" title="Traçage bayésien : une estimation à partir de tes réponses, pas une preuve"><b class="num">${Math.min(99, Math.round(a.p * 100))} %</b><small>maîtrise estimée</small></span>` : ''}</div>
       <p class="ns-why">${esc(a.pourquoi)}</p>${pre}
       <a class="btn sm" href="${href}">${cta}${ic('arrow-right')}</a>
     </section>`;

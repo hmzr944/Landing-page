@@ -4919,3 +4919,4 @@ body { background: var(--bg); }
 .ns-pre i { color: var(--doing, #B7791F); margin-top: 2px; }
 .next-step .btn { justify-self: start; }
 .learn-est { margin: 10px 0 0; font-size: .93rem; }
+@media (min-width: 1200px) { html:not(.in-org):not(.is-web) .topbar #importPdfBtn { white-space: nowrap; justify-content: flex-start; padding: 0 10px; font-size: .92rem; } }
