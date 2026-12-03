@@ -156,6 +156,9 @@
     saved: () => { touch(); save(); },
     juger: async (fiche, item, reponse) => (await AI.juger({ q: item.q, grille: item.grille, reference: item.reference }, reponse, (fiche.confusions || []).map((c) => ({ id: c.id, libelle: c.libelle })))).jugement,
     record: (obs) => { const s = subjectById(obs.sid), r = s && find(s.root, obs.nid), node = r && r.node; if (!node) return; Obs.summarize(node, { ...obs, at: Date.now() }); Obs.add(obs); s.updatedAt = Date.now(); save(); },
+    // Arbor 3 (chantier 5) : une notion qu'on vient d'apprendre revient le jour même, dans une autre partie de la séance
+    rappelJour: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (!node || node.srs) return; node.rappelJour = Date.now() + 20 * 60000; save(); },
+    notions: (sid) => { const s = subjectById(sid); return s ? Mastery.notions(s).map((x) => x.n) : []; },
   });
 
   /* Espaces : personnel (sur l'appareil) et professionnels (dans la base). Le module Org ne reçoit que des outils
@@ -1254,11 +1257,11 @@
     walk(base, (n, d) => {
       if (d === 0 && base.children.length) return;
       if (locked.has(n.id)) return;
-      if (!n.srs) fresh.push(n);
+      if (!n.srs) { if (n.rappelJour && n.rappelJour <= now) due.push(n); else fresh.push(n); }
       else if (SRS.isDue(n.srs, now)) due.push(n);
       else other.push(n);
     });
-    due.sort((a, b) => SRS.retrievability(a.srs, now) - SRS.retrievability(b.srs, now));
+    due.sort((a, b) => (a.srs ? SRS.retrievability(a.srs, now) : 0) - (b.srs ? SRS.retrievability(b.srs, now) : 0));
     return { s, due, fresh, other };
   }
   function overview(scope) {

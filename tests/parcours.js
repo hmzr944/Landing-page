@@ -126,5 +126,28 @@ check('P16 contexte de la preuve : compréhension, application, transfert (rése
   check('P26 R9 : le bilan donne une probabilité entre 0 et 1, jamais une preuve de maîtrise', typeof hes.bilan.p === 'number' && hes.bilan.p > 0 && hes.bilan.p < 1);
 }
 
+// Arbor 3 · fiche v2 : réponses construites corrigées sans IA, retour en trois temps
+{
+  const num = { type: 'numerique', q: 'Vitesse ?', valeur: 12.5, marge: '2%', unite: 'm/s', evalue: 'application' };
+  check('C01 numérique : valeur dans la marge et bonne unité → juste, niveau 4 (application construite)', K.corriger(num, '12,4 m/s', 'application').outcome === 'juste' && K.corriger(num, '12,4 m/s', 'application').niveau === 4);
+  const sansU = K.corriger(num, '12.5', 'application');
+  check('C02 numérique : bonne valeur sans unité → presque, et le retour dit ce qui manque', sansU.outcome === 'partiel' && /unité manque/.test(sansU.manque));
+  check('C03 numérique : hors marge → faux', K.corriger(num, '14 m/s').outcome === 'faux');
+  const jus = { type: 'justifie', q: 'Quel levier ?', evalue: 'application', choix: [{ texte: 'Barre longue', juste: true }, { texte: 'Barre courte' }], principes: [{ texte: 'Plus on appuie loin, moins il faut de force', juste: true }, { texte: 'Le levier crée de l’énergie', confusion: 'c1' }, { texte: 'La barre est plus lourde' }] };
+  check('C04 choix justifié : bonne décision ET bonne raison → juste, niveau 4', K.corriger(jus, { choix: 0, principe: 0 }, 'application').niveau === 4);
+  const mauvaiseRaison = K.corriger(jus, { choix: 0, principe: 1 }, 'application');
+  check('C05 choix justifié : bonne décision pour une mauvaise raison → presque, confusion nommée', mauvaiseRaison.outcome === 'partiel' && mauvaiseRaison.confusion === 'c1' && /décision est la bonne/.test(mauvaiseRaison.juste));
+  const ord = K.corriger({ type: 'ordre', etapes: ['Choisir un appui', 'Placer la charge', 'Appuyer loin', 'Vérifier'] }, [0, 2, 1, 3]);
+  check('C06 mise en ordre : les étapes mal placées sont nommées', ord.outcome === 'partiel' && /2 étapes mal placées/.test(ord.manque), ord.manque);
+  const lib = K.corriger({ type: 'libre', grille: ['la barre tourne autour d’un rondin fixe', 'appuyer loin du point d’appui demande moins de force'], reference: 'x'.repeat(40) }, 'Il faut appuyer loin du point d’appui : cela demande moins de force.');
+  check('C07 explication libre sans compte : non notée, aucune preuve, mais une couverture estimée des idées clés', lib.outcome === 'non_note' && lib.niveau === 0 && lib.couverture.total === 2 && lib.couverture.couverts === 1, JSON.stringify(lib.couverture));
+  const r1 = K.retour({ outcome: 'faux', attendu: 'B' }, {}, { confiance: 'sait' });
+  check('C08 retour : une erreur donnée avec assurance → correction plus longue, la question revient dans la séance (hypercorrection)', r1.fausseCertitude && r1.duree === 'longue' && /revient dans la séance/.test(r1.suite));
+  const r2 = K.retour({ outcome: 'faux', confusion: 'c1' }, {}, { confusionLibelle: 'le levier crée de l’énergie', suite: 'remede' });
+  check('C09 retour en trois temps : la confusion nommée, puis ce qu’on fait ensuite ; jamais de compliment sur une erreur', /confusion fréquente/.test(r2.manque) && /autrement/.test(r2.suite) && !/bravo|bien joué|super/i.test(JSON.stringify(r2)));
+  const r3 = K.retour({ outcome: 'juste' }, {}, { confiance: 'devine' });
+  check('C10 retour : juste mais en devinant → la question reviendra pour vérifier', /hésité/.test(r3.suite));
+}
+
 console.log(failed ? `\n${failed} échec(s)` : '\nTous les tests passent');
 process.exit(failed ? 1 : 0);

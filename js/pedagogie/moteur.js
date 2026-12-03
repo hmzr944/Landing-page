@@ -45,7 +45,7 @@
     if (o.type === 'choix' || o.type === 'qcm' || (o.activity === 'diagnostic' && !o.niveau)) return 'qcm';
     if (o.type === 'vrai_faux') return 'vraifaux';
     if (o.activity === 'rappel') return 'rappel';
-    if (Number(o.niveau) >= 4 || ['reponse_courte', 'ordre', 'explication'].includes(o.type)) return 'construit';
+    if (Number(o.niveau) >= 4 || ['reponse_courte', 'courte', 'ordre', 'explication', 'numerique', 'justifie', 'libre'].includes(o.type)) return 'construit';
     return 'defaut';
   }
   /* Une observation du journal met-elle à jour l'estimation ? (juste ou faux seulement : « partiel », « non noté »,

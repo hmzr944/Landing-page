@@ -18,7 +18,7 @@ const LEVIER = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/fiches
 function etat(fiche) {
   const leaf = (id, title, extra = {}) => ({ id, title, notes: `${title} : notes.`, explain: '', keyPoints: [], exercises: [], srs: null, status: 'todo', collapsed: false, children: [], ...extra });
   const root = { id: 'rootlearn01', title: 'Physique', notes: '', explain: '', keyPoints: [], exercises: [], srs: null, status: 'todo', collapsed: false,
-    children: [leaf('nlevier0001', 'Le levier', { fiche }), leaf('nsansfiche1', 'La poulie')] };
+    children: [leaf('nlevier0001', 'Le levier', { fiche }), leaf('nsansfiche1', 'La poulie', { notes: 'Une poulie fixe change la direction de la force parce que la corde passe sur une roue qui tourne. Une poulie mobile divise l’effort par deux afin de soulever une charge lourde.', keyPoints: ['La poulie fixe change la direction de la force', 'La poulie mobile divise l’effort par deux'] })] };
   return { subjects: [{ id: 'subjlearn01', title: 'Physique', color: '#3451D1', icon: 'atom', createdAt: 1, updatedAt: Date.now(), root }],
     settings: { theme: 'light', mascot: false, newPerDay: 0 }, stats: { days: {}, calib: {} }, trophies: {}, xp: 0 };
 }
@@ -78,7 +78,20 @@ function etat(fiche) {
 
     // Notion sans fiche : mode lecture annoncé, aucun parcours inventé
     await page.goto(URL0 + '#/apprendre/subjlearn01/nsansfiche1'); await page.waitForTimeout(500);
-    check(`L08 ${tag} notion sans fiche : pas de parcours, « mode lecture » expliqué`, /mode lecture/.test(await page.textContent('#app')) && !(await page.$('.learn-stage')));
+    check(`L08 ${tag} notion sans fiche : aucun parcours inventé, mais le mode actif est proposé`, !(await page.$('.learn-stage')) && await page.isVisible('[data-actif="go"]'));
+    await click('[data-actif="go"]');
+    check(`L08b ${tag} mode actif : d’abord de mémoire, avant de voir le cours`, /D’abord, de mémoire/.test(await eyebrow()) && !/divise l’effort/.test(await page.textContent('.learn-stage')));
+    await page.fill('.learn-stage textarea', 'Elle change la direction de la force.'); await click('.learn-stage form .btn');
+    check(`L08c ${tag} le rappel libre donne une estimation par mots-clés, pas une note`, /1 idée clé sur 2/.test(await page.textContent('.learn-fb')) && /pas une note/.test(await page.textContent('.learn-fb')));
+    await click('[data-a="next"]');
+    check(`L08d ${tag} puis le cours`, /Le cours/.test(await eyebrow()) && /divise l’effort/.test(await page.textContent('.learn-stage')));
+    await click('[data-a="next"]');
+    check(`L08e ${tag} puis une question « pourquoi » tirée du texte`, /Pourquoi une poulie fixe change la direction de la force/.test(await page.textContent('.learn-q')));
+    await page.fill('.learn-stage input', 'parce que la corde passe sur une roue'); await click('.learn-stage form .btn');
+    check(`L08f ${tag} une réponse construite vérifiée sans IA`, /Juste/.test(await page.textContent('.learn-fb')));
+    let g2 = 0; while (g2++ < 8 && !(await page.$('.learn-sum'))) { if (await page.$('[data-a="next"]')) await click('[data-a="next"]'); else if (await page.$('.learn-stage input')) { await page.fill('.learn-stage input', 'je ne sais pas'); await click('.learn-stage form .btn'); } else break; }
+    const pl = await page.evaluate(() => JSON.parse(localStorage.getItem('arbor:v1')).subjects[0].root.children[1]);
+    check(`L08g ${tag} bilan : réponses enregistrées comme preuves, et premier rappel prévu le jour même`, !!(pl.ev && pl.ev.ok >= 1) && pl.rappelJour > Date.now() && pl.rappelJour - Date.now() < 3600000 && !!pl.bkt, JSON.stringify({ ev: pl.ev, r: pl.rappelJour }));
     // Fiche non validée (brouillon) : refusée
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('arbor:v1')); s.subjects[0].root.children[0].fiche.meta.statut = 'brouillon'; localStorage.setItem('arbor:v1', JSON.stringify(s)); });
     await page.goto(URL0 + '#/'); await page.reload(); await page.goto(URL0 + '#/apprendre/subjlearn01/nlevier0001'); await page.waitForTimeout(600);

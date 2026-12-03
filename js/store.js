@@ -74,6 +74,7 @@
       ...(node.fiche && typeof node.fiche === 'object' && /^fiche-v[12]$/.test(node.fiche.format) ? { fiche: node.fiche } : {}),
       // Arbor 3 : estimation de la maîtrise (traçage bayésien) ; une probabilité, jamais une preuve
       ...(node.bkt && typeof node.bkt.p === 'number' && node.bkt.p >= 0 && node.bkt.p <= 1 ? { bkt: { p: node.bkt.p, n: +node.bkt.n || 0, ok: +node.bkt.ok || 0, at: +node.bkt.at || 0 } } : {}),
+      ...(Number.isFinite(+node.rappelJour) && +node.rappelJour > 0 ? { rappelJour: +node.rappelJour } : {}),
       status: ['todo', 'doing', 'done'].includes(node.status) ? node.status : 'todo',
     });
     if (keepIds && ID.test(String(node.id || ''))) n.id = node.id;

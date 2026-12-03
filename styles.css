@@ -4920,3 +4920,8 @@ body { background: var(--bg); }
 .next-step .btn { justify-self: start; }
 .learn-est { margin: 10px 0 0; font-size: .93rem; }
 @media (min-width: 1200px) { html:not(.in-org):not(.is-web) .topbar #importPdfBtn { white-space: nowrap; justify-content: flex-start; padding: 0 10px; font-size: .92rem; } }
+/* Arbor 3 · retour en trois temps et choix justifié */
+.learn-fb .fb-ok, .learn-fb .fb-gap, .learn-fb .fb-next { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; }
+.learn-fb .fb-ok i { color: var(--done, #2E8B5E); } .learn-fb .fb-gap i { color: var(--doing, #B7791F); } .learn-fb .fb-next { color: var(--text-2); }
+.learn-step { margin: 0 0 8px; font-weight: 600; color: var(--accent-ink); }
+.learn-quote { margin: 8px 0 14px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; color: var(--text); }
