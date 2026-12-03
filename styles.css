@@ -4904,3 +4904,18 @@ body { background: var(--bg); }
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   html:not(.in-org) :is(.sp-tile, .btn, .bottom-nav > a):active { transform: scale(.97); transition: transform .12s ease-out; }
 }
+
+/* Arbor 3 · moteur : prochaine étape d'une notion, estimation de maîtrise */
+.next-step { display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--r3-blk, 14px); border: 1px solid var(--line); background: var(--surface); margin: 12px 0; }
+.ns-head { display: flex; align-items: center; gap: 12px; }
+.ns-ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); font-size: 1.1rem; }
+.ns-head small { display: block; color: var(--text-3); font-size: .78rem; }
+.ns-head b { font-family: var(--font-display); font-size: 1.05rem; }
+.ns-p { margin-left: auto; text-align: right; display: grid; line-height: 1.1; }
+.ns-p b { font-size: 1.2rem; color: var(--accent-ink); }
+.ns-p small { color: var(--text-3); font-size: .72rem; }
+.ns-why { margin: 0; color: var(--text-2); font-size: .93rem; }
+.ns-pre { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in oklab, var(--doing, #B7791F) 10%, var(--surface)); font-size: .9rem; color: var(--text-2); }
+.ns-pre i { color: var(--doing, #B7791F); margin-top: 2px; }
+.next-step .btn { justify-self: start; }
+.learn-est { margin: 10px 0 0; font-size: .93rem; }

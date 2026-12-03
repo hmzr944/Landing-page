@@ -642,6 +642,7 @@
 
         ${node.fiche ? `<a class="learn-cta card" href="#/apprendre/${s.id}/${node.id}">${ic('path', true)}<span><small>Parcours guidé</small><b>Apprendre cette notion</b><em>Situation, explication, exercices, transfert</em></span>${ic('arrow-right')}</a>` : ''}
         ${isModule(s, node) ? modulePanel(s, node) : node.children.length >= 2 ? lessonCard(s, node, false) : ''}
+        ${!isRoot && !node.children.length ? nextStepCard(s, node, path) : ''}
         ${practiceCard(s, node)}
         ${memoryLine(s, node, isRoot)}
         ${isRoot && s.program ? programPanel(s) : ''}
@@ -650,11 +651,11 @@
 
         <section class="sec">
           <div class="sec-head"><h2>Points clés</h2><button class="btn ghost sm" data-act="add-kp">${ic('plus')}Ajouter</button></div>
-          ${node.keyPoints.length && !node.srs && !pretestSeen.has(node.id) ? `<div class="pretest-cover">
+          ${false ? `<div class="pretest-cover">
               <p>${ic('lightbulb', true)}<span><b>Devine d’abord</b> ${plural(node.keyPoints.length, 'point clé', 'points clés')}</span></p>
               <button class="btn sm" data-act="pretest-reveal" data-id="${node.id}">${ic('eye')}Révéler</button>
             </div>` : ''}
-          ${node.keyPoints.length ? `<ol class="kps ${!node.srs && !pretestSeen.has(node.id) ? 'pretest' : ''}" id="kps">
+          ${node.keyPoints.length ? `<ol class="kps" id="kps">
             ${node.keyPoints.map((k, i) => `
               <li><span class="kp-dot" aria-hidden="true"></span>
                 <div class="kp-text" contenteditable="true" role="textbox" aria-label="Point clé ${i + 1}" data-kp="${i}">${esc(k)}</div>
@@ -1819,6 +1820,35 @@
     const A = Insight.analyze(s), r = A.rel.get(node.id);
     return r ? r.pre.map((x) => ({ id: x.id, title: A.byId.get(x.id).title })) : [];
   }
+  /* Arbor 3 : ce qu'Arbor fait faire ensuite sur cette notion (js/pedagogie/moteur.js), et le prérequis à consolider
+     d'abord s'il y en a un (maîtrise avant d'avancer). Chaque décision dit pourquoi. */
+  function nextStepCard(s, node, path) {
+    if (!window.Moteur) return '';
+    const DAY = 864e5, ev = node.ev || {};
+    const lastMis = (ev.mis || []).filter((m) => m.at > (ev.lastOkAt || 0)).pop();
+    const ctx = {
+      du: !!(node.srs && node.srs.last != null && SRS.isDue(node.srs)),
+      confusion: lastMis ? lastMis.label : null,
+      fausseCertitude: !!(node.srs && node.srs.illusionAt && Date.now() - node.srs.illusionAt < 30 * DAY && (node.srs.lastG == null || node.srs.lastG < 3)),
+      transfert: !!(ev.tr && ev.tr.length), prouvee: Mastery.proven(node),
+    };
+    const a = Moteur.action(node, ctx);
+    const parent = path[path.length - 2];
+    const ordre = parent ? parent.children.filter((c) => !c.children.length) : [];
+    const avant = ordre.length > 1 ? Moteur.prerequisFragile(ordre, node, (n) => Moteur.acquise(n, Mastery.proven(n))) : null;
+    const learnHref = `#/apprendre/${s.id}/${node.id}`;
+    const href = ['rappeler', 'consolider', 'entretenir'].includes(a.action) ? '#/reviser' : learnHref;
+    const cta = { rappeler: 'Réviser maintenant', consolider: 'Réviser maintenant', entretenir: 'Réviser', decouvrir: 'Commencer', pratiquer: 'S’exercer', transferer: 'Appliquer', remedier: 'Reprendre' }[a.action];
+    const pre = avant && (!node.bkt || node.bkt.p < Moteur.PARAMS.seuils.consolider) ? `<p class="ns-pre">${ic('flag')}<span>Dans l’ordre du cours, <a href="${link(s.id, avant.id)}">« ${esc(avant.title)} »</a> vient avant ${avant.bkt ? `(maîtrise estimée ${Math.round(avant.bkt.p * 100)} %)` : 'et n’a pas encore été travaillée'}. Arbor te conseille de la consolider d’abord : une notion s’apprend mieux quand celle qui la précède est acquise.</span></p>` : '';
+    return `<section class="next-step card" aria-label="Prochaine étape">
+      <div class="ns-head"><span class="ns-ic">${ic({ rappeler: 'clock-counter-clockwise', consolider: 'clock-counter-clockwise', entretenir: 'leaf', decouvrir: 'lightbulb', pratiquer: 'barbell', transferer: 'arrows-split', remedier: 'wrench' }[a.action], true)}</span>
+        <div><small>Prochaine étape</small><b>${esc(a.libelle)}</b></div>
+        ${node.bkt ? `<span class="ns-p" title="Traçage bayésien : une estimation à partir de tes réponses, pas une preuve"><b class="num">${Math.round(node.bkt.p * 100)} %</b><small>maîtrise estimée</small></span>` : ''}</div>
+      <p class="ns-why">${esc(a.pourquoi)}</p>${pre}
+      <a class="btn sm" href="${href}">${cta}${ic('arrow-right')}</a>
+    </section>`;
+  }
+
   function practiceCard(s, node) {
     if (node.children.length || !window.Dialogue || !Dialogue.canTalk(node)) return '';
     return `<section class="practice-card glass">
@@ -3289,7 +3319,9 @@
   });
 
   /* Boutons globaux */
-  $('#importPdfBtn').onclick = pdfModal;
+  // Arbor 3 : Arbor ne tourne pas autour du PDF. Le bouton permanent mène aux points de départ (sujet, question,
+  // objectif, document, conversation) ; l'import d'un document en est un parmi d'autres, dans Explorer.
+  $('#importPdfBtn').onclick = () => { location.hash = '#/explorer'; };
   $('#settingsBtn').onclick = settingsModal;
   // Tiroir de l'arbre (mobile) : bouton pour ouvrir, tap à côté pour fermer
   document.addEventListener('click', (e) => {

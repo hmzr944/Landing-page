@@ -54,7 +54,8 @@ function etat(fiche) {
     await page.goto(URL0 + '#/s/subjlearn01/nlevier0001'); await page.waitForTimeout(500);
     check(`L05 ${tag} la fiche d’une notion qui a un parcours propose « Apprendre cette notion »`, await page.isVisible('.learn-cta'));
     await click('.learn-cta'); await page.waitForSelector('.learn-stage');
-    await click('[data-learn="sait"]'); await click('[data-learn="next"]');
+    await click('[data-learn="sait"]');
+    check(`L05b ${tag} « j’ai déjà des bases » → une question vérifie d’abord les bases (R8), avant toute explication`, /Vérifions tes bases/.test(await eyebrow()) && /si tu réussis, on passe directement/.test(await page.textContent('.learn-why')));
     let garde = 0;
     while (garde++ < 30) {
       if (await page.$('.learn-fb')) { await click('[data-learn="next"]'); continue; }
@@ -69,6 +70,9 @@ function etat(fiche) {
       break;
     }
     check(`L06 ${tag} parcours complet : bilan « appliquée et transférée »`, /appliquée et transférée/.test(await page.textContent('.learn-stage')));
+    check(`L06b ${tag} le bilan donne la maîtrise estimée, présentée comme une estimation et pas une preuve`, /Maîtrise estimée : \d+ %/.test(await page.textContent('.learn-stage')) && /pas encore une preuve/.test(await page.textContent('.learn-stage')));
+    const bkt = await page.evaluate(() => JSON.parse(localStorage.getItem('arbor:v1')).subjects[0].root.children[0].bkt);
+    check(`L06c ${tag} l’estimation (traçage bayésien) est enregistrée sur la notion`, !!(bkt && bkt.n >= 2 && bkt.p > 0.5), JSON.stringify(bkt));
     const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('arbor:v1')).subjects[0].root.children[0].ev);
     check(`L07 ${tag} preuves enregistrées sur la notion : application et transfert du jour`, !!(ev && ev.app && ev.app.length === 1 && ev.tr && ev.tr.length === 1), JSON.stringify(ev));
 

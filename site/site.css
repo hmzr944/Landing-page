@@ -470,3 +470,81 @@ section[id], [data-seg-root] { scroll-margin-top: 72px; }
   .js .hero2-copy > *, .js .hero2-art .mac, .js .hero2-art .phone { animation: fade 400ms ease both; }
   .bento3 .cell:hover, .bento3 .cell:active { transform: none; }
 }
+
+/* =========================================================================================
+   Arbor 3 · style « notion » (skill awesome-design-md, design-md/notion/DESIGN.md), adapté à la marque Arbor :
+   - bandeau d'ouverture sombre (Sous-bois au lieu du bleu nuit), pastilles « post-it » et maillage fin ;
+   - ouverture centrée, capture de l'application qui déborde du bandeau (ombre « mockup ») ;
+   - cartes pastel (pêche, menthe, lavande, ciel) qui portent chacune une idée, bandeau jaune pour les sources ;
+   - boutons rectangles arrondis à 8 px (pas des pilules), cartes à 12 px, panneaux à 20 px ; Inter partout.
+   Couleurs ajoutées à la palette (déclarées dans tests/site.js, W22) : six teintes pastel et six pastilles.
+   Animation : GSAP (skills gsap-core, gsap-scrolltrigger, gsap-performance), dans site.js, jamais si mouvement réduit.
+   ========================================================================================= */
+:root {
+  --t-peach: #FDEBDF; --t-mint: #DDF3E4; --t-lavender: #ECE7FB; --t-sky: #E1EFFB; --t-yellow: #FFF1B8; --t-rose: #FCE4EC;
+  --r-btn: 8px; --r-card: 12px; --r-feat: 20px;
+  --shadow-mock: 0 24px 48px -8px rgb(15 15 15 / .28);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --t-peach: color-mix(in srgb, #FDEBDF 14%, #1C1C1E); --t-mint: color-mix(in srgb, #DDF3E4 14%, #1C1C1E); --t-lavender: color-mix(in srgb, #ECE7FB 14%, #1C1C1E);
+    --t-sky: color-mix(in srgb, #E1EFFB 14%, #1C1C1E); --t-yellow: color-mix(in srgb, #FFF1B8 22%, #1C1C1E); --t-rose: color-mix(in srgb, #FCE4EC 14%, #1C1C1E); }
+}
+.btn { border-radius: var(--r-btn); }
+.btn.light { background: #FFFFFF; color: #1D1D1F; }
+.btn.dark { background: #1D1D1F; color: #FFFFFF; }
+.wrap.wide { max-width: 1240px; }
+
+/* bandeau d'ouverture */
+.band { position: relative; overflow: hidden; background: var(--forest); color: var(--forest-ink); padding: 72px 0 0; text-align: center; isolation: isolate; }
+.band-mesh { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px);
+  background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); }
+.notes { position: absolute; inset: 0; z-index: -1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.notes li { position: absolute; width: 22px; height: 22px; border-radius: 5px; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .5); will-change: transform; }
+.notes .n1 { left: 9%; top: 18%; background: #F9C784; transform: rotate(-12deg); width: 28px; height: 28px; }
+.notes .n2 { left: 17%; top: 46%; background: #81C995; transform: rotate(8deg); }
+.notes .n3 { left: 6%; top: 70%; background: #A8C7FA; transform: rotate(-6deg); width: 16px; height: 16px; }
+.notes .n4 { right: 10%; top: 16%; background: #F28B82; transform: rotate(14deg); }
+.notes .n5 { right: 18%; top: 42%; background: #FDD663; transform: rotate(-10deg); width: 30px; height: 30px; }
+.notes .n6 { right: 7%; top: 66%; background: #D7AEFB; transform: rotate(6deg); width: 18px; height: 18px; }
+.notes .n7 { left: 28%; top: 10%; background: #A8C7FA; transform: rotate(18deg); width: 14px; height: 14px; }
+.notes .n8 { right: 30%; top: 8%; background: #81C995; transform: rotate(-16deg); width: 14px; height: 14px; }
+.band h1 { font-size: clamp(2.4rem, 1.2rem + 4vw, 4.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.04; max-width: 17ch; margin: 0 auto .35em; color: #FFFFFF; }
+.band .lead { font-size: clamp(1.05rem, 1rem + .35vw, 1.25rem); color: var(--forest-ink-2); max-width: 46ch; margin: 0 auto 28px; }
+.band .btns { justify-content: center; }
+.band .btn.primary { background: var(--accent-on-forest); color: #032614; }
+.band-shot { position: relative; max-width: 1080px; margin-top: 56px; margin-bottom: -120px; }
+.band-shot .mac { box-shadow: var(--shadow-mock); border-radius: var(--r-card); }
+.band-shot .phone { position: absolute; right: 2%; bottom: 40px; width: 19%; max-width: 220px; border-radius: 36px; padding: 7px; }
+.band-shot .phone .scr { border-radius: 30px; } .band-shot .phone::before { top: 14px; height: 14px; }
+.band + .facts { margin-top: 0; padding-top: 136px; }
+@media (max-width: 760px) {
+  .band { padding-top: 44px; }
+  .band-shot { margin-top: 36px; margin-bottom: -60px; }
+  .band-shot .phone { width: 30%; bottom: -10px; right: 0; border-radius: 24px; padding: 5px; } .band-shot .phone .scr { border-radius: 20px; } .band-shot .phone::before { top: 9px; height: 9px; }
+  .band + .facts { padding-top: 76px; }
+  .notes .n2, .notes .n5, .notes .n7, .notes .n8 { display: none; }
+}
+
+/* cartes pastel : une idée par carte, chacune sa teinte */
+.tints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tint { padding: 26px 22px; border-radius: var(--r-feat); color: var(--ink); }
+.tint > i { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-card); background: rgb(255 255 255 / .7); font-size: 1.35rem; margin-bottom: 18px; color: var(--ink); }
+.tint h3 { font-size: 1.22rem; letter-spacing: -0.02em; margin-bottom: 8px; }
+.tint p { margin: 0; font-size: .95rem; color: var(--ink-2); }
+.tint.peach { background: var(--t-peach); } .tint.mint { background: var(--t-mint); } .tint.lavender { background: var(--t-lavender); } .tint.sky { background: var(--t-sky); }
+@media (prefers-color-scheme: dark) { .tint > i { background: rgb(255 255 255 / .08); } }
+@media (max-width: 1000px) { .tints { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tints { grid-template-columns: 1fr; } }
+.yellow { display: flex; gap: 28px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 30px 32px; border-radius: var(--r-feat); background: var(--t-yellow); }
+.yellow h3 { font-size: 1.5rem; letter-spacing: -0.025em; margin-bottom: 6px; }
+.yellow p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.yellow .btn { flex: none; }
+@media (max-width: 760px) { .yellow { flex-direction: column; align-items: flex-start; padding: 24px; } }
+
+/* rayons cohérents avec le style : cartes 12, panneaux 20 */
+.bento3 .cell, .card, .proof .card { border-radius: var(--r-feat); }
+.bento3 img, .mac { border-radius: var(--r-card); }
+
+/* état initial des révélations : seulement quand GSAP est là et le mouvement autorisé (classe posée par site.js) */
+.gsap-on [data-reveal] { visibility: hidden; }

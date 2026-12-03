@@ -18,10 +18,18 @@
    R5 Après une erreur, une question de la réserve du même ensemble, jamais déjà posée. Réserve vide : le moteur le
       dit (« épuisée ») et passe à la suite, la notion est « à reprendre ». Il n'invente jamais de question.
    R6 Une explication libre sans jugement du serveur n'est pas notée et ne compte pas comme preuve.
+   R8 Positionnement (Arbor 3) : qui déclare « j'ai déjà des bases » répond d'abord à une question d'application,
+      présentée comme une mesure. Réussie : l'explication et les questions de compréhension sont épargnées (inversion
+      d'expertise, Kalyuga 2007 ; placement adaptatif des tuteurs, tutor-mcp). Ratée : explication simple, puis
+      exemple résolu, comme pour qui découvre ; aucune pénalité, c'est une information.
+   R9 Maîtrise avant le bilan (Bloom ; seuil 0,95 des tuteurs cognitifs, OATutor) : la probabilité que la notion soit
+      acquise est suivie à chaque réponse (traçage bayésien, js/pedagogie/moteur.js). Si elle reste sous 0,95 à la fin,
+      jusqu'à deux questions de la réserve sont ajoutées. Le bilan donne cette estimation, jamais comme une preuve.
    Chaque décision est inscrite au journal (sans contenu personnel), pour la mesure. */
 (function (root) {
   const req = (n, g) => (typeof module !== 'undefined' && module.exports ? require(n) : root[g]);
   const K = req('./correction.js', 'FicheCorrection');
+  const M = req('./moteur.js', 'Moteur');
 
   const ENSEMBLES = ['comprehension', 'application', 'transfert'];
   const baseOf = (ens) => (ens === 'controle' ? 'comprehension' : String(ens).replace(/_reserve$/, ''));
@@ -34,6 +42,7 @@
     return {
       fiche, niveau: opts.niveau || 'standard', file, pos: 0, poses: new Set(), remedies: new Set(), montrees: new Set(),
       erreurs: 0, epuise: new Set(), resultats: [], journal: [], fini: false, compte: !!opts.compte,
+      bkt: M.depart('inconnu'), extra: 0, positionnement: opts.positionnement !== false,
     };
   }
 
@@ -60,6 +69,13 @@
   }
 
   function avancer(st) {
+    const suiv = st.file[st.pos + 1];
+    if (suiv && suiv.type === 'bilan' && st.bkt.n > 0 && st.bkt.p < M.PARAMS.seuils.maitrise && st.extra < 2) { // R9
+      const Q = st.fiche.questions || {};
+      const res = ['application_reserve', 'comprehension_reserve', 'transfert_reserve'].flatMap((e) => (Q[e] || []).map((q) => ({ e, q })))
+        .find((x) => !st.poses.has(x.q.id) && !st.file.some((y) => y.id === x.q.id));
+      if (res) { st.extra++; inserer(st, [{ type: 'item', ens: res.e, id: res.q.id, raison: { maitrise: Math.round(st.bkt.p * 100) } }]); log(st, 'pratique_maitrise', { p: st.bkt.p }); }
+    }
     if (st.pos < st.file.length - 1) st.pos++;
     if (st.file[st.pos] && st.file[st.pos].type === 'bilan') st.fini = true;
     return courant(st);
@@ -71,6 +87,15 @@
     const ex = st.file.find((x) => x.type === 'explication' && !x.niveau);
     if (ex) ex.niveau = st.niveau;
     log(st, 'niveau', { niveau: st.niveau });
+    st.bkt = M.depart(sait ? 'bases' : 'decouvre');
+    if (sait && st.positionnement !== false) { // R8 : une question d'application d'abord, comme mesure
+      const app = st.file.find((x) => x.type === 'item' && x.ens === 'application');
+      if (app && ex) {
+        st.file.splice(st.file.indexOf(app), 1);
+        st.file.splice(st.file.indexOf(ex), 0, { ...app, raison: { positionnement: true } });
+        log(st, 'positionnement', { item: app.id });
+      }
+    }
     if (!sait) { // R7
       const reps = st.fiche.representations || [];
       const r = reps.find((x) => x.type === 'etapes') || reps.find((x) => x.type === 'exemple');
@@ -98,8 +123,32 @@
     const preuve = corr.outcome === 'non_note' ? null : { item_id: s.id, ens: s.ens, contexte: corr.contexte, type: corr.type, evalue: item.evalue, outcome: corr.outcome, niveau: corr.niveau, confusion: corr.confusion };
     if (preuve) st.resultats.push(preuve);
     if (corr.outcome === 'non_note') log(st, 'non_note', { item: s.id });
+    const pos = !!(s.raison && s.raison.positionnement);
+    if (corr.outcome === 'juste' || corr.outcome === 'faux') {
+      st.bkt = M.observer(st.bkt, { correct: corr.outcome === 'juste', type: item && item.type === 'choix' ? 'qcm' : item && item.type === 'vrai_faux' ? 'vraifaux' : 'construit', apprentissage: !pos });
+    }
+    if (pos) { positionner(st, corr.outcome === 'juste'); return { correction: corr, preuve }; }
     if (corr.outcome !== 'juste' && corr.outcome !== 'non_note') remedier(st, s, corr);
     return { correction: corr, preuve };
+  }
+
+  /* R8 : issue du positionnement */
+  function positionner(st, reussi) {
+    const reste = st.file.slice(st.pos + 1);
+    if (reussi) {
+      st.file = st.file.slice(0, st.pos + 1).concat(reste.filter((x) => !(x.type === 'explication' && !x.raison) && !(x.type === 'item' && x.ens === 'comprehension')));
+      log(st, 'positionnement_reussi', {});
+      return;
+    }
+    st.niveau = 'simple';
+    const ex = reste.find((x) => x.type === 'explication' && !x.raison);
+    if (ex) {
+      ex.niveau = 'simple';
+      const reps = st.fiche.representations || [];
+      const r = reps.find((x) => x.type === 'etapes' && !st.montrees.has(x.id)) || reps.find((x) => x.type === 'exemple' && !st.montrees.has(x.id));
+      if (r) { st.montrees.add(r.id); st.file.splice(st.file.indexOf(ex) + 1, 0, { type: 'representation', id: r.id, raison: { resolu: true } }); }
+    }
+    log(st, 'positionnement_echoue', { niveau: 'simple' });
   }
 
   function remedier(st, s, corr) {
@@ -138,6 +187,9 @@
       par, epuise: [...st.epuise], aReprendre: st.epuise.size > 0 || !reussi('application') || !reussi('transfert'),
       application: reussi('application'), transfert: reussi('transfert'), niveau: st.niveau,
       remedes: st.journal.filter((j) => j.quoi === 'remede').length, changements: st.journal.filter((j) => j.quoi === 'changement_methode').length,
+      // Estimation (traçage bayésien) : une probabilité, jamais une preuve
+      p: st.bkt && st.bkt.n ? st.bkt.p : null, maitriseEstimee: !!(st.bkt && st.bkt.n && st.bkt.p >= M.PARAMS.seuils.maitrise),
+      positionnement: st.journal.some((j) => j.quoi === 'positionnement_reussi') ? 'reussi' : st.journal.some((j) => j.quoi === 'positionnement_echoue') ? 'echoue' : null,
     };
   }
 

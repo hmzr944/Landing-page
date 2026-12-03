@@ -97,6 +97,7 @@
         <div><dt>Explication</dt><dd>${S.st.niveau === 'simple' ? 'simple' : 'standard'}</dd></div>
         <div><dt>Remèdes</dt><dd class="num">${b.remedes}</dd></div>
         <div><dt>Changements de méthode</dt><dd class="num">${b.changements}</dd></div>
+        ${b.p != null ? `<div title="Traçage bayésien : une estimation, pas une preuve"><dt>Maîtrise estimée</dt><dd class="num">${Math.round(b.p * 100)} %</dd></div>` : ''}
       </dl>
       ${S.demo ? '<p class="learn-note">Rien n’est enregistré pendant la démonstration.</p>' : ''}
     </aside>`;
@@ -105,7 +106,9 @@
   function itemHtml(e, d) {
     const it = e.item, t = it.type || 'choix', done = !!S.fb;
     const raison = e.raison && e.raison.controle ? `<p class="learn-why">${d.ic('magnifying-glass')} On vérifie que la confusion « ${d.esc(e.raison.controle)} » est levée.</p>`
-      : e.raison && e.raison.reserve ? `<p class="learn-why">${d.ic('arrows-clockwise')} Une autre question, pour t’exercer encore.</p>` : '';
+      : e.raison && e.raison.reserve ? `<p class="learn-why">${d.ic('arrows-clockwise')} Une autre question, pour t’exercer encore.</p>`
+      : e.raison && e.raison.positionnement ? `<p class="learn-why">${d.ic('compass')} On vérifie tes bases : si tu réussis, on passe directement à l’application, sans relire ce que tu sais déjà.</p>`
+      : e.raison && e.raison.maitrise != null ? `<p class="learn-why">${d.ic('target')} Maîtrise estimée à ${e.raison.maitrise} % : une question de plus pour la consolider avant le bilan.</p>` : '';
     let corps = '';
     if (t === 'choix') {
       corps = `<div class="learn-choices">${it.choix.map((c, i) => {
@@ -123,7 +126,7 @@
         <p class="muted small">${d.compte ? 'Ton explication sera jugée sur une grille, à partir des sources.' : 'Sans compte, une explication libre n’est pas notée : elle t’entraîne, mais ne compte pas comme preuve.'}</p>
         <button class="btn" ${done ? 'disabled' : ''}>Envoyer</button></form>`;
     }
-    return `<p class="learn-eyebrow">${ENS_LABEL[e.ens] || ''}</p>${raison}<h2 class="learn-q">${d.esc(it.q)}</h2>${corps}${done ? feedback(d) : ''}`;
+    return `<p class="learn-eyebrow">${e.raison && e.raison.positionnement ? 'Vérifions tes bases' : ENS_LABEL[e.ens] || ''}</p>${raison}<h2 class="learn-q">${d.esc(it.q)}</h2>${corps}${done ? feedback(d) : ''}`;
   }
 
   function feedback(d) {
@@ -144,7 +147,7 @@
       <p class="learn-goal">${d.ic('target')} Ce que cet exemple va te faire comprendre : <b>${d.esc(String(e.question || '').replace(/,?\s*(d[’']après toi|selon toi|à ton avis),?/gi, '').replace(/\s{2,}/g, ' '))}</b></p>
       <fieldset class="learn-level"><legend>Où en es-tu sur cette notion ?</legend>
       <div class="learn-actions"><button type="button" class="btn" data-learn="sait-pas">Je découvre</button><button type="button" class="btn ghost" data-learn="sait">J’ai déjà des bases</button></div>
-      <p class="muted small">Si tu découvres, Arbor ajoute un exemple résolu pas à pas avant les exercices.</p></fieldset>`;
+      <p class="muted small">Si tu découvres, Arbor ajoute un exemple résolu pas à pas avant les exercices. Si tu as des bases, une question les vérifie d’abord.</p></fieldset>`;
     if (e.type === 'explication') return `<p class="learn-eyebrow">Explication · ${e.niveau === 'simple' ? 'simple' : 'standard'}</p>
       ${e.raison && e.raison.methode ? `<p class="learn-why">${d.ic('shuffle')} On reprend plus simplement.</p>` : ''}
       <p class="learn-text">${d.esc(e.texte)}</p>
@@ -167,6 +170,7 @@
     return `<p class="learn-eyebrow">Bilan</p><h2 class="learn-q">${b.aReprendre ? 'Notion à reprendre' : 'Notion appliquée et transférée'}</h2>
       <ul class="learn-sum">${ligne('comprehension', 'Compréhension')}${ligne('application', 'Application')}${ligne('transfert', 'Transfert')}</ul>
       <p class="learn-text">${b.aReprendre ? `Ce qui reste fragile reviendra en révision.${b.epuise.length ? ` Réserve épuisée : ${b.epuise.join(', ')}.` : ''}` : 'La mémoire se confirme ensuite par les révisions espacées : deux rappels justes à au moins 7 jours d’écart.'}</p>
+      ${b.p != null ? `<p class="learn-est">${d.ic('chart-line-up')} Maîtrise estimée : <b class="num">${Math.round(b.p * 100)} %</b>${b.positionnement === 'reussi' ? ' · bases vérifiées, explication épargnée' : b.positionnement === 'echoue' ? ' · bases à reprendre, explication simple suivie' : ''}. <span class="muted">Une estimation à partir de tes réponses, pas encore une preuve : elle se confirme dans le temps.</span></p>` : ''}
       <p class="muted small">${S.demo ? 'Démonstration : rien n’a été enregistré.' : 'Tes réponses sont enregistrées sur cet appareil comme preuves datées.'}</p>
       <div class="learn-actions"><a class="btn" href="${d.back(S.view)}">Terminer</a></div>`;
   }

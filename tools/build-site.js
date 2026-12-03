@@ -70,6 +70,8 @@ ${body}
       <div><b>Confiance</b><a href="${root}docs/sources.html">Sources</a><a href="${root}docs/donnees.html">Données</a><a href="${root}docs/faq.html">Questions fréquentes</a></div>
     </div>
   </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="${root}site.js" defer></script>
 </body>
 </html>

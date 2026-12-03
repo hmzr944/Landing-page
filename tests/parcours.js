@@ -13,7 +13,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 /* Simule un apprenant. reponses : id d'item → indice choisi (ou fonction(item) → réponse). Par défaut : bonne réponse.
    Renvoie la trace : suite d'écrans résumés. */
 function jouer(fiche, reponses = {}, opts = {}) {
-  const st = P.creer(clone(fiche));
+  const st = P.creer(clone(fiche), { positionnement: opts.positionnement === true });
   const trace = [];
   let e = P.courant(st), garde = 0;
   while (e.type !== 'bilan' && garde++ < 60) {
@@ -74,7 +74,7 @@ check('P03 R2 : « je ne sais pas » à l’ouverture donne l’explication simp
 {
   const { trace, bilan } = jouer(LEVIER, { lq9: 0, lq10: 1 });
   check('P09 R4 et R5 : transfert raté puis réserve ratée → changement de méthode, puis « épuisée », aucune question inventée, notion à reprendre',
-    trace.slice(-5).join(' ') === 'lq9:faux lq10:faux rep:r1 explication:simple epuise:transfert' && bilan.aReprendre && bilan.epuise.includes('transfert') && !bilan.transfert, trace.join(' '));
+    trace.slice(-6, -1).join(' ') === 'lq9:faux lq10:faux rep:r1 explication:simple epuise:transfert' && bilan.aReprendre && bilan.epuise.includes('transfert') && !bilan.transfert, trace.join(' '));
 }
 // T7 : toutes les questions fausses : le parcours se termine (pas de boucle), chaque question posée une seule fois
 {
@@ -103,11 +103,27 @@ check('P16 contexte de la preuve : compréhension, application, transfert (rése
   K.contexteOf('application_reserve') === 'application' && K.contexteOf('transfert') === 'transfert' && P.baseOf('controle') === 'comprehension');
 { // libre sans compte dans le parcours : aucune preuve
   const f = clone(LEVIER); f.format = 'fiche-v2'; f.questions.transfert = [{ ...libre, id: 'lt', evalue: 'application', q: 'Explique le casse-noix.' }];
-  const st = P.creer(f); P.ouvrir(st, { sait: true }); P.avancer(st);
+  const st = P.creer(f, { positionnement: false }); P.ouvrir(st, { sait: true }); P.avancer(st);
   let e = P.courant(st);
   while (e.type === 'item' && e.item.id !== 'lt') { P.repondre(st, e.item.choix.findIndex((c) => c.juste)); e = P.avancer(st); }
   const r = P.repondre(st, 'texte');
   check('P17 R6 : dans le parcours, une explication libre sans compte ne produit aucune preuve, et le journal le dit', r.preuve === null && st.journal.some((j) => j.quoi === 'non_note'));
+}
+
+// Arbor 3 · R8 positionnement et R9 maîtrise avant le bilan (traçage bayésien, js/pedagogie/moteur.js)
+{
+  const ok = jouer(LEVIER, {}, { positionnement: true });
+  check('P20 R8 : « j’ai déjà des bases » → une question d’application d’abord, avant toute explication', ok.trace[1] === 'lq6:juste', ok.trace.join(' '));
+  check('P21 R8 : positionnement réussi → explication et compréhension épargnées, on va à l’application et au transfert', !ok.trace.some((x) => /^explication|^lq[123]:/.test(x)) && ok.trace.includes('lq9:juste') && ok.bilan.positionnement === 'reussi', ok.trace.join(' '));
+  const ko = jouer(LEVIER, { lq6: 1 }, { positionnement: true });
+  check('P22 R8 : positionnement raté → explication simple puis exemple résolu, puis le parcours complet', ko.trace.slice(1, 4).join(' ') === 'lq6:faux explication:simple rep:r2' && ko.trace.includes('lq1:juste') && ko.bilan.positionnement === 'echoue', ko.trace.join(' '));
+  check('P23 R8 : la question de positionnement est une mesure, pas une remédiation (aucune question de réserve juste après)', ko.trace[4] !== 'lq8:juste' && ko.trace[4] !== 'lq8:faux');
+  check('P24 R9 : tout juste → maîtrise estimée ≥ 95 %, aucune question ajoutée', ok.bilan.p >= 0.95 && ok.bilan.maitriseEstimee && !ok.st.journal.some((j) => j.quoi === 'pratique_maitrise'), String(ok.bilan.p));
+  const hes = jouer(LEVIER, { lq9: 0, lq10: 1 });
+  const extra = hes.st.journal.filter((j) => j.quoi === 'pratique_maitrise').length;
+  check('P25 R9 : erreurs → estimation sous 95 % en fin de parcours : au plus deux questions de réserve ajoutées avant le bilan', extra >= 1 && extra <= 2, `${extra} ajout(s), p=${hes.bilan.p}`);
+  check('P25b R9 : la question ajoutée vient de la réserve, jamais inventée (lq8, réserve d’application)', hes.trace[hes.trace.length - 1] === 'lq8:juste', hes.trace.join(' '));
+  check('P26 R9 : le bilan donne une probabilité entre 0 et 1, jamais une preuve de maîtrise', typeof hes.bilan.p === 'number' && hes.bilan.p > 0 && hes.bilan.p < 1);
 }
 
 console.log(failed ? `\n${failed} échec(s)` : '\nTous les tests passent');

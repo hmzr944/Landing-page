@@ -72,6 +72,8 @@
       ...(Array.isArray(node.context) && node.context.length ? { context: node.context.filter((c) => c && c.text && /^(evaluation|recommandation|commentaire|annexe)$/.test(c.kind)).slice(0, 40).map((c) => ({ kind: c.kind, ...(c.title ? { title: String(c.title).slice(0, 200) } : {}), text: String(c.text).slice(0, 4000), pages: (Array.isArray(c.pages) ? c.pages : []).filter((p) => Number.isInteger(p) && p > 0).slice(0, 12), ...(c.why ? { why: String(c.why).slice(0, 80) } : {}) })) } : {}),
       // Arbor 2 : fiche pédagogique de la notion (contrôlée par FicheValidateur avant d'être servie)
       ...(node.fiche && typeof node.fiche === 'object' && /^fiche-v[12]$/.test(node.fiche.format) ? { fiche: node.fiche } : {}),
+      // Arbor 3 : estimation de la maîtrise (traçage bayésien) ; une probabilité, jamais une preuve
+      ...(node.bkt && typeof node.bkt.p === 'number' && node.bkt.p >= 0 && node.bkt.p <= 1 ? { bkt: { p: node.bkt.p, n: +node.bkt.n || 0, ok: +node.bkt.ok || 0, at: +node.bkt.at || 0 } } : {}),
       status: ['todo', 'doing', 'done'].includes(node.status) ? node.status : 'todo',
     });
     if (keepIds && ID.test(String(node.id || ''))) n.id = node.id;

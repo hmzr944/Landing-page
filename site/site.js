@@ -101,3 +101,34 @@
       dl.dataset.state = 'aucune';
     });
 })();
+
+/* Arbor 3 · animation de l'accueil avec GSAP (skills officiels gsap-core, gsap-scrolltrigger, gsap-performance).
+   Chaque mouvement a une raison : l'ouverture se compose dans l'ordre de lecture (titre, promesse, actions, puis le
+   produit) ; les pastilles se posent comme des notes ; les cartes apparaissent quand on y arrive. Seulement des
+   transformations et l'opacité (autoAlpha), une seule fois, et rien du tout si le mouvement réduit est demandé.
+   Sans GSAP (réseau coupé), la page reste entièrement visible : l'état caché n'est posé qu'une fois GSAP chargé. */
+window.addEventListener('DOMContentLoaded', () => {
+  const g = window.gsap, ST = window.ScrollTrigger;
+  if (!g || !document.querySelector('.band')) return;
+  if (ST) g.registerPlugin(ST);
+  const mm = g.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const tl = g.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.band h1', { y: 28, autoAlpha: 0, duration: 0.8 })
+      .from('.band .lead', { y: 18, autoAlpha: 0, duration: 0.7 }, '-=0.55')
+      .from('.band .btns', { y: 14, autoAlpha: 0, duration: 0.6 }, '-=0.5')
+      .from('.notes li', { scale: 0, autoAlpha: 0, duration: 0.55, ease: 'back.out(1.8)', stagger: { each: 0.06, from: 'random' } }, '-=0.5')
+      .from('.band-shot .mac', { y: 70, autoAlpha: 0, duration: 1 }, '-=0.6')
+      .from('.band-shot .phone', { y: 110, rotation: 4, autoAlpha: 0, duration: 1 }, '-=0.8');
+    if (ST) {
+      // profondeur : les notes et le téléphone glissent un peu moins vite que la page (scrub léger)
+      g.to('.notes', { yPercent: -25, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top top', end: 'bottom top', scrub: 1 } });
+      g.to('.band-shot .phone', { y: -36, ease: 'none', scrollTrigger: { trigger: '.band-shot', start: 'top 70%', end: 'bottom top', scrub: 1 } });
+      // révélation des cartes, par lots, une seule fois
+      document.documentElement.classList.add('gsap-on');
+      g.set('[data-reveal]', { autoAlpha: 0, y: 28 });
+      ST.batch('[data-reveal]', { start: 'top 88%', once: true, onEnter: (els) => g.to(els, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }) });
+    }
+    return () => document.documentElement.classList.remove('gsap-on');
+  });
+});
