@@ -205,9 +205,48 @@
   function paint(app, d) {
     const e = Parcours.courant(S.st);
     if (e.type === 'item') S.lastEns = e.ens;
-    app.innerHTML = `<section class="learn">${rail(e, d)}<article class="learn-stage card" aria-live="polite">${stage(e, d)}</article></section>`;
-    const f = app.querySelector('[autofocus]'); if (f) f.focus();
+    const idx = Math.max(0, ETAPES.findIndex(([k]) => k === etapeCourante(e)));
+    app.innerHTML = `<section class="learn">${rail(e, d)}<article class="learn-stage card" aria-live="polite">${barre(idx / (ETAPES.length - 1))}${stage(e, d)}</article></section>`;
+    const f = app.querySelector('[autofocus]'); if (f) f.focus({ preventScroll: cleDe(e) !== vu.cle });
+    enchainer(app, S.key + '|' + cleDe(e), idx / (ETAPES.length - 1));
     bind(app, d);
+  }
+
+  /* ---------- Motion pédagogique (docs/motion-design-system.md, § 4) ----------
+     Le mouvement sert la continuité du parcours, jamais la décoration :
+     - nouvelle étape : la carte revient en haut de l'écran (sinon on arrive au milieu de la question sur téléphone),
+       le focus va sur la question (clavier, lecteur d'écran), le contenu entre en léger décalé, la barre avance ;
+     - réponse : le retour apparaît sous les choix, la réponse fausse choisie secoue une fois, la bonne s'éclaire.
+     Mode calme et « réduire les animations » : mêmes repères (défilement instantané, focus, couleurs), sans mouvement. */
+  let vu = { cle: null, p: 0, fb: false };
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
+  const cleDe = (e) => [e.type, e.ens || '', e.item ? (e.item.id || e.item.q || '') : '', e.etape || '', String(e.texte || e.q || '').slice(0, 48)].join(':');
+  // bas de la zone réellement visible : la barre de navigation du bas flotte au-dessus du contenu sur téléphone
+  const basVisible = () => { const n = document.querySelector('.bottom-nav'); const r = n && n.getBoundingClientRect(); return r && r.height && getComputedStyle(n).display !== 'none' && r.top < innerHeight ? r.top : innerHeight; };
+  const barre = (p) => `<div class="learn-progress" aria-hidden="true"><span style="--p1:${p.toFixed(3)}"></span></div>`;
+  function enchainer(app, cle, p) {
+    const st = app.querySelector('.learn-stage'); if (!st) return;
+    const fb = !!st.querySelector('.learn-fb');
+    const premiere = vu.cle == null || cle.split('|')[0] !== vu.cle.split('|')[0];
+    const nouvelle = cle !== vu.cle;
+    const bar = st.querySelector('.learn-progress');
+    if (bar) bar.firstElementChild.style.setProperty('--p0', (premiere ? p : vu.p).toFixed(3));
+    if (nouvelle && !premiere) {
+      if (bar && p !== vu.p) bar.classList.add('mo-move');
+      st.classList.add('mo-step');
+      const top = st.getBoundingClientRect().top, marge = parseFloat(getComputedStyle(st).scrollMarginTop) || 0;
+      if (top < marge - 1 || top > innerHeight * 0.55) st.scrollIntoView({ block: 'start', behavior: calme() ? 'auto' : 'smooth' });
+      if (!st.querySelector('[autofocus]')) {
+        const h = st.querySelector('.learn-q') || st.querySelector('.learn-eyebrow');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      }
+    } else if (!nouvelle && fb && !vu.fb) {
+      st.querySelectorAll('.learn-fb, .learn-choice.ko, .learn-choice.ok').forEach((x) => x.classList.add('mo-just'));
+      // le retour et son bouton « Continuer » doivent tenir au-dessus de la barre de navigation flottante (téléphone)
+      const r = st.querySelector('.learn-fb').getBoundingClientRect(), bas = basVisible();
+      if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas + 12, r.top - (parseFloat(getComputedStyle(st).scrollMarginTop) || 0)), behavior: calme() ? 'auto' : 'smooth' });
+    }
+    vu = { cle, p, fb };
   }
 
   /* ---------- Mode actif sans fiche (js/pedagogie/actif.js) ---------- */
@@ -247,8 +286,9 @@
     }
     app.innerHTML = `<section class="learn"><aside class="learn-rail"><p class="learn-eyebrow">Mode actif</p><h1 class="learn-title">${d.esc(n.title)}</h1>
       <ol class="learn-steps">${A.etapes.map((x, k) => `<li class="${k < A.i ? 'done' : k === A.i ? 'now' : ''}"><span class="ls-dot">${k < A.i ? d.ic('check') : k + 1}</span>${{ rappel: 'De mémoire', texte: 'Le cours', pourquoi: 'Explique', discrimination: 'Ne pas confondre', fin: 'Bilan' }[x.type]}</li>`).join('')}</ol></aside>
-      <article class="learn-stage card" aria-live="polite">${corps}</article></section>`;
-    const fo = app.querySelector('[autofocus]'); if (fo) fo.focus();
+      <article class="learn-stage card" aria-live="polite">${barre(A.i / Math.max(1, A.etapes.length - 1))}${corps}</article></section>`;
+    const fo = app.querySelector('[autofocus]'); if (fo) fo.focus({ preventScroll: 'actif:' + A.node.id + '|' + A.i !== vu.cle });
+    enchainer(app, 'actif:' + A.node.id + '|' + A.i, A.i / Math.max(1, A.etapes.length - 1));
     const rep = (v) => {
       const c = ModeActif.corriger(e, v);
       A.fb = { ...c, rep: v };

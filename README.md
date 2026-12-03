@@ -121,6 +121,8 @@ Calculés à partir du planificateur FSRS (inspirés des états New, Learning, R
 
 ## Design
 
+Motion Design System, tokens de mouvement et règles : `docs/motion-design-system.md`. Skills de design et de motion installés dans `.claude/skills/`, et pourquoi : `docs/skills-design-motion.md`. Parcours utilisateurs (cartes, problèmes, métriques) : `docs/user-flows.md`.
+
 Le design applique les skills de [skills.sh](https://skills.sh) : `frontend-design` (Anthropic), `design-taste-frontend` (taste-skill), `ui-ux-pro-max`, `emil-design-eng`, `review-animations`, `find-animation-opportunities`, `improve-animations` et `animation-performance` (Emil Kowalski), `web-design-guidelines` (Vercel), `motion-background` et `svg-animation` (iart-ai), `svg-logo-designer`, `page-mascot`, `microinteractions`, `better-typography` (titres, graisses), `ux-writing` et `humanizer` (textes).
 
 - **Typographie** : [Satoshi](https://www.fontshare.com/fonts/satoshi) pour les titres et les chiffres, [Chillax](https://www.fontshare.com/fonts/chillax) pour les textes (polices Fontshare), avec une échelle de 1,25. Deux graisses par police : Satoshi 700 pour les titres de page et 500 pour les titres de section ; Chillax 400 pour le texte et 500 pour les boutons. La hiérarchie passe par la taille, pas par le gras.
@@ -166,6 +168,7 @@ Tout est enregistré dans ton navigateur, sans compte. Arbor protège ces donné
 npm i -D playwright && npx playwright install chromium
 node tests/data-safety.js
 node tests/learning-flow.js
+node tests/motion-system.js
 node tests/explore.js
 node tests/pdf-structure.js
 node tests/foundations.js

@@ -35,7 +35,15 @@
       tree.style.setProperty('--p', p.toFixed(3));
       nodes.forEach((n) => n.classList.toggle('lit', p >= +(n.dataset.at || 1)));
     };
-    paint(); addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); addEventListener('resize', paint);
+    // Performance (docs/motion-design-system.md, § 7) : le défilement n'est écouté que lorsque l'arbre est près de
+    // l'écran, une image au plus par trame, et plus du tout une fois l'arbre entièrement dessiné.
+    let queued = false, near = !('IntersectionObserver' in window);
+    const tick = () => { queued = false; paint(); if (best >= 1) stop(); };
+    const onScroll = () => { if (near && !queued) { queued = true; requestAnimationFrame(tick); } };
+    const stop = () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (watch) watch.disconnect(); };
+    const watch = near ? null : new IntersectionObserver((es) => { near = es.some((e) => e.isIntersecting); if (near) onScroll(); }, { rootMargin: '50% 0px' });
+    if (watch) watch.observe(tree);
+    paint(); if (best < 1 && !reduce) { addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); }
   }
 
   // Sélecteur segmenté : pastille glissante (courbe tiroir iOS), image et texte en fondu flou

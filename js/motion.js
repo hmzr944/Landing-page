@@ -17,8 +17,22 @@
   const GROW = ['.subject-card', '.org-card', '.b-tile', '.bento > .glass', '.featured', '.tr-card', '.wb', '.onb-entry', '.wel-choice', '.obz-goal', '.kn',
     '.sk-row', '.obz-check > li', '.obz-privacy > li', '.obz-skills > li', '.onb-notions > li', '.wel-org', '.pg-list > li', '.zone-card', '.practice-card', '.insight-card'].join(',');
   let io = null;
+  /* Fréquence (docs/motion-design-system.md, § 1) : un écran revu dix fois par jour ne rejoue pas son entrée.
+     Les cartes poussent à la première visite d'un écran pendant la session ; ensuite elles sont là, tout de suite. */
+  const seen = new Set();
+  const routeKey = () => (location.hash || '#/').split('/').slice(0, 2).join('/');
+  let routeAt = 0, routeNow = '';
+  const firstVisit = () => {
+    const k = routeKey();
+    if (k !== routeNow) { routeNow = k; routeAt = Date.now(); }
+    if (seen.has(k) && Date.now() - routeAt < 1500) return false;
+    if (Date.now() - routeAt >= 1500) seen.add(k);
+    return true;
+  };
+  addEventListener('hashchange', () => { if (routeNow) seen.add(routeNow); });
   function watchGrow(scope) {
     if (reduced() || !('IntersectionObserver' in window)) return;
+    if (!firstVisit()) { scope.querySelectorAll(GROW).forEach((el) => { el.dataset.mo = '1'; }); return; }
     if (!io) io = new IntersectionObserver((entries) => {
       let k = 0;
       entries.forEach((e) => { if (e.isIntersecting) { const el = e.target; el.style.setProperty('--mo-i', String(Math.min(k++, 8))); el.classList.add('mo-in'); io.unobserve(el); } });
