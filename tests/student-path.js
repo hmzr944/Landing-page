@@ -46,6 +46,7 @@ const COURSE = `<html><head><meta charset="utf-8"><style>body{font-family:Arial;
   /* A. Nouveau venu sur téléphone : le lien sans compte se voit, l'introduction mène à un import qui marche */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
     const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(URL0); await page.waitForTimeout(1300);
     const y = await page.evaluate(() => { const b = document.querySelector('[data-wel="guest"]'); const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });

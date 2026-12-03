@@ -314,7 +314,18 @@
     document.documentElement.style.removeProperty('--accent');
     if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
-    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    canopee(app.querySelector('.b-hero'));
+  }
+  /* Arbor 4 : feuilles en 3D derrière la carte du jour (js/scene3d.js) ; sans WebGL, le décor d'origine reste */
+  let canopee3d = null;
+  function canopee(hero) {
+    if (canopee3d) { canopee3d.stop(); canopee3d = null; }
+    if (!hero || !window.Scene3D) return;
+    const h = document.createElement('div'); h.className = 's3d-host'; h.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    hero.classList.add('has-canopee'); hero.prepend(h);
+    canopee3d = Scene3D.monter(h, 'canopee');
   }
 
   /* Accueil adaptatif (docs/ux-v51.md, P0) : l'action principale suit l'état réel de l'apprentissage.
@@ -3445,7 +3456,8 @@
   }
   // Mobile : accueil et compte d'abord (une seule fois), puis l'introduction. Ordinateur : rien ne s'ouvre tout seul.
   if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !(window.Welcome && Welcome.active())) {
-    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => Welcome.open(welcomeDeps), 120);
+    // Arbor 4 : la présentation en trois pages passe d'abord, une seule fois, puis l'écran de compte
+    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro && Intro.doitOuvrir() ? Intro.ouvrir(() => Welcome.open(welcomeDeps)) : Welcome.open(welcomeDeps)), 120);
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix
     else if (window.Welcome && Welcome.needsSpace() && !Welcome.active()) setTimeout(() => Welcome.space(welcomeDeps), 120);
     else setTimeout(openOnboarding, 250);

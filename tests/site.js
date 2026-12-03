@@ -131,7 +131,9 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     const css = fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const ALLOWED = ['#F5F5F7', '#FFFFFF', '#1D1D1F', '#6E6E73', '#86868B', '#000000', '#1C1C1E', '#98989D', '#8E8E93', '#0B3B2E', '#17874D', '#4CD787', '#032614', '#0E1512', '#F3F8F6', '#9FB8AE', '#636366', '#000', '#FFF',
       // Arbor 3, style « notion » : six teintes pastel des cartes et six pastilles du bandeau, déclarées dans site.css
-      '#FDEBDF', '#DDF3E4', '#ECE7FB', '#E1EFFB', '#FFF1B8', '#FCE4EC', '#F9C784', '#81C995', '#A8C7FA', '#F28B82', '#FDD663', '#D7AEFB'];
+      '#FDEBDF', '#DDF3E4', '#ECE7FB', '#E1EFFB', '#FFF1B8', '#FCE4EC', '#F9C784', '#81C995', '#A8C7FA', '#F28B82', '#FDD663', '#D7AEFB',
+      // Arbor 4, Nature : palette Forêt (vert profond, os sauge, mousse, ambre)
+      '#EEF2EA', '#15251D', '#4A5A51', '#6B7A71', '#163A2A', '#F1F5EF', '#1F6B45', '#8FD9A8', '#1F5A3E', '#10291E', '#0E2A1D'];
     const hex = [...new Set([...css.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)].map((m) => m[0].toUpperCase()))];
     const extra = hex.filter((h) => !ALLOWED.includes(h));
     check('W22 palette déclarée : Givre, Sous-bois, Canopée, et les teintes du style « notion », rien d’autre', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);

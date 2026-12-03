@@ -38,7 +38,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     check('K02 chiffres comptés depuis les preuves simulées (6), aucune donnée inventée : équipes absentes annoncées comme telles', /Données réelles · 6 preuves/.test(t) && /Aucune équipe définie/.test(t) && /6\s*réponses sur 14 jours/.test(t));
     check('K03 fausse certitude « indicative » tant que la base est insuffisante', /Indicatif : 2 mesures, conclusion à partir de 5/.test(t));
     check('K04 pastilles d’attention : décisions à prendre (Knowledge & Impact) et revalidations (Evidence & Governance)', /\d/.test(await page.textContent('.org-tabs a[href$="/savoir"] .nav-attn').catch(() => '')) && /1/.test(await page.textContent('.org-tabs a[href$="/preuves"] .nav-attn').catch(() => '')));
-    check('K05 typographie : titres en Outfit, texte en Inter, versions et dates en monospace', /Outfit/.test(await page.evaluate(() => getComputedStyle(document.querySelector('.d2-head h1')).fontFamily)) && /Inter/.test(await page.evaluate(() => getComputedStyle(document.body).fontFamily)) && /JetBrains Mono/.test(await page.evaluate(() => getComputedStyle(document.querySelector('.mono')).fontFamily)));
+    check('K05 typographie : titres en Satoshi, texte en Geist, versions et dates en monospace', /Satoshi/.test(await page.evaluate(() => getComputedStyle(document.querySelector('.d2-head h1')).fontFamily)) && /Geist/.test(await page.evaluate(() => getComputedStyle(document.body).fontFamily)) && /JetBrains Mono/.test(await page.evaluate(() => getComputedStyle(document.querySelector('.mono')).fontFamily)));
     check('K06 aucune erreur JavaScript', !errors.length, errors.join(' | '));
     await ctx.close();
   }
@@ -77,7 +77,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     const { ctx, page } = await open('ana', '', { scheme: 'dark' });
     await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check('D01 mode sombre : fond ardoise sombre', bg === 'rgb(14, 19, 17)', bg);
+    check('D01 mode sombre : fond forêt sombre', bg === 'rgb(10, 20, 15)', bg);
     await ctx.close();
   }
   await browser.close(); server.close();

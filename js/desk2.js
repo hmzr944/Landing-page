@@ -86,6 +86,7 @@
     const max = Math.max(1, ...counts), W = 280, H = 64;
     const pts = counts.map((c, i) => [i * (W / (days - 1)), H - 6 - (c / max) * (H - 14)]);
     const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    if (window.Charts) return { total: counts.reduce((a, b) => a + b, 0), svg: Charts.jours(counts, { unite: 'réponse' }) }; // Arbor 4 : vraies barres par jour
     return { total: counts.reduce((a, b) => a + b, 0), svg: `<svg class="sap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Réponses par jour sur 14 jours : ${counts.join(', ')}"><path d="${path} L${W},${H} L0,${H} Z" class="sap-fill"/><path d="${path}" class="sap-line" pathLength="1"/></svg>` };
   }
 
