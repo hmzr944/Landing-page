@@ -75,6 +75,9 @@
       // Arbor 3 : estimation de la maîtrise (traçage bayésien) ; une probabilité, jamais une preuve
       ...(node.bkt && typeof node.bkt.p === 'number' && node.bkt.p >= 0 && node.bkt.p <= 1 ? { bkt: { p: node.bkt.p, n: +node.bkt.n || 0, ok: +node.bkt.ok || 0, at: +node.bkt.at || 0 } } : {}),
       ...(Number.isFinite(+node.rappelJour) && +node.rappelJour > 0 ? { rappelJour: +node.rappelJour } : {}),
+      // mesure intégrée : départ des sondes, condition tirée, résultats des sondes J+7 et J+30
+      ...(node.mesure && +node.mesure.t0 > 0 ? { mesure: { t0: +node.mesure.t0, ...(['A', 'B'].includes(node.mesure.cond) ? { cond: node.mesure.cond } : {}),
+        ...Object.fromEntries(['j7', 'j30'].filter((k) => node.mesure[k]).map((k) => [k, { at: +node.mesure[k].at || 0, couverts: +node.mesure[k].couverts || 0, total: +node.mesure[k].total || 0, retenue: !!node.mesure[k].retenue }])) } } : {}),
       status: ['todo', 'doing', 'done'].includes(node.status) ? node.status : 'todo',
     });
     if (keepIds && ID.test(String(node.id || ''))) n.id = node.id;

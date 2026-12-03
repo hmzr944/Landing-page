@@ -124,6 +124,8 @@
       view = { name: 'courses' };
     } else if (parts[0] === 'progression') {
       view = { name: 'progress' };
+    } else if (parts[0] === 'mesure' && window.MesureUI) {
+      view = { name: 'mesure' };
     } else if (parts[0] === 'org' && parts[1]) {
       view = { name: 'org', id: parts[1], tab: parts[2] || 'accueil', sub: parts[3] || '' };
     } else if (parts[0] === 'partage' && parts[1] && window.Partage) {
@@ -157,7 +159,9 @@
     juger: async (fiche, item, reponse) => (await AI.juger({ q: item.q, grille: item.grille, reference: item.reference }, reponse, (fiche.confusions || []).map((c) => ({ id: c.id, libelle: c.libelle })))).jugement,
     record: (obs) => { const s = subjectById(obs.sid), r = s && find(s.root, obs.nid), node = r && r.node; if (!node) return; Obs.summarize(node, { ...obs, at: Date.now() }); Obs.add(obs); s.updatedAt = Date.now(); save(); },
     // Arbor 3 (chantier 5) : une notion qu'on vient d'apprendre revient le jour même, dans une autre partie de la séance
-    rappelJour: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (!node || node.srs) return; node.rappelJour = Date.now() + 20 * 60000; save(); },
+    rappelJour: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (!node) return; if (window.Mesure) Mesure.demarrer(node, Date.now(), !!(window.Flags && Flags.on('mesure_ab'))); if (!node.srs) node.rappelJour = Date.now() + 20 * 60000; save(); },
+    // mesure : départ des sondes quand une notion sans fiche est lue en condition A (lecture seule)
+    mesureDebut: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (node && window.Mesure) { Mesure.demarrer(node, Date.now(), !!(window.Flags && Flags.on('mesure_ab'))); save(); } },
     notions: (sid) => { const s = subjectById(sid); return s ? Mastery.notions(s).map((x) => x.n) : []; },
   });
 
@@ -198,7 +202,8 @@
       else if (view.name === 'method') renderMethod();
       else if (view.name === 'trophies') renderTrophies();
       else if (view.name === 'courses') renderCourses();
-      else if (view.name === 'progress') { renderProgress(); if (window.Spaces) { const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
+      else if (view.name === 'mesure') MesureUI.render(app, { esc, ic, saved: () => { touch(); save(); }, notions: () => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n)), journal: (o) => { try { Obs.add({ ...o, at: Date.now() }); } catch (e) { /* journal indisponible */ } } });
+      else if (view.name === 'progress') { renderProgress(); { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces) { const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
       else if (view.name === 'learn') Learn.render(app, view, learnDeps());
       else if (view.name === 'share') Partage.render(app, view.code, shareDeps());
       else if (view.name === 'space') Spaces[view.sp](app, state, view.arg);

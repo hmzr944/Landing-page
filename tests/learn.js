@@ -105,6 +105,33 @@ function etat(fiche) {
     check(`L12 ${tag} aucune erreur JavaScript`, !errors.length, errors.join(' | '));
     await ctx.close();
   }
+  // Arbor 3 · mesure intégrée : sonde de rétention à J+7, hors révisions et hors estimation
+  {
+    const st = etat(LEVIER); const poulie = st.subjects[0].root.children[1];
+    poulie.mesure = { t0: Date.now() - 8 * 864e5 }; poulie.srs = { s: 5, d: 5, last: Date.now() - 8 * 864e5, due: Date.now() + 864e5, reps: 1, lapses: 0 };
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    await ctx.addInitScript((d) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); localStorage.setItem('arbor:v1', d); localStorage.setItem('arbor:onboarded', '1'); } }, JSON.stringify(st));
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL0 + '#/progression'); await page.waitForTimeout(700);
+    check('M01 Progression : une vérification de mémoire due est annoncée (J+7)', /1 vérification de mémoire à faire/.test(await page.textContent('.mesure-link')));
+    await page.click('.mesure-link'); await page.waitForTimeout(400);
+    check('M02 la sonde demande un rappel sans aide, 7 jours après', /7 jours après l’avoir apprise/.test(await page.textContent('.learn-stage')) && /Sans regarder/.test(await page.textContent('.learn-q')));
+    await page.fill('#sdForm textarea', 'La poulie fixe change la direction de la force.'); await page.click('#sdForm .btn'); await page.waitForTimeout(300);
+    check('M03 résultat : idées clés retrouvées, et il est dit que la mesure ne change ni les révisions ni la progression', /1 idée clé sur 2/.test(await page.textContent('#sdOut')) && /ne change ni tes révisions/.test(await page.textContent('#sdOut')));
+    const pl = await page.evaluate(() => JSON.parse(localStorage.getItem('arbor:v1')).subjects[0].root.children[1]);
+    check('M04 la sonde est enregistrée sur la notion, sans toucher à FSRS ni à l’estimation', pl.mesure.j7 && pl.mesure.j7.retenue && pl.srs.reps === 1 && !pl.bkt, JSON.stringify(pl.mesure));
+    await page.click('#sdNext'); await page.waitForTimeout(300);
+    check('M05 plus de sonde due : les résultats locaux, et « reste sur cet appareil »', /Retenues à 7 jours/.test(await page.textContent('#app')) && /100 % \(1\)/.test(await page.textContent('#app')) && /restent sur cet appareil/.test(await page.textContent('#app')));
+    // interrupteur allumé : condition A → lecture seule, sans mode actif (l'ancienne méthode, pour comparer)
+    await page.evaluate(() => localStorage.setItem('arbor:flags', JSON.stringify({ mesure_ab: true })));
+    const condA = await page.evaluate(() => { for (let i = 0; i < 50; i++) { if (Mesure.condition(`x${i}`) === 'A') return `x${i}`; } return null; });
+    await page.evaluate((id) => { const s = JSON.parse(localStorage.getItem('arbor:v1')); s.subjects[0].root.children[1].id = id; delete s.subjects[0].root.children[1].mesure; localStorage.setItem('arbor:v1', JSON.stringify(s)); }, condA);
+    await page.goto(URL0 + '#/'); await page.reload(); await page.goto(URL0 + `#/apprendre/subjlearn01/${condA}`); await page.waitForTimeout(600);
+    const m = await page.evaluate((id) => JSON.parse(localStorage.getItem('arbor:v1')).subjects[0].root.children[1].mesure, condA);
+    check('M06 mesure A/B allumée, condition A : lecture seule (pas de mode actif), la condition est enregistrée, jamais affichée', !(await page.$('[data-actif="go"]')) && m && m.cond === 'A' && !/condition|A\/B/i.test(await page.textContent('#app')), JSON.stringify(m));
+    check('M07 aucune erreur JavaScript', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} test(s) en échec` : '\nTous les tests passent');
   process.exit(failed ? 1 : 0);

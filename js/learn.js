@@ -59,6 +59,8 @@
   /* Construire le parcours guidé d'une notion : niveau, intention, puis fiche écrite par le serveur et contrôlée ici */
   function construire(app, view, d, node) {
     const s = d.subject(view.sid), prof = (s && s.profil) || {};
+    const lectureSeule = !d.compte && window.Flags && Flags.on('mesure_ab') && window.Mesure && Mesure.condition(node.id) === 'A';
+    if (lectureSeule && d.mesureDebut) d.mesureDebut(view.sid, view.nid);
     const sel = (name, opts, cur) => `<select class="input" name="${name}">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     app.innerHTML = `<section class="learn learn-empty card build"><p class="learn-eyebrow">Parcours guidé</p><h1>${d.esc(node.title)}</h1>
       <p>Arbor peut construire le parcours de cette notion : une situation concrète, une explication à ton niveau, les confusions courantes et des exercices d’application et de transfert. Tout vient de tes notes ou d’une source ouverte, citée.</p>
@@ -67,7 +69,7 @@
         <label>Ton intention${sel('intention', [['comprendre', 'Comprendre vraiment'], ['examen', 'Réussir un examen'], ['pratique', 'M’en servir au travail'], ['curiosite', 'Par curiosité']], prof.intention || 'comprendre')}</label>
         <button class="btn">${d.ic('sparkle')}Construire le parcours</button><p class="hint" id="buildMsg" role="status"></p></form>`
         : `<p class="muted">Le parcours complet demande un compte (Réglages, puis Compte). En attendant, Arbor te fait travailler la notion activement : tu écris d’abord ce que tu sais, puis tu lis, puis tu réponds à des « pourquoi » tirés du texte.</p>
-        <button type="button" class="btn" data-actif="go">${d.ic('lightning')}Apprendre en mode actif</button>`}
+        ${lectureSeule ? '' : `<button type="button" class="btn" data-actif="go">${d.ic('lightning')}Apprendre en mode actif</button>`}`}
       <a class="btn ghost" href="${d.back(view)}">${d.ic('arrow-left')} Retour</a></section>`;
     const go = app.querySelector('[data-actif="go"]');
     if (go) go.onclick = () => actif(app, view, d, node);
