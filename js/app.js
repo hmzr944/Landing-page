@@ -124,6 +124,8 @@
       view = { name: 'courses' };
     } else if (parts[0] === 'progression') {
       view = { name: 'progress' };
+    } else if (parts[0] === 'mesure' && window.MesureUI) {
+      view = { name: 'mesure' };
     } else if (parts[0] === 'org' && parts[1]) {
       view = { name: 'org', id: parts[1], tab: parts[2] || 'accueil', sub: parts[3] || '' };
     } else if (parts[0] === 'partage' && parts[1] && window.Partage) {
@@ -156,6 +158,11 @@
     saved: () => { touch(); save(); },
     juger: async (fiche, item, reponse) => (await AI.juger({ q: item.q, grille: item.grille, reference: item.reference }, reponse, (fiche.confusions || []).map((c) => ({ id: c.id, libelle: c.libelle })))).jugement,
     record: (obs) => { const s = subjectById(obs.sid), r = s && find(s.root, obs.nid), node = r && r.node; if (!node) return; Obs.summarize(node, { ...obs, at: Date.now() }); Obs.add(obs); s.updatedAt = Date.now(); save(); },
+    // Arbor 3 (chantier 5) : une notion qu'on vient d'apprendre revient le jour même, dans une autre partie de la séance
+    rappelJour: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (!node) return; if (window.Mesure) Mesure.demarrer(node, Date.now(), !!(window.Flags && Flags.on('mesure_ab'))); if (!node.srs) node.rappelJour = Date.now() + 20 * 60000; save(); },
+    // mesure : départ des sondes quand une notion sans fiche est lue en condition A (lecture seule)
+    mesureDebut: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid), node = r && r.node; if (node && window.Mesure) { Mesure.demarrer(node, Date.now(), !!(window.Flags && Flags.on('mesure_ab'))); save(); } },
+    notions: (sid) => { const s = subjectById(sid); return s ? Mastery.notions(s).map((x) => x.n) : []; },
   });
 
   /* Espaces : personnel (sur l'appareil) et professionnels (dans la base). Le module Org ne reçoit que des outils
@@ -195,7 +202,8 @@
       else if (view.name === 'method') renderMethod();
       else if (view.name === 'trophies') renderTrophies();
       else if (view.name === 'courses') renderCourses();
-      else if (view.name === 'progress') { renderProgress(); if (window.Spaces) { const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
+      else if (view.name === 'mesure') MesureUI.render(app, { esc, ic, saved: () => { touch(); save(); }, notions: () => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n)), journal: (o) => { try { Obs.add({ ...o, at: Date.now() }); } catch (e) { /* journal indisponible */ } } });
+      else if (view.name === 'progress') { renderProgress(); { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces) { const sec = app.querySelector('section, .home'); if (sec) sec.insertAdjacentHTML('afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
       else if (view.name === 'learn') Learn.render(app, view, learnDeps());
       else if (view.name === 'share') Partage.render(app, view.code, shareDeps());
       else if (view.name === 'space') Spaces[view.sp](app, state, view.arg);
@@ -378,7 +386,7 @@
       <section class="home courses-page">
         <header class="page-head">
           <h1>Mes cours <span class="muted num">${subjects.length}</span></h1>
-          <a class="pill-btn learn-demo-link" href="#/apprendre/demo">${ic('play-circle')}<span>Découvrir le parcours Arbor 2</span></a>
+          <a class="pill-btn learn-demo-link" href="#/apprendre/demo">${ic('play-circle')}<span>Découvrir un parcours</span></a>
           <div class="row-btns">
             <button class="btn ghost" data-act="import-pdf">${ic('file-arrow-up')}<span>Importer un PDF</span></button>
             <button class="btn" data-act="new-subject">${ic('plus')}<span class="hide-sm">Sujet</span></button>
@@ -640,8 +648,9 @@
           ${node.children.length ? ring(st.pct) : ''}
         </div>
 
-        ${node.fiche ? `<a class="learn-cta card" href="#/apprendre/${s.id}/${node.id}">${ic('path', true)}<span><small>Parcours Arbor 2</small><b>Apprendre cette notion</b><em>Situation, explication, exercices, transfert</em></span>${ic('arrow-right')}</a>` : ''}
+        ${node.fiche ? `<a class="learn-cta card" href="#/apprendre/${s.id}/${node.id}">${ic('path', true)}<span><small>Parcours guidé</small><b>Apprendre cette notion</b><em>Situation, explication, exercices, transfert</em></span>${ic('arrow-right')}</a>` : ''}
         ${isModule(s, node) ? modulePanel(s, node) : node.children.length >= 2 ? lessonCard(s, node, false) : ''}
+        ${!isRoot && !node.children.length ? nextStepCard(s, node, path) : ''}
         ${practiceCard(s, node)}
         ${memoryLine(s, node, isRoot)}
         ${isRoot && s.program ? programPanel(s) : ''}
@@ -650,11 +659,11 @@
 
         <section class="sec">
           <div class="sec-head"><h2>Points clés</h2><button class="btn ghost sm" data-act="add-kp">${ic('plus')}Ajouter</button></div>
-          ${node.keyPoints.length && !node.srs && !pretestSeen.has(node.id) ? `<div class="pretest-cover">
+          ${false ? `<div class="pretest-cover">
               <p>${ic('lightbulb', true)}<span><b>Devine d’abord</b> ${plural(node.keyPoints.length, 'point clé', 'points clés')}</span></p>
               <button class="btn sm" data-act="pretest-reveal" data-id="${node.id}">${ic('eye')}Révéler</button>
             </div>` : ''}
-          ${node.keyPoints.length ? `<ol class="kps ${!node.srs && !pretestSeen.has(node.id) ? 'pretest' : ''}" id="kps">
+          ${node.keyPoints.length ? `<ol class="kps" id="kps">
             ${node.keyPoints.map((k, i) => `
               <li><span class="kp-dot" aria-hidden="true"></span>
                 <div class="kp-text" contenteditable="true" role="textbox" aria-label="Point clé ${i + 1}" data-kp="${i}">${esc(k)}</div>
@@ -1253,11 +1262,11 @@
     walk(base, (n, d) => {
       if (d === 0 && base.children.length) return;
       if (locked.has(n.id)) return;
-      if (!n.srs) fresh.push(n);
+      if (!n.srs) { if (n.rappelJour && n.rappelJour <= now) due.push(n); else fresh.push(n); }
       else if (SRS.isDue(n.srs, now)) due.push(n);
       else other.push(n);
     });
-    due.sort((a, b) => SRS.retrievability(a.srs, now) - SRS.retrievability(b.srs, now));
+    due.sort((a, b) => (a.srs ? SRS.retrievability(a.srs, now) : 0) - (b.srs ? SRS.retrievability(b.srs, now) : 0));
     return { s, due, fresh, other };
   }
   function overview(scope) {
@@ -1819,6 +1828,36 @@
     const A = Insight.analyze(s), r = A.rel.get(node.id);
     return r ? r.pre.map((x) => ({ id: x.id, title: A.byId.get(x.id).title })) : [];
   }
+  /* Arbor 3 : ce qu'Arbor fait faire ensuite sur cette notion (js/pedagogie/moteur.js), et le prérequis à consolider
+     d'abord s'il y en a un (maîtrise avant d'avancer). Chaque décision dit pourquoi. */
+  function nextStepCard(s, node, path) {
+    if (!window.Moteur) return '';
+    const DAY = 864e5, ev = node.ev || {};
+    const lastMis = (ev.mis || []).filter((m) => m.at > (ev.lastOkAt || 0)).pop();
+    const ctx = {
+      du: !!(node.srs && node.srs.last != null && SRS.isDue(node.srs)),
+      confusion: lastMis ? lastMis.label : null,
+      fausseCertitude: !!(node.srs && node.srs.illusionAt && Date.now() - node.srs.illusionAt < 30 * DAY && (node.srs.lastG == null || node.srs.lastG < 3)),
+      transfert: !!(ev.tr && ev.tr.length), prouvee: Mastery.proven(node),
+    };
+    const a = Moteur.action(node, ctx);
+    const parent = path[path.length - 2];
+    const ordre = parent ? parent.children.filter((c) => !c.children.length) : [];
+    const avant = ordre.length > 1 ? Moteur.prerequisFragile(ordre, node, (n) => Moteur.acquise(n, Mastery.proven(n))) : null;
+    const learnHref = `#/apprendre/${s.id}/${node.id}`;
+    const href = ['rappeler', 'consolider', 'entretenir'].includes(a.action) ? '#/reviser' : learnHref;
+    const cta = { rappeler: 'Réviser maintenant', consolider: 'Réviser maintenant', entretenir: 'Réviser', decouvrir: 'Commencer', pratiquer: 'S’exercer', transferer: 'Appliquer', remedier: 'Reprendre' }[a.action];
+    const est = (n) => Moteur.estimation(n, Mastery.proven(n));
+    const pre = avant && !(a.p != null && a.p >= Moteur.PARAMS.seuils.consolider) ? `<p class="ns-pre">${ic('flag')}<span>Dans l’ordre du cours, <a href="${link(s.id, avant.id)}">« ${esc(avant.title)} »</a> vient avant ${est(avant) ? `(maîtrise estimée ${Math.round(est(avant).p * 100)} %)` : 'et n’a pas encore été travaillée'}. Arbor te conseille de la consolider d’abord : une notion s’apprend mieux quand celle qui la précède est acquise.</span></p>` : '';
+    return `<section class="next-step card" aria-label="Prochaine étape">
+      <div class="ns-head"><span class="ns-ic">${ic({ rappeler: 'clock-counter-clockwise', consolider: 'clock-counter-clockwise', entretenir: 'leaf', decouvrir: 'lightbulb', pratiquer: 'barbell', transferer: 'arrows-split', remedier: 'wrench' }[a.action], true)}</span>
+        <div><small>Prochaine étape</small><b>${esc(a.libelle)}</b></div>
+        ${a.p != null ? `<span class="ns-p" title="Traçage bayésien : une estimation à partir de tes réponses, pas une preuve"><b class="num">${Math.min(99, Math.round(a.p * 100))} %</b><small>maîtrise estimée</small></span>` : ''}</div>
+      <p class="ns-why">${esc(a.pourquoi)}</p>${pre}
+      <a class="btn sm" href="${href}">${cta}${ic('arrow-right')}</a>
+    </section>`;
+  }
+
   function practiceCard(s, node) {
     if (node.children.length || !window.Dialogue || !Dialogue.canTalk(node)) return '';
     return `<section class="practice-card glass">
@@ -2067,8 +2106,10 @@
     const steps = plan.steps;
     const mins = Math.max(2, Math.round((ov.due + Math.min(8, plan.fragile.length) + ov.newToday) * 0.4 + (plan.lesson ? Lesson.minutes(plan.lesson.n) : 0)));
     const wk = week.reduce((a, d) => a + d.reviews, 0);
+    // Arbor 3 : sans aucune donnée, pas de blocs à zéro (0 %, série à lancer, semaine vide) : l'action du jour seule
+    const fresh = !td.reviews && !streak && !wk;
     return `
-      <section class="today bento" aria-labelledby="todayTitle">
+      <section class="today bento ${fresh ? 'solo' : ''}" aria-labelledby="todayTitle">
         <div class="b-hero glass" style="--i:0">
           <div class="orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
           <div class="hero-copy">
@@ -2078,7 +2119,7 @@
           </div>
           <a class="corner-link" href="#/methode" aria-label="Pourquoi cette méthode marche">${ic('lightbulb', true)}</a>
         </div>
-        <div class="b-goal glass" style="--i:1">
+        ${fresh ? `<p class="today-note">${ic('chart-line-up')} Ta régularité et ta série s’afficheront ici après ta première révision.</p>` : `<div class="b-goal glass" style="--i:1">
           ${ring(goalPct, 112)}
           <p class="tile-cap"><b class="num">${td.reviews}/${goal}</b> aujourd’hui</p>
         </div>
@@ -2092,7 +2133,7 @@
             ${week.map((d, i) => `<div class="day ${i === 6 ? 'is-today' : ''}" title="${d.reviews} cartes" style="--j:${i}"><span style="--h:${d.reviews ? Math.max(10, (d.reviews / max) * 100) : 5}%"></span><small>${d.label}</small></div>`).join('')}
           </div>
           <p class="tile-cap"><b class="num">${wk}</b> cette semaine${td.focusMin ? ` · ${td.focusMin} min focus` : ''}</p>
-        </div>
+        </div>`}
       </section>`;
   }
 
@@ -2653,7 +2694,7 @@
         ${installBlock()}
         <fieldset class="field">
           <legend>Compte</legend>
-          <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
+          <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit pour apprendre seul. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
           ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>` : window.Tutor ? `
           ${window.Welcome ? `<div class="row-btns"><button type="button" class="btn sm" id="acctPwd">${ic('sign-in')}Se connecter</button><button type="button" class="btn ghost sm" id="acctNew">${ic('user-plus')}Créer un compte</button></div>
           <p class="hint">Ou reçois un lien de connexion par e-mail, sans mot de passe :</p>` : ''}
@@ -2667,7 +2708,7 @@
           <legend>Espace professionnel</legend>
           <p class="hint">Pour se former avec son équipe, à partir des documents de l’entreprise. Ton espace personnel reste séparé, sur cet appareil.</p>
           ${Org.list().length ? `<ul class="org-list">${Org.list().map((o) => `<li><a href="#/org/${o.id}" data-close-modal>${esc(o.name)}</a><small>${Org.ROLES[o.role] || o.role}</small></li>`).join('')}</ul>` : ''}
-          <div class="row-btns"><button type="button" class="btn ghost sm" id="orgCreate">${ic('plus')}Créer une organisation</button><a class="btn ghost sm" href="#/rejoindre" data-close-modal>${ic('door-open')}Rejoindre avec une invitation</a></div>
+          <div class="row-btns"><button type="button" class="btn ghost sm" id="orgCreate">${ic('plus')}Créer une organisation</button><a class="btn ghost sm" href="#/rejoindre" data-close-modal>${ic('door-open')}Rejoindre une équipe</a></div>
         </fieldset>` : ''}
         ${document.documentElement.classList.contains('is-desktop-app') ? '' : `<fieldset class="field">
           <legend>Arbor sur ordinateur</legend>
@@ -2941,13 +2982,16 @@
     } catch (err) {
       console.error(err);
       Mascot.react('stop-reading');
-      const msg = (err && err.message) || 'Erreur inconnue.';
+      let msg = String((err && err.message) || 'Erreur inconnue.').trim();
+      msg = msg.charAt(0).toUpperCase() + msg.slice(1) + (/[.!?…]$/.test(msg) ? '' : '.');
+      const srv = err && (err.kind === 'server' || err.kind === 'offline' || /génération|serveur|tuteur/i.test(msg));
       $('#modalBody').innerHTML = `
         <div class="loading">
           <span class="tile big danger-tile">${ic('warning-circle', true)}</span>
           <h2 id="modalTitle">Import impossible</h2>
           <p class="modal-lede">${esc(msg)}</p>
-          <div class="row-btns center"><button class="btn" id="retry">${ic('arrow-counter-clockwise')}Choisir un autre fichier</button></div>
+          ${srv ? `<p class="note-line">${ic('info')} L’analyse avancée passe par le serveur d’Arbor. L’analyse rapide, elle, fonctionne sur ton appareil : choisis-la et réessaie.</p>` : ''}
+          <div class="row-btns center"><button class="btn" id="retry">${ic('arrow-counter-clockwise')}${srv ? 'Réessayer' : 'Choisir un autre fichier'}</button></div>
         </div>`;
       $('#retry').onclick = pdfModal;
     }
@@ -3284,7 +3328,9 @@
   });
 
   /* Boutons globaux */
-  $('#importPdfBtn').onclick = pdfModal;
+  // Arbor 3 : Arbor ne tourne pas autour du PDF. Le bouton permanent mène aux points de départ (sujet, question,
+  // objectif, document, conversation) ; l'import d'un document en est un parmi d'autres, dans Explorer.
+  $('#importPdfBtn').onclick = () => { location.hash = '#/explorer'; };
   $('#settingsBtn').onclick = settingsModal;
   // Tiroir de l'arbre (mobile) : bouton pour ouvrir, tap à côté pour fermer
   document.addEventListener('click', (e) => {
@@ -3373,6 +3419,7 @@
       if (window.Org && window.Tutor && Tutor.signedIn()) Org.refresh().then(paintSpace).catch(() => {});
       if (how === 'join') { go(Org && Org.pendingInvite() ? `#/rejoindre/${Org.pendingInvite()}` : '#/rejoindre'); return; }
       if (how === 'create') { go('#/org/nouvelle'); return; }
+      if (String(how).startsWith('joined:')) { const id = how.slice(7); if (window.Org) Org.setSpace(id); go(`#/org/${id}/bienvenue`); return; }
       if (String(how).startsWith('org:')) { if (window.Org) Org.setSpace(how.slice(4)); go(`#/org/${how.slice(4)}`); return; }
       if (window.Org) Org.setSpace('personal');
       if (!/^#\/?$/.test(location.hash) && location.hash) go('#/'); else render(view);

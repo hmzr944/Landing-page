@@ -221,6 +221,13 @@
   const LABEL_RE = /^(définitions?|théorèmes?|propriétés?|règles?|formules?|lois?|principes?|corollaires?|propositions?|lemmes?|notations?|méthodes?|remarques?|exemples?|attention|exercices?|application|à retenir|important|objectifs?|astuce|conseil)\b\s*(\d{1,2}(\.\d{1,2})?)?\s*[.:)–—-]?\s*/i;
   const KEY_LABELS = /^(définition|théorème|propriété|règle|formule|loi|principe|corollaire|proposition|lemme|notation|à retenir|important)/i;
   const EX_SECTION = /^(exercices?|exercices? d['’]application|exercices? corrigés?|entraînement|travaux dirigés|td|applications?)$/i;
+  /* Arbor 3 : un titre d'exercice (« Exercice 2 : les urnes », « TD », « Problème 1 », « Entraînement ») ouvre une
+     section d'énoncés ; un corrigé (« Corrigé », « Solutions des exercices ») n'est jamais un chapitre. Les énoncés
+     deviennent des exercices d'entraînement du chapitre qui précède, jamais des notions ni du cours. */
+  const EX_HEAD = /^(exercices?|exos?|ex\.)\s*(n[°o]\s*)?\d{0,2}\b(\s*[:.–—-].*)?$|^(exercices? d['’]application|exercices? corrigés?|exercices? (de|pour) (s['’]entra[iî]ner|réviser|révision)|entra[iî]nement|entra[iî]ne-toi|travaux (dirigés|pratiques)|t[dp]\s*\d{0,2}|applications?\s*\d{0,2}|probl[eè]mes?\s*\d{0,2}|à (toi|vous) de jouer|pour s['’]entra[iî]ner|mise en pratique|exercise|exercises|practice|problems?\s*\d{0,2})\s*[:.]?(\s*[–—-].*)?$/i;
+  const CORR_HEAD = /^(corrigés?|corrections?|solutions?|éléments de (correction|réponse)|réponses?|answers?|answer key)(\s+(des|aux) exercices|\s+(de l['’]exercice|du td|du tp|n°)?\s*\d{0,2})?\s*[:.]?$/i;
+  const ITEM_RE = /^\s*(\(?\d{1,2}[).]|[a-h][).]|[•●▪◦‣\-–*✓➢►])\s+/i;
+  const POINTS_RE = /\s*\(\s*\d+([.,]\d+)?\s*(pts?|points?)\s*\)\s*/gi;
   const TOC_SECTION = /^(sommaire|table des mati[eè]res|plan( du (document|cours))?|contents?)$/i;
   const QUESTION_RE = /^(question|q)\s*\d{1,2}\s*[—–:.)-]\s*/i;
   const OPTION_RE = /^\s*[○◯□☐◻]\s*(.+)$/;
@@ -277,7 +284,7 @@
     }
     const seen = new Set();
     const uniq = practice.filter((x) => { const k = x.q.replace(/^(Mets en pratique|Mission) : /, '').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-    node.exercises = [...exs.map(({ q, a }) => ({ q, a })), ...uniq.slice(0, 10)];
+    node.exercises = [...exs.map(({ q, a, doc }) => (doc ? { q, a, doc: true } : { q, a })), ...uniq.slice(0, 10)];
     const pages = [...(node._pg || [])].sort((a, b) => a - b);
     const firstPara = (blocks.find((b) => typeof b === 'string') || node._quote || '').replace(/\s+/g, ' ');
     if (pages.length) node.src = { pages: pages.slice(0, 12), quote: firstPara.length > 220 ? firstPara.slice(0, 217).replace(/\s+\S*$/, '') + '…' : firstPara };
@@ -288,7 +295,8 @@
   }
 
   const mk = (title) => ({ title, children: [], _blocks: [], _bullets: [], _bold: [], _keys: [], _ex: [], _pg: new Set(), _ip: {}, _pp: new Map(), _aside: [] });
-  const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+  // une écriture mathématique (« f(0) = 2 », « x² ») garde sa minuscule
+  const cap = (t) => (t && !/^[a-z](\(|_|\s*[=<>²³])/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t);
   const prominence = (h) => h.size * 10 + (h.bold ? 3 : 0) - (h.italic ? 2 : 0);
 
   // « BILAN DE NIVEAU ET PARCOURS TSSR » -> « Bilan de niveau et parcours TSSR » (les sigles restent)
@@ -526,7 +534,7 @@
     lines.forEach((l, i) => {
       if (labelX !== null) { if (l.x > labelX + 6 && l.text.length <= 140) { items.add(i); return; } labelX = null; }
       if (/:\s*$/.test(l.text) && l.text.length <= 90 && !BULLET_RE.test(l.text)) labelX = l.x;
-      if (isTitle(l) || l.lead || QUESTION_RE.test(l.text) || LABEL_RE.test(l.text) && !EX_SECTION.test(l.text.replace(/[:.]$/, '')) && !SUM_SECTION.test(l.text.replace(/[:.]$/, ''))) return;
+      if (isTitle(l) || l.lead || QUESTION_RE.test(l.text) || LABEL_RE.test(l.text) && !EX_SECTION.test(l.text.replace(/[:.]$/, '')) && !EX_HEAD.test(l.text.replace(/[:.]$/, '')) && !SUM_SECTION.test(l.text.replace(/[:.]$/, ''))) return;
       const prev = lines[i - 1];
       if (prev && QUESTION_RE.test(prev.text) && !/\?\s*$/.test(prev.text)) return;
       if (prev && isTitle(prev) && !l.bold) return; // sous-titre du document
@@ -549,7 +557,7 @@
       const minNum = Math.min(...numbered.map((h) => h.size));
       for (let k = heads.length - 1; k >= 0; k--) {
         const h = heads[k];
-        if (h.numDepth || h.keyword || PLAN_STEP.test(lines[h.i].text) || CHAP.test(lines[h.i].text) || EX_SECTION.test(lines[h.i].text.replace(/[:.]$/, '')) || SUM_SECTION.test(lines[h.i].text.replace(/[:.]$/, ''))) continue;
+        if (h.numDepth || h.keyword || PLAN_STEP.test(lines[h.i].text) || CHAP.test(lines[h.i].text) || EX_SECTION.test(lines[h.i].text.replace(/[:.]$/, '')) || EX_HEAD.test(lines[h.i].text.replace(/[:.]$/, '')) || CORR_HEAD.test(lines[h.i].text.replace(/[:.]$/, '')) || SUM_SECTION.test(lines[h.i].text.replace(/[:.]$/, ''))) continue;
         if (!(h.bold && h.size >= minNum - 0.2) || /[,`´]$/.test(lines[h.i].text)) heads.splice(k, 1);
       }
     }
@@ -564,7 +572,30 @@
     const root = mk(docTitle);
     const stack = [{ node: root, level: 0 }];
     const cur = () => stack[stack.length - 1].node;
-    let mode = null; // null | 'ex' (section d'exercices) | 'sum' (à retenir) | 'toc' (sommaire, ignoré)
+    let mode = null; // null | 'ex' (section d'exercices) | 'corr' (corrigé) | 'sum' (à retenir) | 'toc' (sommaire, ignoré)
+    let lastChapter = null, exGroup = null, corr = [];
+    const docEx = [];
+    // Une section d'exercices fermée : un exercice par question, précédée de la mise en situation commune (« Soit f… »)
+    const closeGroup = () => {
+      if (!exGroup) return;
+      const g = exGroup; exGroup = null;
+      const intro = g.intro.replace(/\s+/g, ' ').trim();
+      const items = g.items.map((x) => x.replace(/\s+/g, ' ').replace(POINTS_RE, ' ').trim()).filter((x) => x.length > 3);
+      const qs = items.length ? items.map((x) => (intro ? `${intro}\n${x}` : x)) : (intro ? [intro.replace(POINTS_RE, ' ').trim()] : []);
+      qs.forEach((q) => { const e = { q: cap(q), a: '', grp: g.title, doc: true }; g.host._ex.push(e); docEx.push(e); g.host._pg.add(g.page); });
+    };
+    const closeCorr = () => {
+      if (!corr.length) return;
+      const parts = corr.map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean); corr = [];
+      const groups = [...new Set(docEx.map((e) => e.grp))];
+      parts.forEach((t) => {
+        const m = t.match(/^(exercice|ex\.?|exo|problème|exercise)\s*(\d{1,2})\s*[:.–—-]\s*/i);
+        const num = m && m[2];
+        const target = num ? docEx.filter((e) => new RegExp(`\\b${num}\\b`).test(e.grp)) : (groups.length === 1 ? docEx : []);
+        if (target.length) target.forEach((e) => { e.a = e.a ? `${e.a} ${t.slice(m ? m[0].length : 0)}` : cap(t.slice(m ? m[0].length : 0)); });
+        else root._aside.push({ kind: 'exercice', title: 'Corrigé', text: t, page: curPage, why: 'corrigé du document' });
+      });
+    };
     let para = '', paraSize = body, block = null, list = null, quiz = null;
     const flushList = () => { list = null; };
     let paraPage = 1;
@@ -589,7 +620,7 @@
       const text = block.text.replace(/\s+/g, ' ').trim();
       const label = block.label;
       if (/^exercice|^application/i.test(label) || mode === 'ex') {
-        if (text) (mode === 'ex' ? root : cur())._ex.push({ q: cap(text), a: '' });
+        if (text) { const e = { q: cap(text.replace(POINTS_RE, ' ').trim()), a: '', grp: label, doc: true }; (mode === 'ex' ? (lastChapter || root) : cur())._ex.push(e); docEx.push(e); }
       } else if (KEY_LABELS.test(label)) {
         if (text) { cur()._keys.push(cap(text.length > 240 ? text.slice(0, 237) + '…' : text)); cur()._blocks.push({ md: `**${cap(label)}.** ==${text}==` }); }
       } else if (text) cur()._blocks.push({ md: `**${cap(label)}.** ${text}` });
@@ -610,9 +641,11 @@
       if (h) {
         flush();
         const plain = t.replace(/[:.]$/, '').trim();
-        if (TOC_SECTION.test(plain)) { mode = 'toc'; return; }
-        if (EX_SECTION.test(plain)) { mode = 'ex'; return; }
-        if (SUM_SECTION.test(plain)) { mode = 'sum'; return; }
+        if (TOC_SECTION.test(plain)) { closeGroup(); closeCorr(); mode = 'toc'; return; }
+        if (CORR_HEAD.test(plain)) { closeGroup(); closeCorr(); mode = 'corr'; return; }
+        if (EX_SECTION.test(plain) || EX_HEAD.test(plain)) { closeGroup(); closeCorr(); mode = 'ex'; const rest = plain.match(/^[^:–—]{2,40}[:–—]\s*(.{25,})$/); exGroup = { title: rest ? plain.slice(0, plain.length - rest[1].length).replace(/[\s:–—]+$/, '') : plain, intro: rest ? rest[1] : '', items: [], host: lastChapter || root, page: l.page }; return; }
+        if (SUM_SECTION.test(plain)) { closeGroup(); closeCorr(); mode = 'sum'; return; }
+        closeGroup(); closeCorr();
         mode = null;
         let level;
         if (h.numDepth) level = h.numDepth - minNum + 1;
@@ -627,10 +660,27 @@
         lastNode = node;
         cur().children.push(node);
         stack.push({ node, level });
+        lastChapter = node;
         headingCount++;
         return;
       }
       if (mode === 'toc') return;
+      if (mode === 'corr') { if (newPara || !corr.length || /^(exercice|ex\.?|exo|problème)\s*\d/i.test(t)) corr.push(t); else corr[corr.length - 1] += ' ' + t; return; }
+      if (mode === 'ex' && !QUESTION_RE.test(t) && !quiz) {
+        // « Exercice 2 : … » à l'intérieur d'une section d'exercices : un nouveau groupe
+        const sub = t.match(/^(exercice|ex\.|exo|problème|exercise)\s*(n[°o]\s*)?\d{1,2}\s*[:.)–—-]?\s*/i);
+        if (sub) { closeGroup(); exGroup = { title: sub[0].replace(/[\s:.)–—-]+$/, ''), intro: t.slice(sub[0].length), items: [], host: lastChapter || root, page: l.page }; return; }
+        if (!exGroup) exGroup = { title: 'Exercices', intro: '', items: [], host: lastChapter || root, page: l.page };
+        const g = exGroup;
+        const bl = t.match(BULLET_RE);
+        const marked = ITEM_RE.test(t) || bl || items.has(i);
+        if (marked) g.items.push((bl ? bl[1] : t).replace(ITEM_RE, '').trim());
+        else if (newPara && g.items.length) g.items.push(t);
+        else if (g.items.length) g.items[g.items.length - 1] += ' ' + t;
+        else if (newPara && g.intro && /^(calcule|détermine|montre|démontre|justifie|résou|trace|complète|indique|explique|donne|exprime|en déduire|vérifie|construi|représente|écri|répond|choisi|coche|relie|classe|identifie|cite|compare|analyse|rédige|tradui|simplifie|développe|factorise|conver|décri|propose|quel|que |pourquoi|comment|calculate|find|show|prove|solve|explain)/i.test(t)) g.items.push(t);
+        else g.intro += (g.intro ? ' ' : '') + t;
+        return;
+      }
       // QCM
       if (QUESTION_RE.test(t)) { flush(); quiz = { q: t.replace(QUESTION_RE, ''), opts: [], a: '', open: !/\?\s*$/.test(t) }; return; }
       if (quiz) {
@@ -657,12 +707,7 @@
       // élément sur deux lignes : la suite commence par une minuscule
       if (items.has(i) && list && list.list.length && /^[a-zà-ÿ]/.test(t) && !/[.;]$/.test(list.list[list.list.length - 1])) { list.list[list.list.length - 1] += ' ' + t; return; }
       if (mode === 'sum') { flushPara(); root._keys.push((bullet ? bullet[1] : t).trim()); return; }
-      if (mode === 'ex') {
-        // énoncé sans libellé dans une section d'exercices : un exercice par paragraphe
-        if (newPara || !root._ex.length) root._ex.push({ q: (bullet ? bullet[1] : t).trim(), a: '' });
-        else root._ex[root._ex.length - 1].q += ' ' + t;
-        return;
-      }
+
       // ligne de tableau : « cellule : cellule » ; la ligne d'en-tête (en gras) est ignorée
       if (l.row) { if (!l.bold) addItem(t); return; }
       if (bullet) { addItem(bullet[1].trim()); return; }
@@ -676,6 +721,7 @@
       paraSize = l.size;
     });
     flush();
+    closeGroup(); closeCorr();
 
     // Aucun titre détecté : découpe en parties régulières
     if (headingCount < 2 && !root.children.length) {
@@ -729,17 +775,18 @@
     (function tag(n) { if (n.src) n.src.doc = file.name; n.children.forEach(tag); })(tree);
     // Bilan du tri : ce qui a été mis de côté (par type, avec les pages), et le document explique-t-il ses sujets ?
     const setAside = {};
-    let notions = 0, explained = 0, courseChars = 0;
+    let notions = 0, explained = 0, courseChars = 0, docExercises = 0;
     (function walk(n, d) {
       (n.context || []).forEach((c) => { const s = setAside[c.kind] = setAside[c.kind] || { count: 0, pages: new Set(), titles: [] }; s.count++; c.pages.forEach((p) => s.pages.add(p)); if (c.title && s.titles.length < 4) s.titles.push(c.title); });
       courseChars += (n.notes || '').length;
+      docExercises += (n.exercises || []).filter((e) => e.doc).length;
       if (d > 0 && !n.children.length) { notions++; if ((n.notes || '').length >= 80) explained++; }
       n.children.forEach((c) => walk(c, d + 1));
     })(tree, 0);
     Object.values(setAside).forEach((s) => { s.pages = [...s.pages].sort((a, b) => a - b); });
     return {
       tree, pages: pdf.numPages, title: prog.docTitle || (SKIP.test(tree.title) ? title : tree.title), topics: prog.topics, isProgramme: prog.isProgramme, hasPlan: prog.hasPlan, planCount: prog.planCount,
-      profile, unreadable, setAside,
+      profile, unreadable, setAside, docExercises,
       // des sujets listés sans explication : Arbor ne doit pas faire comme s'il y avait un cours
       topicsOnly: notions >= 5 && explained / notions < 0.2,
       form: !!profile.form && courseChars < 1500,

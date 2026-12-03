@@ -1,5 +1,6 @@
-/* Arbor 2 · « Apprendre une notion » : l'écran du moteur de parcours (js/pedagogie/parcours.js).
-   Situation → Explication → Compréhension → Application → Transfert → Bilan. L'ordre, la remédiation et les preuves
+/* Arbor 3 · « Apprendre une notion » : l'écran du moteur de parcours (js/pedagogie/parcours.js).
+   Exemple concret → Explication → (exemple résolu si l'on découvre) → Compréhension → Application → Transfert → Bilan.
+   Rien n'est à deviner : l'apprenant déclare où il en est, puis voit un cas expliqué avant de s'exercer. L'ordre, la remédiation et les preuves
    viennent du moteur ; cet écran ne fait qu'afficher et transmettre les réponses.
    - Notion avec fiche : les réussites sont enregistrées dans le journal (activité « fiche ») et comptent pour la
      maîtrise v2 (application, transfert).
@@ -8,7 +9,7 @@
    « en relecture » n'est servie qu'en démonstration, avec son étiquette. */
 (function () {
   let S = null; // { st, fiche, ctx, demo, fb, ordre, sid, nid }
-  const ETAPES = [['situation', 'Situation'], ['explication', 'Explication'], ['comprehension', 'Compréhension'], ['application', 'Application'], ['transfert', 'Transfert'], ['bilan', 'Bilan']];
+  const ETAPES = [['situation', 'Exemple'], ['explication', 'Explication'], ['comprehension', 'Compréhension'], ['application', 'Application'], ['transfert', 'Transfert'], ['bilan', 'Bilan']];
   const ENS_LABEL = { comprehension: 'Compréhension', comprehension_reserve: 'Compréhension', controle: 'Vérifier une confusion', application: 'Application', application_reserve: 'Application', transfert: 'Transfert : autre contexte', transfert_reserve: 'Transfert : autre contexte' };
   const REP_LABEL = { exemple: 'Exemple', etapes: 'Étape par étape', analogie: 'Analogie', contre_exemple: 'Contre-exemple', schema: 'Schéma' };
   const STATUT = {
@@ -18,6 +19,7 @@
 
   function etapeCourante(e) {
     if (e.type === 'situation') return 'situation';
+    if (e.type === 'autoexplication' || e.type === 'completion') return 'explication';
     if (e.type === 'explication' || e.type === 'representation') return S.lastEns ? Parcours.baseOf(S.lastEns) : 'explication';
     if (e.type === 'item') return Parcours.baseOf(e.ens);
     if (e.type === 'epuise') return e.ens;
@@ -58,6 +60,8 @@
   /* Construire le parcours guidé d'une notion : niveau, intention, puis fiche écrite par le serveur et contrôlée ici */
   function construire(app, view, d, node) {
     const s = d.subject(view.sid), prof = (s && s.profil) || {};
+    const lectureSeule = !d.compte && window.Flags && Flags.on('mesure_ab') && window.Mesure && Mesure.condition(node.id) === 'A';
+    if (lectureSeule && d.mesureDebut) d.mesureDebut(view.sid, view.nid);
     const sel = (name, opts, cur) => `<select class="input" name="${name}">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     app.innerHTML = `<section class="learn learn-empty card build"><p class="learn-eyebrow">Parcours guidé</p><h1>${d.esc(node.title)}</h1>
       <p>Arbor peut construire le parcours de cette notion : une situation concrète, une explication à ton niveau, les confusions courantes et des exercices d’application et de transfert. Tout vient de tes notes ou d’une source ouverte, citée.</p>
@@ -65,8 +69,11 @@
         <label>Ton niveau${sel('niveau', [['debutant', 'Je découvre'], ['intermediaire', 'J’ai des bases'], ['avance', 'Je veux approfondir']], prof.niveau || 'debutant')}</label>
         <label>Ton intention${sel('intention', [['comprendre', 'Comprendre vraiment'], ['examen', 'Réussir un examen'], ['pratique', 'M’en servir au travail'], ['curiosite', 'Par curiosité']], prof.intention || 'comprendre')}</label>
         <button class="btn">${d.ic('sparkle')}Construire le parcours</button><p class="hint" id="buildMsg" role="status"></p></form>`
-        : `<p class="muted">La construction d’un parcours demande un compte gratuit (Réglages, puis Compte). En attendant, la notion reste en <b>mode lecture</b> : fiche, révisions espacées et rappel.</p>`}
+        : `<p class="muted">Le parcours complet demande un compte (Réglages, puis Compte). En attendant, Arbor te fait travailler la notion activement : tu écris d’abord ce que tu sais, puis tu lis, puis tu réponds à des « pourquoi » tirés du texte.</p>
+        ${lectureSeule ? '' : `<button type="button" class="btn" data-actif="go">${d.ic('lightning')}Apprendre en mode actif</button>`}`}
       <a class="btn ghost" href="${d.back(view)}">${d.ic('arrow-left')} Retour</a></section>`;
+    const go = app.querySelector('[data-actif="go"]');
+    if (go) go.onclick = () => actif(app, view, d, node);
     const f = app.querySelector('#buildForm');
     if (!f) return;
     f.onsubmit = async (ev) => {
@@ -96,6 +103,7 @@
         <div><dt>Explication</dt><dd>${S.st.niveau === 'simple' ? 'simple' : 'standard'}</dd></div>
         <div><dt>Remèdes</dt><dd class="num">${b.remedes}</dd></div>
         <div><dt>Changements de méthode</dt><dd class="num">${b.changements}</dd></div>
+        ${b.p != null ? `<div title="Traçage bayésien : une estimation, pas une preuve"><dt>Maîtrise estimée</dt><dd class="num">${Math.round(b.p * 100)} %</dd></div>` : ''}
       </dl>
       ${S.demo ? '<p class="learn-note">Rien n’est enregistré pendant la démonstration.</p>' : ''}
     </aside>`;
@@ -104,7 +112,9 @@
   function itemHtml(e, d) {
     const it = e.item, t = it.type || 'choix', done = !!S.fb;
     const raison = e.raison && e.raison.controle ? `<p class="learn-why">${d.ic('magnifying-glass')} On vérifie que la confusion « ${d.esc(e.raison.controle)} » est levée.</p>`
-      : e.raison && e.raison.reserve ? `<p class="learn-why">${d.ic('arrows-clockwise')} Une autre question, pour t’exercer encore.</p>` : '';
+      : e.raison && e.raison.reserve ? `<p class="learn-why">${d.ic('arrows-clockwise')} Une autre question, pour t’exercer encore.</p>`
+      : e.raison && e.raison.positionnement ? `<p class="learn-why">${d.ic('compass')} On vérifie tes bases : si tu réussis, on passe directement à l’application, sans relire ce que tu sais déjà.</p>`
+      : e.raison && e.raison.maitrise != null ? `<p class="learn-why">${d.ic('target')} Maîtrise estimée à ${e.raison.maitrise} % : une question de plus pour la consolider avant le bilan.</p>` : '';
     let corps = '';
     if (t === 'choix') {
       corps = `<div class="learn-choices">${it.choix.map((c, i) => {
@@ -117,31 +127,44 @@
       S.ordre = S.ordre || it.etapes.map((_, i) => i).reverse();
       corps = `<ol class="learn-order">${S.ordre.map((k, i) => `<li><span>${d.esc(it.etapes[k])}</span>${done ? '' : `<span class="lo-btns"><button type="button" class="icon-btn sm" data-learn="up" data-i="${i}" aria-label="Monter" ${i === 0 ? 'disabled' : ''}>${d.ic('caret-up')}</button><button type="button" class="icon-btn sm" data-learn="down" data-i="${i}" aria-label="Descendre" ${i === S.ordre.length - 1 ? 'disabled' : ''}>${d.ic('caret-down')}</button></span>`}</li>`).join('')}</ol>
         ${done ? '' : '<button type="button" class="btn" data-learn="ordre">Valider l’ordre</button>'}`;
+    } else if (t === 'numerique') {
+      corps = `<form class="learn-short" data-learn-form="courte"><input class="input" name="r" inputmode="decimal" autocomplete="off" placeholder="${it.unite ? `Ta valeur, avec son unité (${d.esc(it.unite)})` : 'Ta valeur'}" ${done ? 'disabled' : ''} aria-label="Ta réponse" /><button class="btn" ${done ? 'disabled' : ''}>Valider</button></form>`;
+    } else if (t === 'justifie') {
+      const j = S.just || {};
+      corps = `<p class="learn-step">${j.choix == null ? 'Ta décision' : 'Parce que…'}</p>
+        <div class="learn-choices">${(j.choix == null ? it.choix : it.principes).map((c, i) => {
+          const etat = !done ? '' : c.juste ? 'ok' : (j.choix == null ? S.fb.rep.choix : S.fb.rep.principe) === i ? 'ko' : 'off';
+          return `<button type="button" class="learn-choice ${etat}" data-learn="${j.choix == null ? 'just-choix' : 'just-principe'}" data-i="${i}" ${done ? 'disabled' : ''}><span class="lc-key">${'ABCD'[i]}</span>${d.esc(c.texte)}</button>`;
+        }).join('')}</div>${j.choix != null && !done ? `<p class="muted small">Décision choisie : <b>${d.esc(it.choix[j.choix].texte)}</b></p>` : ''}`;
     } else if (t === 'libre') {
       corps = `<form class="learn-free" data-learn-form="libre"><textarea class="input" name="r" rows="5" placeholder="Explique avec tes mots" ${done ? 'disabled' : ''} aria-label="Ton explication"></textarea>
         <p class="muted small">${d.compte ? 'Ton explication sera jugée sur une grille, à partir des sources.' : 'Sans compte, une explication libre n’est pas notée : elle t’entraîne, mais ne compte pas comme preuve.'}</p>
         <button class="btn" ${done ? 'disabled' : ''}>Envoyer</button></form>`;
     }
-    return `<p class="learn-eyebrow">${ENS_LABEL[e.ens] || ''}</p>${raison}<h2 class="learn-q">${d.esc(it.q)}</h2>${corps}${done ? feedback(d) : ''}`;
+    return `<p class="learn-eyebrow">${e.raison && e.raison.positionnement ? 'Vérifions tes bases' : ENS_LABEL[e.ens] || ''}</p>${raison}<h2 class="learn-q">${d.esc(it.q)}</h2>${corps}${done ? feedback(d) : ''}`;
   }
 
+  /* Retour en trois temps (FicheCorrection.retour) : ce qui est juste, ce qui manque, ce qu'on fait ensuite */
   function feedback(d) {
     const c = S.fb.correction;
-    const titre = c.outcome === 'juste' ? 'Juste' : c.outcome === 'partiel' ? 'Presque' : c.outcome === 'non_note' ? 'Non notée' : 'Pas tout à fait';
     const conf = c.confusion && (S.fiche.confusions || []).find((x) => x.id === c.confusion);
+    const suiv = S.st.file[S.st.pos + 1] || {};
+    const r = FicheCorrection.retour(c, Parcours.courant(S.st).item || {}, { confusionLibelle: conf && conf.libelle, suite: conf ? 'remede' : suiv.raison && suiv.raison.reserve ? 'reserve' : 'continuer' });
     return `<div class="learn-fb ${c.outcome}" role="status">
-      <b>${titre}</b>
-      ${c.outcome === 'non_note' ? `<p>${d.esc(c.note)}</p>` : ''}
-      ${c.outcome !== 'juste' && c.attendu ? `<p>Réponse attendue : ${d.esc(c.attendu)}</p>` : ''}
-      ${conf ? `<p class="learn-conf">${d.ic('lightbulb')} C’est une confusion fréquente : <b>${d.esc(conf.libelle)}</b>. On va la regarder autrement.</p>` : ''}
+      <b>${r.titre}</b>
+      ${r.juste ? `<p class="fb-ok">${d.ic('check-circle')} ${d.esc(r.juste)}</p>` : ''}
+      ${r.manque ? `<p class="fb-gap">${d.ic(conf ? 'lightbulb' : 'arrow-bend-down-right')} ${d.esc(r.manque)}</p>` : ''}
+      ${r.suite ? `<p class="fb-next">${d.ic('arrow-right')} ${d.esc(r.suite)}</p>` : ''}
       <button type="button" class="btn" data-learn="next" autofocus>Continuer ${d.ic('arrow-right')}</button></div>`;
   }
 
   function stage(e, d) {
     const f = S.fiche;
-    if (e.type === 'situation') return `<p class="learn-eyebrow">Situation</p><p class="learn-lead">${d.esc(e.texte)}</p><h2 class="learn-q">${d.esc(e.question)}</h2>
-      <p class="muted">Réfléchis un instant avant de lire l’explication.</p>
-      <div class="learn-actions"><button type="button" class="btn" data-learn="sait">J’ai une idée</button><button type="button" class="btn ghost" data-learn="sait-pas">Je ne sais pas encore</button></div>`;
+    if (e.type === 'situation') return `<p class="learn-eyebrow">Un exemple concret</p><p class="learn-lead">${d.esc(e.texte)}</p>
+      <p class="learn-goal">${d.ic('target')} Ce que cet exemple va te faire comprendre : <b>${d.esc(String(e.question || '').replace(/,?\s*(d[’']après toi|selon toi|à ton avis),?/gi, '').replace(/\s{2,}/g, ' '))}</b></p>
+      <fieldset class="learn-level"><legend>Où en es-tu sur cette notion ?</legend>
+      <div class="learn-actions"><button type="button" class="btn" data-learn="sait-pas">Je découvre</button><button type="button" class="btn ghost" data-learn="sait">J’ai déjà des bases</button></div>
+      <p class="muted small">Si tu découvres, Arbor ajoute un exemple résolu pas à pas avant les exercices. Si tu as des bases, une question les vérifie d’abord.</p></fieldset>`;
     if (e.type === 'explication') return `<p class="learn-eyebrow">Explication · ${e.niveau === 'simple' ? 'simple' : 'standard'}</p>
       ${e.raison && e.raison.methode ? `<p class="learn-why">${d.ic('shuffle')} On reprend plus simplement.</p>` : ''}
       <p class="learn-text">${d.esc(e.texte)}</p>
@@ -150,12 +173,21 @@
       <div class="learn-actions"><button type="button" class="btn" data-learn="next">S’exercer ${d.ic('arrow-right')}</button></div>`;
     if (e.type === 'representation') {
       const r = e.rep || {};
-      const why = e.raison && e.raison.confusion ? `Pour défaire la confusion « ${d.esc(e.raison.confusion)} »` : 'Une autre façon de voir';
-      return `<p class="learn-eyebrow">${REP_LABEL[r.type] || 'Représentation'}</p><p class="learn-why">${d.ic('shuffle')} ${why}</p>
+      const why = e.raison && e.raison.confusion ? `Pour défaire la confusion « ${d.esc(e.raison.confusion)} »` : e.raison && e.raison.resolu ? 'Avant de t’exercer, voici le raisonnement complet sur un cas.' : 'Une autre façon de voir';
+      return `<p class="learn-eyebrow">${e.raison && e.raison.resolu ? 'Exemple résolu, pas à pas' : REP_LABEL[r.type] || 'Représentation'}</p><p class="learn-why">${d.ic('shuffle')} ${why}</p>
         <p class="learn-text">${d.esc(r.texte || '')}</p>${r.limite ? `<p class="learn-limit"><b>Limite de cette image :</b> ${d.esc(r.limite)}</p>` : ''}
         <div class="learn-actions"><button type="button" class="btn" data-learn="next">Continuer ${d.ic('arrow-right')}</button></div>`;
     }
     if (e.type === 'item') return itemHtml(e, d);
+    if (e.type === 'autoexplication' || e.type === 'completion') { // R10 : exercices guidés, sans preuve
+      const g = S.guide;
+      const ch = `<div class="learn-choices">${e.choix.map((c, i) => { const etat = !g ? '' : i === e.juste ? 'ok' : g.rep === i ? 'ko' : 'off'; return `<button type="button" class="learn-choice ${etat}" data-learn="guide" data-i="${i}" ${g ? 'disabled' : ''}><span class="lc-key">${'ABC'[i]}</span>${d.esc(c)}</button>`; }).join('')}</div>`;
+      const fb = g ? `<div class="learn-fb ${g.juste ? 'juste' : 'faux'}" role="status"><b>${g.juste ? 'Juste' : 'Pas tout à fait'}</b>${g.juste ? '' : `<p class="fb-gap">${d.ic('arrow-bend-down-right')} ${e.type === 'autoexplication' ? 'Le principe' : 'L’étape'} : ${d.esc(g.attendu)}.</p>`}<p class="fb-next">${d.ic('arrow-right')} ${e.type === 'autoexplication' ? 'Maintenant, le même raisonnement avec une étape en moins.' : 'À toi maintenant, sans exemple.'}</p><button type="button" class="btn" data-learn="next" autofocus>Continuer ${d.ic('arrow-right')}</button></div>` : '';
+      if (e.type === 'autoexplication') return `<p class="learn-eyebrow">Comprendre l’exemple</p><p class="learn-why">${d.ic('lightbulb')} Expliquer pourquoi une étape est juste aide à la retenir.</p>
+        <h2 class="learn-q">Quel principe justifie la dernière étape : « ${d.esc(e.etape)} » ?</h2>${ch}${fb}`;
+      return `<p class="learn-eyebrow">À toi de compléter</p><p class="learn-why">${d.ic('steps')} Le même raisonnement, avec une étape en moins.</p>
+        <ol class="learn-fade">${e.etapes.map((x) => `<li>${d.esc(x)}</li>`).join('')}<li class="fade-gap">?</li></ol><h2 class="learn-q">Quelle est l’étape qui manque ?</h2>${ch}${fb}`;
+    }
     if (e.type === 'epuise') return `<p class="learn-eyebrow">${ENS_LABEL[e.ens] || ''}</p><h2 class="learn-q">Plus de question de réserve ici</h2>
       <p class="learn-text">Arbor n’invente pas de question quand les ressources vérifiées sont épuisées. La notion est marquée <b>à reprendre</b>${d.compte ? ' ; tu peux aussi en parler avec Pousse.' : '.'}</p>
       <div class="learn-actions"><button type="button" class="btn" data-learn="next">Continuer ${d.ic('arrow-right')}</button></div>`;
@@ -164,7 +196,9 @@
     return `<p class="learn-eyebrow">Bilan</p><h2 class="learn-q">${b.aReprendre ? 'Notion à reprendre' : 'Notion appliquée et transférée'}</h2>
       <ul class="learn-sum">${ligne('comprehension', 'Compréhension')}${ligne('application', 'Application')}${ligne('transfert', 'Transfert')}</ul>
       <p class="learn-text">${b.aReprendre ? `Ce qui reste fragile reviendra en révision.${b.epuise.length ? ` Réserve épuisée : ${b.epuise.join(', ')}.` : ''}` : 'La mémoire se confirme ensuite par les révisions espacées : deux rappels justes à au moins 7 jours d’écart.'}</p>
-      <p class="muted small">${S.demo ? 'Démonstration : rien n’a été enregistré.' : 'Tes réponses sont enregistrées sur cet appareil comme preuves datées.'}</p>
+      ${b.p != null ? `<p class="learn-est">${d.ic('chart-line-up')} Maîtrise estimée : <b class="num">${Math.round(b.p * 100)} %</b>${b.positionnement === 'reussi' ? ' · bases vérifiées, explication épargnée' : b.positionnement === 'echoue' ? ' · bases à reprendre, explication simple suivie' : ''}. <span class="muted">Une estimation à partir de tes réponses, pas encore une preuve : elle se confirme dans le temps.</span></p>` : ''}
+      ${!S.demo && d.rappelJour && !S.rappel ? ((S.rappel = true), d.rappelJour(S.view.sid, S.view.nid), '') : ''}
+      <p class="muted small">${S.demo ? 'Démonstration : rien n’a été enregistré.' : 'Tes réponses sont enregistrées sur cet appareil comme preuves datées. La notion revient en révision aujourd’hui même, un peu plus tard.'}</p>
       <div class="learn-actions"><a class="btn" href="${d.back(S.view)}">Terminer</a></div>`;
   }
 
@@ -174,6 +208,60 @@
     app.innerHTML = `<section class="learn">${rail(e, d)}<article class="learn-stage card" aria-live="polite">${stage(e, d)}</article></section>`;
     const f = app.querySelector('[autofocus]'); if (f) f.focus();
     bind(app, d);
+  }
+
+  /* ---------- Mode actif sans fiche (js/pedagogie/actif.js) ---------- */
+  let A = null;
+  function actif(app, view, d, node) {
+    A = { view, node, etapes: ModeActif.generer(node, d.notions ? d.notions(view.sid) : []), i: 0, fb: null, justes: 0, total: 0 };
+    peindreActif(app, d);
+  }
+  function peindreActif(app, d) {
+    const e = A.etapes[A.i], n = A.node, fb = A.fb;
+    const suite = `<div class="learn-actions"><button type="button" class="btn" data-a="next" autofocus>Continuer ${d.ic('arrow-right')}</button></div>`;
+    let corps = '';
+    if (e.type === 'rappel') {
+      corps = `<p class="learn-eyebrow">D’abord, de mémoire</p><h2 class="learn-q">${d.esc(e.q)}</h2>
+        ${fb ? `<div class="learn-fb non_note" role="status"><b>Ce que tu as retrouvé</b><p class="fb-ok">${d.ic('check-circle')} ${fb.couverture.couverts} idée${fb.couverture.couverts > 1 ? 's' : ''} clé${fb.couverture.couverts > 1 ? 's' : ''} sur ${fb.couverture.total} (estimation par mots-clés, pas une note).</p>${fb.couverture.manquants.length ? `<p class="fb-gap">${d.ic('arrow-bend-down-right')} À retrouver dans le texte : ${fb.couverture.manquants.slice(0, 3).map(d.esc).join(' ; ')}.</p>` : ''}${suite}</div>`
+          : `<form class="learn-free" data-a-form><textarea class="input" name="r" rows="4" placeholder="Même quelques mots : chercher dans sa mémoire fait déjà apprendre." aria-label="Ce que tu sais"></textarea><div class="learn-actions"><button class="btn">Comparer avec le cours</button><button type="button" class="btn ghost" data-a="skip">Je ne sais rien encore</button></div></form>`}`;
+    } else if (e.type === 'texte') {
+      corps = `<p class="learn-eyebrow">Le cours</p><h2 class="learn-q">${d.esc(n.title)}</h2>${e.texte ? `<p class="learn-text">${d.esc(e.texte)}</p>` : ''}
+        ${e.points.length ? `<div class="learn-key"><ul>${e.points.map((x) => `<li>${d.esc(x)}</li>`).join('')}</ul></div>` : ''}
+        <div class="learn-actions"><button type="button" class="btn" data-a="next">Je m’exerce ${d.ic('arrow-right')}</button></div>`;
+    } else if (e.type === 'pourquoi') {
+      const r = fb && FicheCorrection.retour({ outcome: fb.outcome, attendu: fb.attendu }, {}, {});
+      corps = `<p class="learn-eyebrow">Explique</p><h2 class="learn-q">${d.esc(e.q)}</h2>
+        ${fb ? `<div class="learn-fb ${fb.outcome}" role="status"><b>${r.titre}</b>${fb.outcome === 'juste' ? `<p class="fb-ok">${d.ic('check-circle')} D’après le cours : ${d.esc(e.attendu)}.</p>` : `<p class="fb-gap">${d.ic('arrow-bend-down-right')} D’après le cours : ${d.esc(e.attendu)}.</p>`}<p class="fb-next">${d.ic('arrow-right')} ${fb.outcome === 'juste' ? 'On continue.' : 'Elle reviendra en révision.'}</p>${suite}</div>`
+          : `<form class="learn-short" data-a-form><input class="input" name="r" autocomplete="off" placeholder="Parce que…" aria-label="Ta réponse" /><button class="btn">Valider</button></form>`}`;
+    } else if (e.type === 'discrimination') {
+      corps = `<p class="learn-eyebrow">Ne pas confondre</p><h2 class="learn-q">Cette phrase parle de quelle notion ?</h2><blockquote class="learn-quote">${d.esc(e.phrase)}</blockquote>
+        <div class="learn-choices">${e.choix.map((c, i) => { const etat = !fb ? '' : i === e.juste ? 'ok' : fb.rep === i ? 'ko' : 'off'; return `<button type="button" class="learn-choice ${etat}" data-a="choix" data-i="${i}" ${fb ? 'disabled' : ''}><span class="lc-key">${'AB'[i]}</span>${d.esc(c)}</button>`; }).join('')}</div>
+        ${fb ? `<div class="learn-fb ${fb.outcome}" role="status"><b>${fb.outcome === 'juste' ? 'Juste' : 'Pas tout à fait'}</b>${fb.outcome === 'juste' ? '' : `<p class="fb-gap">${d.ic('arrow-bend-down-right')} Elle parle de « ${d.esc(e.choix[e.juste])} ».</p>`}${suite}</div>` : ''}`;
+    } else {
+      if (!A.fini) { A.fini = true; if (d.rappelJour) d.rappelJour(A.view.sid, A.view.nid); }
+      corps = `<p class="learn-eyebrow">Bilan</p><h2 class="learn-q">Notion travaillée activement</h2>
+        <ul class="learn-sum"><li><span>Réponses justes</span><b class="num">${A.justes}/${A.total}</b></li></ul>
+        <p class="learn-text">Elle revient en révision aujourd’hui même, un peu plus tard : retrouver une notion le jour où on l’a apprise aide à la retenir.</p>
+        <p class="muted small">Le parcours complet (exemple concret, exemple résolu, confusions, transfert) n’est pas encore disponible pour cette notion.</p>
+        <div class="learn-actions"><a class="btn" href="${d.back(A.view)}">Terminer</a></div>`;
+    }
+    app.innerHTML = `<section class="learn"><aside class="learn-rail"><p class="learn-eyebrow">Mode actif</p><h1 class="learn-title">${d.esc(n.title)}</h1>
+      <ol class="learn-steps">${A.etapes.map((x, k) => `<li class="${k < A.i ? 'done' : k === A.i ? 'now' : ''}"><span class="ls-dot">${k < A.i ? d.ic('check') : k + 1}</span>${{ rappel: 'De mémoire', texte: 'Le cours', pourquoi: 'Explique', discrimination: 'Ne pas confondre', fin: 'Bilan' }[x.type]}</li>`).join('')}</ol></aside>
+      <article class="learn-stage card" aria-live="polite">${corps}</article></section>`;
+    const fo = app.querySelector('[autofocus]'); if (fo) fo.focus();
+    const rep = (v) => {
+      const c = ModeActif.corriger(e, v);
+      A.fb = { ...c, rep: v };
+      if (c.preuve) { A.total++; if (c.outcome === 'juste') A.justes++; d.record({ sid: A.view.sid, nid: A.view.nid, activity: 'actif', outcome: c.outcome, type: c.type, niveau: c.niveau, contexte: e.type }); }
+      peindreActif(app, d);
+    };
+    app.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.a;
+      if (k === 'next' || k === 'skip') { A.fb = null; A.i = Math.min(A.i + 1, A.etapes.length - 1); peindreActif(app, d); return; }
+      if (k === 'choix') rep(Number(b.dataset.i));
+    }));
+    const f = app.querySelector('[data-a-form]');
+    if (f) f.addEventListener('submit', (ev) => { ev.preventDefault(); const v = f.elements.r.value.trim(); if (v) rep(v); });
   }
 
   function enregistrer(d, preuve) {
@@ -192,7 +280,10 @@
     app.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.learn;
       if (k === 'sait' || k === 'sait-pas') { Parcours.ouvrir(S.st, { sait: k === 'sait' }); paint(app, d); return; }
-      if (k === 'next') { S.fb = null; S.ordre = null; Parcours.avancer(S.st); paint(app, d); return; }
+      if (k === 'next') { S.fb = null; S.ordre = null; S.just = null; S.guide = null; Parcours.avancer(S.st); paint(app, d); return; }
+      if (k === 'guide') { const r = Parcours.guider(S.st, Number(b.dataset.i)); S.guide = { ...r, rep: Number(b.dataset.i) }; paint(app, d); return; }
+      if (k === 'just-choix') { S.just = { choix: Number(b.dataset.i) }; paint(app, d); return; }
+      if (k === 'just-principe') return repondre(app, d, { choix: S.just.choix, principe: Number(b.dataset.i) });
       if (k === 'choix') return repondre(app, d, Number(b.dataset.i));
       if (k === 'up' || k === 'down') { const i = Number(b.dataset.i), j = k === 'up' ? i - 1 : i + 1; [S.ordre[i], S.ordre[j]] = [S.ordre[j], S.ordre[i]]; paint(app, d); return; }
       if (k === 'ordre') return repondre(app, d, S.ordre.slice());

@@ -336,3 +336,215 @@ i.ph, i.ph-fill { line-height: 1; }
   .btn:active { transform: none; }
 }
 @keyframes fade { from { opacity: 0; } }
+
+/* ---------- Arbor 3 : plus dense, moins de vide (retours du 27 novembre) ---------- */
+.hero { padding-top: 64px; }
+.hero h1 { font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4rem); }
+.hero .lead { font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); margin-bottom: 24px; }
+.stage { margin-top: 44px; max-width: 960px; }
+.stage-floor { height: 72px; }
+.sec { padding: 80px 0; }
+.sec-h { margin-bottom: 36px; }
+.sec-h h2 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.7rem); }
+.sec-h p { font-size: 1.08rem; }
+.story-steps li { min-height: 46vh; }
+.story-steps h3 { font-size: clamp(1.4rem, 1.15rem + 1vw, 2rem); }
+.story-steps p { font-size: 1.05rem; }
+.story-phone { top: calc(50vh - 300px); }
+.story-phone .phone { max-width: 290px; }
+.xp-media { min-height: 340px; }
+.xp-copy h3 { font-size: 1.6rem; }
+.seg { margin-bottom: 28px; }
+.card { padding: 22px; border-radius: 20px; }
+.final h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem); }
+@media (max-width: 640px) { .sec { padding: 56px 0; } .hero { padding-top: 40px; } }
+/* le haut des sections reste visible sous la barre */
+section[id], [data-seg-root] { scroll-margin-top: 72px; }
+
+/* Tarifs */
+.price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.price { display: flex; flex-direction: column; gap: 6px; }
+.price h2 { font-size: 1.15rem; margin: 0; }
+.price-tag { margin: 4px 0 0; display: grid; gap: 2px; }
+.price-tag b { font-family: var(--font-display); font-size: 2rem; letter-spacing: -0.03em; }
+.price-tag span { font-size: .85rem; color: var(--ink-2); }
+.price-for { color: var(--ink-2); font-size: .93rem; }
+.price ul { margin: 6px 0 16px; padding-left: 1.1em; color: var(--ink-2); font-size: .92rem; flex: 1; }
+.price li { margin: 5px 0; }
+.price .btn { align-self: flex-start; }
+.featured-price { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+@media (max-width: 1000px) { .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .price-grid { grid-template-columns: 1fr; } }
+
+/* =========================================================================================
+   Arbor 3 · refonte du site (retour du 27 novembre : « ça manque de modernisme et d'éléments graphiques »)
+   Ouverture en deux colonnes avec composition réelle (application + téléphone sur anneaux de croissance),
+   bandeau de faits, bento des trois interfaces (chacune sa matière : Givre pointillé, Sous-bois, Canopée),
+   rail horizontal des six moments. Mêmes trois couleurs, même échelle de rayons.
+   ========================================================================================= */
+.hero2 { position: relative; overflow: hidden; padding: 56px 0 72px;
+  background-image: radial-gradient(rgb(0 0 0 / .07) 1px, transparent 1.3px); background-size: 22px 22px; }
+.hero2-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 48px; align-items: center; max-width: 1240px; }
+.hero2 h1 { font-size: clamp(2.4rem, 1.3rem + 2.8vw, 3.7rem); letter-spacing: -0.045em; line-height: 1.02; margin-bottom: .32em; }
+.hero2 .lead { font-size: clamp(1.08rem, 1rem + .3vw, 1.25rem); color: var(--ink-2); max-width: 36ch; margin-bottom: 26px; }
+.hero2-art { position: relative; min-height: 460px; }
+.hero2-art .rings { position: absolute; left: 50%; top: 50%; width: 640px; aspect-ratio: 1; transform: translate(-42%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--accent-soft) 0 18%, transparent 18.2%), repeating-radial-gradient(circle, transparent 0 30px, rgb(23 135 77 / .16) 30px 31px);
+  -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 71%); mask-image: radial-gradient(circle, #000 55%, transparent 71%); }
+.hero2-art .mac { position: relative; width: 92%; margin-left: 8%; transform: perspective(1600px) rotateY(-9deg) rotateX(3deg); transform-origin: left center; }
+.hero2-art .phone { position: absolute; left: 0; bottom: -28px; width: 30%; max-width: 210px; border-radius: 36px; padding: 7px; }
+.hero2-art .phone .scr { border-radius: 30px; }
+.hero2-art .phone::before { top: 14px; height: 14px; }
+.js .hero2-copy > * { animation: rise-blur 800ms var(--ease-out) both; }
+.js .hero2-copy .lead { animation-delay: 80ms; } .js .hero2-copy .btns { animation-delay: 160ms; }
+.js .hero2-art .mac { animation: lift 1000ms 200ms var(--ease-out) both; }
+.js .hero2-art .phone { animation: lift-phone 1000ms 380ms var(--ease-out) both; }
+@media (max-width: 960px) {
+  .hero2 { padding: 36px 0 56px; }
+  .hero2-grid { grid-template-columns: 1fr; gap: 28px; }
+  .hero2-art { min-height: 0; padding-bottom: 24px; }
+  .hero2-art .mac { width: 100%; margin: 0; transform: none; }
+  .hero2-art .rings { width: 420px; transform: translate(-50%, -50%); }
+  .hero2-art .phone { width: 34%; bottom: -8px; left: auto; right: 0; border-radius: 28px; padding: 5px; }
+  .hero2-art .phone .scr { border-radius: 23px; }
+  .hero2-art .phone::before { top: 10px; height: 10px; }
+}
+@media (prefers-color-scheme: dark) { .hero2 { background-image: radial-gradient(rgb(255 255 255 / .08) 1px, transparent 1.3px); } }
+
+/* bandeau de faits : quatre lignes courtes, séparées par un filet */
+.facts { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+.facts-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1240px; }
+.facts p { display: flex; gap: 12px; align-items: center; margin: 0; padding: 20px 18px; font-size: .92rem; color: var(--ink-2); }
+.facts p + p { border-left: 1px solid var(--line); }
+.facts i { flex: none; font-size: 1.35rem; color: var(--accent); }
+.facts b { color: var(--ink); font-weight: 600; }
+@media (max-width: 960px) { .facts-row { grid-template-columns: 1fr 1fr; } .facts p:nth-child(3) { border-left: 0; } .facts p:nth-child(n+3) { border-top: 1px solid var(--line); } }
+@media (max-width: 560px) { .facts-row { grid-template-columns: 1fr; } .facts p + p { border-left: 0; border-top: 1px solid var(--line); } .facts p { padding: 14px 4px; } }
+
+/* bento : trois cellules, trois matières */
+#interfaces .wrap, #parcours .wrap { max-width: 1240px; }
+.bento3 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 16px; }
+.bento3 .cell { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 28px; border-radius: 24px; color: var(--ink); text-decoration: none; transition: transform 200ms var(--ease-out); }
+.bento3 .cell:hover { text-decoration: none; transform: translateY(-3px); }
+.bento3 .cell:active { transform: scale(.985); }
+.bento3 h3 { font-size: 1.6rem; margin: 0 0 6px; }
+.bento3 p { margin: 0; font-size: .98rem; color: var(--ink-2); max-width: 46ch; }
+.bento3 .go { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; font-weight: 600; font-size: .93rem; color: var(--accent); }
+.bento3 img { border-radius: 12px; box-shadow: var(--shadow-lg); }
+.bento3 .web { grid-column: 1 / 4; grid-row: 1 / 3; background-color: var(--surface); box-shadow: var(--shadow);
+  background-image: radial-gradient(rgb(0 0 0 / .07) 1px, transparent 1.3px); background-size: 18px 18px; }
+.bento3 .web img { margin: auto -28px -28px 28px; border-radius: 12px 0 0 0; }
+.bento3 .desk { grid-column: 4 / 6; background: var(--forest); color: var(--forest-ink); }
+.bento3 .desk p { color: var(--forest-ink-2); } .bento3 .desk .go { color: var(--accent-on-forest); }
+.bento3 .desk img { margin: 0 -28px -28px 0; border-radius: 12px 0 0 0; }
+.bento3 .tel { grid-column: 4 / 6; flex-direction: row; align-items: flex-end; background: var(--accent-soft); }
+.bento3 .tel .cell-copy { flex: 1; align-self: center; }
+.bento3 .tel .phone { flex: none; width: 128px; margin-bottom: -60px; border-radius: 26px; padding: 5px; }
+.bento3 .tel .phone .scr { border-radius: 21px; } .bento3 .tel .phone::before { top: 9px; height: 9px; }
+.bento3 .tel .phone img { box-shadow: none; border-radius: 0; }
+.sync { margin-top: 16px; }
+@media (max-width: 960px) {
+  .bento3 { grid-template-columns: 1fr; }
+  .bento3 .web, .bento3 .desk, .bento3 .tel { grid-column: auto; grid-row: auto; }
+  .bento3 .cell { padding: 22px; }
+  .bento3 .web img { margin: 0 -22px -22px 22px; } .bento3 .desk img { margin: 0 -22px -22px 0; }
+}
+
+/* rail des six moments : défilement horizontal aimanté */
+#parcours { padding-bottom: 88px; }
+.rail { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0 8px; outline-offset: -3px; scroll-padding-left: max(24px, calc((100% - 1192px) / 2)); }
+.rail::-webkit-scrollbar { display: none; }
+.rail .story-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 250px; gap: 22px; width: max-content; margin: 0 !important; padding: 0 24px !important; }
+.rail .story-steps { margin-left: max(0px, calc((100vw - 1192px) / 2)) !important; }
+.rail .story-steps li { min-height: 0; display: flex; flex-direction: column; opacity: 1; scroll-snap-align: start; scroll-margin-left: 24px; }
+.rail .story-steps li::before { margin-bottom: 12px; }
+.rail .story-steps h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.rail .story-steps p { font-size: .92rem; line-height: 1.45; min-height: 5.8em; }
+.rail .story-steps img { display: block; order: 4; width: 100%; margin: 18px 0 0; border-radius: 30px; border: 7px solid #0E1512; box-shadow: var(--shadow-lg); aspect-ratio: 390 / 760; object-fit: cover; object-position: top; }
+@media (max-width: 640px) { .rail .story-steps { grid-auto-columns: 78vw; gap: 16px; padding: 0 16px; } }
+
+/* sections suivantes : largeur alignée, Business plus présent */
+.tree-sec, .proof, .biz { max-width: 1240px; }
+.biz .btns { gap: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .js .hero2-copy > *, .js .hero2-art .mac, .js .hero2-art .phone { animation: fade 400ms ease both; }
+  .bento3 .cell:hover, .bento3 .cell:active { transform: none; }
+}
+
+/* =========================================================================================
+   Arbor 3 · style « notion » (skill awesome-design-md, design-md/notion/DESIGN.md), adapté à la marque Arbor :
+   - bandeau d'ouverture sombre (Sous-bois au lieu du bleu nuit), pastilles « post-it » et maillage fin ;
+   - ouverture centrée, capture de l'application qui déborde du bandeau (ombre « mockup ») ;
+   - cartes pastel (pêche, menthe, lavande, ciel) qui portent chacune une idée, bandeau jaune pour les sources ;
+   - boutons rectangles arrondis à 8 px (pas des pilules), cartes à 12 px, panneaux à 20 px ; Inter partout.
+   Couleurs ajoutées à la palette (déclarées dans tests/site.js, W22) : six teintes pastel et six pastilles.
+   Animation : GSAP (skills gsap-core, gsap-scrolltrigger, gsap-performance), dans site.js, jamais si mouvement réduit.
+   ========================================================================================= */
+:root {
+  --t-peach: #FDEBDF; --t-mint: #DDF3E4; --t-lavender: #ECE7FB; --t-sky: #E1EFFB; --t-yellow: #FFF1B8; --t-rose: #FCE4EC;
+  --r-btn: 8px; --r-card: 12px; --r-feat: 20px;
+  --shadow-mock: 0 24px 48px -8px rgb(15 15 15 / .28);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --t-peach: color-mix(in srgb, #FDEBDF 14%, #1C1C1E); --t-mint: color-mix(in srgb, #DDF3E4 14%, #1C1C1E); --t-lavender: color-mix(in srgb, #ECE7FB 14%, #1C1C1E);
+    --t-sky: color-mix(in srgb, #E1EFFB 14%, #1C1C1E); --t-yellow: color-mix(in srgb, #FFF1B8 22%, #1C1C1E); --t-rose: color-mix(in srgb, #FCE4EC 14%, #1C1C1E); }
+}
+.btn { border-radius: var(--r-btn); }
+.btn.light { background: #FFFFFF; color: #1D1D1F; }
+.btn.dark { background: #1D1D1F; color: #FFFFFF; }
+.wrap.wide { max-width: 1240px; }
+
+/* bandeau d'ouverture */
+.band { position: relative; overflow: hidden; background: var(--forest); color: var(--forest-ink); padding: 72px 0 0; text-align: center; isolation: isolate; }
+.band-mesh { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px);
+  background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); }
+.notes { position: absolute; inset: 0; z-index: -1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.notes li { position: absolute; width: 22px; height: 22px; border-radius: 5px; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .5); will-change: transform; }
+.notes .n1 { left: 9%; top: 18%; background: #F9C784; transform: rotate(-12deg); width: 28px; height: 28px; }
+.notes .n2 { left: 17%; top: 46%; background: #81C995; transform: rotate(8deg); }
+.notes .n3 { left: 6%; top: 70%; background: #A8C7FA; transform: rotate(-6deg); width: 16px; height: 16px; }
+.notes .n4 { right: 10%; top: 16%; background: #F28B82; transform: rotate(14deg); }
+.notes .n5 { right: 18%; top: 42%; background: #FDD663; transform: rotate(-10deg); width: 30px; height: 30px; }
+.notes .n6 { right: 7%; top: 66%; background: #D7AEFB; transform: rotate(6deg); width: 18px; height: 18px; }
+.notes .n7 { left: 28%; top: 10%; background: #A8C7FA; transform: rotate(18deg); width: 14px; height: 14px; }
+.notes .n8 { right: 30%; top: 8%; background: #81C995; transform: rotate(-16deg); width: 14px; height: 14px; }
+.band h1 { font-size: clamp(2.4rem, 1.2rem + 4vw, 4.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.04; max-width: 17ch; margin: 0 auto .35em; color: #FFFFFF; }
+.band .lead { font-size: clamp(1.05rem, 1rem + .35vw, 1.25rem); color: var(--forest-ink-2); max-width: 46ch; margin: 0 auto 28px; }
+.band .btns { justify-content: center; }
+.band .btn.primary { background: var(--accent-on-forest); color: #032614; }
+.band-shot { position: relative; max-width: 1080px; margin-top: 56px; margin-bottom: -120px; }
+.band-shot .mac { box-shadow: var(--shadow-mock); border-radius: var(--r-card); }
+.band-shot .phone { position: absolute; right: 2%; bottom: 40px; width: 19%; max-width: 220px; border-radius: 36px; padding: 7px; }
+.band-shot .phone .scr { border-radius: 30px; } .band-shot .phone::before { top: 14px; height: 14px; }
+.band + .facts { margin-top: 0; padding-top: 136px; }
+@media (max-width: 760px) {
+  .band { padding-top: 44px; }
+  .band-shot { margin-top: 36px; margin-bottom: -60px; }
+  .band-shot .phone { width: 30%; bottom: -10px; right: 0; border-radius: 24px; padding: 5px; } .band-shot .phone .scr { border-radius: 20px; } .band-shot .phone::before { top: 9px; height: 9px; }
+  .band + .facts { padding-top: 76px; }
+  .notes .n2, .notes .n5, .notes .n7, .notes .n8 { display: none; }
+}
+
+/* cartes pastel : une idée par carte, chacune sa teinte */
+.tints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tint { padding: 26px 22px; border-radius: var(--r-feat); color: var(--ink); }
+.tint > i { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-card); background: rgb(255 255 255 / .7); font-size: 1.35rem; margin-bottom: 18px; color: var(--ink); }
+.tint h3 { font-size: 1.22rem; letter-spacing: -0.02em; margin-bottom: 8px; }
+.tint p { margin: 0; font-size: .95rem; color: var(--ink-2); }
+.tint.peach { background: var(--t-peach); } .tint.mint { background: var(--t-mint); } .tint.lavender { background: var(--t-lavender); } .tint.sky { background: var(--t-sky); }
+@media (prefers-color-scheme: dark) { .tint > i { background: rgb(255 255 255 / .08); } }
+@media (max-width: 1000px) { .tints { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tints { grid-template-columns: 1fr; } }
+.yellow { display: flex; gap: 28px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 30px 32px; border-radius: var(--r-feat); background: var(--t-yellow); }
+.yellow h3 { font-size: 1.5rem; letter-spacing: -0.025em; margin-bottom: 6px; }
+.yellow p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.yellow .btn { flex: none; }
+@media (max-width: 760px) { .yellow { flex-direction: column; align-items: flex-start; padding: 24px; } }
+
+/* rayons cohérents avec le style : cartes 12, panneaux 20 */
+.bento3 .cell, .card, .proof .card { border-radius: var(--r-feat); }
+.bento3 img, .mac { border-radius: var(--r-card); }
+
+/* état initial des révélations : seulement quand GSAP est là et le mouvement autorisé (classe posée par site.js) */
+.gsap-on [data-reveal] { visibility: hidden; }

@@ -53,7 +53,7 @@
     const n = makeNode(cleanTitle(node.title || 'Sans titre').slice(0, 160), {
       notes: String(node.notes || ''),
       explain: String(node.explain || ''),
-      exercises: Array.isArray(node.exercises) ? node.exercises.filter((e) => e && e.q).map((e) => ({ id: uid(), q: String(e.q), a: String(e.a || '') })) : [],
+      exercises: Array.isArray(node.exercises) ? node.exercises.filter((e) => e && e.q).map((e) => ({ id: uid(), q: String(e.q), a: String(e.a || ''), ...(e.doc ? { doc: true } : {}) })) : [],
       srs: node.srs && typeof node.srs.s === 'number' ? node.srs : null,
       ...(node.course && typeof node.course === 'object' ? { course: { from: String(node.course.from || ''), sources: Array.isArray(node.course.sources) ? node.course.sources : [] } } : {}),
       ...(node.module && typeof node.module === 'object' ? { module: { pretest: String(node.module.pretest || ''), learned: !!node.module.learned, generated: !!node.module.generated, sources: Array.isArray(node.module.sources) ? node.module.sources : [], date: node.module.date || null, ...(node.module.lessonDone ? { lessonDone: lessonRes(node.module.lessonDone) } : {}) } } : {}),
@@ -72,6 +72,12 @@
       ...(Array.isArray(node.context) && node.context.length ? { context: node.context.filter((c) => c && c.text && /^(evaluation|recommandation|commentaire|annexe)$/.test(c.kind)).slice(0, 40).map((c) => ({ kind: c.kind, ...(c.title ? { title: String(c.title).slice(0, 200) } : {}), text: String(c.text).slice(0, 4000), pages: (Array.isArray(c.pages) ? c.pages : []).filter((p) => Number.isInteger(p) && p > 0).slice(0, 12), ...(c.why ? { why: String(c.why).slice(0, 80) } : {}) })) } : {}),
       // Arbor 2 : fiche pédagogique de la notion (contrôlée par FicheValidateur avant d'être servie)
       ...(node.fiche && typeof node.fiche === 'object' && /^fiche-v[12]$/.test(node.fiche.format) ? { fiche: node.fiche } : {}),
+      // Arbor 3 : estimation de la maîtrise (traçage bayésien) ; une probabilité, jamais une preuve
+      ...(node.bkt && typeof node.bkt.p === 'number' && node.bkt.p >= 0 && node.bkt.p <= 1 ? { bkt: { p: node.bkt.p, n: +node.bkt.n || 0, ok: +node.bkt.ok || 0, at: +node.bkt.at || 0 } } : {}),
+      ...(Number.isFinite(+node.rappelJour) && +node.rappelJour > 0 ? { rappelJour: +node.rappelJour } : {}),
+      // mesure intégrée : départ des sondes, condition tirée, résultats des sondes J+7 et J+30
+      ...(node.mesure && +node.mesure.t0 > 0 ? { mesure: { t0: +node.mesure.t0, ...(['A', 'B'].includes(node.mesure.cond) ? { cond: node.mesure.cond } : {}),
+        ...Object.fromEntries(['j7', 'j30'].filter((k) => node.mesure[k]).map((k) => [k, { at: +node.mesure[k].at || 0, couverts: +node.mesure[k].couverts || 0, total: +node.mesure[k].total || 0, retenue: !!node.mesure[k].retenue }])) } } : {}),
       status: ['todo', 'doing', 'done'].includes(node.status) ? node.status : 'todo',
     });
     if (keepIds && ID.test(String(node.id || ''))) n.id = node.id;

@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${extra ? ' : ' + extra : ''}`); if (!ok) failed++; };
 
-const PAGES = ['site/index.html', 'site/telecharger.html', 'site/mobile.html', ...fs.readdirSync(path.join(ROOT, 'site/docs')).filter((f) => f.endsWith('.html')).map((f) => `site/docs/${f}`)];
+const PAGES = ['site/index.html', 'site/telecharger.html', 'site/mobile.html', 'site/tarifs.html', ...fs.readdirSync(path.join(ROOT, 'site/docs')).filter((f) => f.endsWith('.html')).map((f) => `site/docs/${f}`)];
 const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html_url: 'https://github.com/hmzr944/Landing-page/releases/tag/v2.0.0', assets: [
   { name: 'Arbor_2.0.0_x64-setup.exe', size: 1991906, browser_download_url: 'https://github.com/hmzr944/Landing-page/releases/download/v2.0.0/Arbor_2.0.0_x64-setup.exe' },
   { name: 'Arbor_2.0.0_x64_en-US.msi', size: 2568192, browser_download_url: 'https://github.com/hmzr944/Landing-page/releases/download/v2.0.0/Arbor_2.0.0_x64_en-US.msi' },
@@ -26,7 +26,7 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
 (async () => {
   try { execFileSync(process.execPath, [path.join(ROOT, 'tools/build-site.js'), '--check'], { stdio: 'pipe' }); check('W01 pages générées à jour avec leurs sources (tools/build-site.js --check)', true); }
   catch (x) { check('W01 pages générées à jour avec leurs sources (tools/build-site.js --check)', false, String(x.stdout || x.message).trim()); }
-  check('W02 18 pages : accueil, télécharger, mobile, 15 pages de documentation', PAGES.length === 18, String(PAGES.length));
+  check('W02 19 pages : accueil, télécharger, mobile, tarifs, 15 pages de documentation', PAGES.length === 19, String(PAGES.length));
 
   await new Promise((r) => server.listen(0, r));
   const BASE = `http://localhost:${server.address().port}/`;
@@ -114,15 +114,13 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com/, (r) => r.fulfill({ status: 200, body: '' }));
     const p = await ctx.newPage();
     await p.goto(BASE + 'site/index.html'); await p.waitForTimeout(400);
-    check('W18 récit : six étapes et six écrans de téléphone', (await p.$$('.story-steps li')).length === 6 && (await p.$$('.story-phone .scr img')).length === 6);
-    const pane = async () => p.$$eval('.xp-media > [data-pane]', (els) => els.filter((e) => e.getAttribute('aria-hidden') === 'false').map((e) => e.dataset.pane).join(','));
-    const before = await pane();
-    await p.click('.seg button[data-key="phone"]'); await p.waitForTimeout(400);
-    const after = await pane();
-    const pillX = await p.$eval('.seg .pill', (e) => e.style.transform);
-    check('W19 sélecteur segmenté : un seul panneau visible, il change au toucher, la pastille suit', before === 'web' && after === 'phone' && /translateX\((?!0px)/.test(pillX), `${before} -> ${after} ${pillX}`);
-    await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300);
-    check('W20 sélecteur segmenté au clavier (flèches)', (await pane()) === 'desk');
+    check('W18 récit : six moments, chacun avec son écran de téléphone, dans un rail horizontal', (await p.$$('.rail .story-steps li')).length === 6 && (await p.$$eval('.rail .story-steps li img', (ims) => ims.filter((i) => i.offsetWidth > 100).length)) === 6);
+    const cells = await p.$$eval('.bento3 .cell', (cs) => cs.map((c) => ({ k: c.className.replace('cell', '').trim(), href: c.getAttribute('href'), img: !!c.querySelector('img') })));
+    check('W19 trois interfaces, trois cellules : Web, application, téléphone, chacune avec une capture réelle et un lien', cells.map((c) => c.k).join(',') === 'web,desk,tel' && cells.every((c) => c.img && c.href), JSON.stringify(cells));
+    const rail = await p.$eval('.rail', (r) => ({ tab: r.tabIndex, over: r.scrollWidth > r.clientWidth }));
+    await p.focus('.rail'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400);
+    const moved = await p.$eval('.rail', (r) => r.scrollLeft > 0);
+    check('W20 rail des six moments : focalisable et défilable au clavier', rail.tab === 0 && rail.over && moved, JSON.stringify({ ...rail, moved }));
     await ctx.close();
     const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const q = await rm.newPage();
@@ -131,10 +129,12 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     check('W21 mouvement réduit : l’arbre est entièrement dessiné, les notions allumées, sans attendre le défilement', t.p === '1.000' && t.lit >= 7, JSON.stringify(t));
     await rm.close();
     const css = fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const ALLOWED = ['#F5F5F7', '#FFFFFF', '#1D1D1F', '#6E6E73', '#86868B', '#000000', '#1C1C1E', '#98989D', '#8E8E93', '#0B3B2E', '#17874D', '#4CD787', '#032614', '#0E1512', '#F3F8F6', '#9FB8AE', '#636366', '#000', '#FFF'];
+    const ALLOWED = ['#F5F5F7', '#FFFFFF', '#1D1D1F', '#6E6E73', '#86868B', '#000000', '#1C1C1E', '#98989D', '#8E8E93', '#0B3B2E', '#17874D', '#4CD787', '#032614', '#0E1512', '#F3F8F6', '#9FB8AE', '#636366', '#000', '#FFF',
+      // Arbor 3, style « notion » : six teintes pastel des cartes et six pastilles du bandeau, déclarées dans site.css
+      '#FDEBDF', '#DDF3E4', '#ECE7FB', '#E1EFFB', '#FFF1B8', '#FCE4EC', '#F9C784', '#81C995', '#A8C7FA', '#F28B82', '#FDD663', '#D7AEFB'];
     const hex = [...new Set([...css.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)].map((m) => m[0].toUpperCase()))];
     const extra = hex.filter((h) => !ALLOWED.includes(h));
-    check('W22 règle des trois couleurs : aucune teinte hors Givre (gris Apple), Sous-bois et Canopée', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);
+    check('W22 palette déclarée : Givre, Sous-bois, Canopée, et les teintes du style « notion », rien d’autre', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);
   }
 
   await browser.close(); server.close();

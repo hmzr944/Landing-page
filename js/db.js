@@ -90,6 +90,8 @@
     if (o.confusion) ev.mis = [...(ev.mis || []), { label: String(o.confusionLabel || o.confusion).slice(0, 120), at: ev.last }].slice(-5);
     if (o.misconception) ev.mis = [...(ev.mis || []), { label: String(o.misconception).slice(0, 120), at: ev.last }].slice(-5);
     node.ev = ev;
+    // Arbor 3 : estimation de la maîtrise (traçage bayésien, js/pedagogie/moteur.js), mise à jour à chaque réponse
+    if (window.Moteur) { const b = Moteur.depuisObservation(node.bkt, { ...o, at: ev.last }); if (b) node.bkt = b; }
     return ev;
   }
 

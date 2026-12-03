@@ -154,7 +154,7 @@
   const SCREENS = {
     landing,
     signup: () => `<section class="wel-auth">
-        <h1>Crée ton compte</h1><p class="wel-lede">Gratuit. Un seul compte pour apprendre seul et pour rejoindre ton organisation.</p>
+        <h1>Crée ton compte</h1><p class="wel-lede">Un seul compte pour apprendre seul (gratuit) et pour rejoindre ton organisation.</p>
         <form class="wel-form" data-form="signup" novalidate>
           ${field('welEmail', 'E-mail', emailInput('welEmail'))}
           ${field('welPass', 'Mot de passe', passInput('welPass', 'new-password'), ruleList)}
@@ -341,6 +341,9 @@
     if (standalone) return finish('login');
     const j = window.Journey ? await Journey.pull().catch(() => Journey.get()) : {};
     if (window.Org) await Org.refresh().catch(() => []);
+    // adresse autorisée par une organisation (013) : on y entre directement, par son accueil
+    const nj = window.Org && Org.justJoined ? Org.justJoined() : [];
+    if (nj.length === 1) return finish(`joined:${nj[0].org_id}`);
     if (j.workspace === 'student' && j.studentDone) return finish('student');
     if (j.workspace === 'business' && orgs().length === 1) return finish(`org:${orgs()[0].id}`);
     go('space', { replace: true });

@@ -4,6 +4,7 @@
 (function (root) {
   const DEFAUTS = {
     arbor2: true, // maîtrise v2 (mémoire × preuves), parcours de fiche, items notés
+    mesure_ab: false, // Arbor 3 : tirage A/B par notion (lecture seule ou mode actif), pour la mesure intégrée
   };
   let cache = null;
   function lire() {

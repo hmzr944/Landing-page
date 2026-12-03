@@ -12,7 +12,7 @@
   const C = req('./chevauchement.js', 'FicheChevauchement');
 
   const FORMAT = 'fiche-v1', FORMATS = ['fiche-v1', 'fiche-v2'];
-  const TYPES_ITEM = ['choix', 'courte', 'ordre', 'libre'];
+  const TYPES_ITEM = ['choix', 'courte', 'ordre', 'libre', 'numerique', 'justifie'];
   const ORIGINES = ['humaine', 'serveur', 'ia_locale'];
   const EVALUE = ['application', 'compréhension', 'restitution'];
   const TYPES_REP = ['exemple', 'etapes', 'analogie', 'contre_exemple', 'schema'];
@@ -98,6 +98,8 @@
     if (type === 'ordre' && ['rappel', 'prerequis'].includes(place)) return 'une mise en ordre n’est pas permise ici';
     if (type === 'courte') return Array.isArray(q.attendus) && q.attendus.length >= 1 && q.attendus.every((a) => str(a)) ? null : 'réponse courte sans réponse admise';
     if (type === 'ordre') return Array.isArray(q.etapes) && q.etapes.length >= 3 && q.etapes.every((e) => str(e, 3)) && new Set(q.etapes.map(norm)).size === q.etapes.length ? null : 'mise en ordre : au moins 3 étapes distinctes';
+    if (type === 'numerique') return Number.isFinite(Number(q.valeur)) && (q.marge == null || /^\d+(\.\d+)?%?$/.test(String(q.marge))) ? null : 'valeur numérique sans valeur attendue ou marge illisible';
+    if (type === 'justifie') return Array.isArray(q.choix) && q.choix.length >= 2 && q.choix.filter((c) => c && c.juste).length === 1 && Array.isArray(q.principes) && q.principes.length >= 3 && q.principes.filter((c) => c && c.juste).length === 1 ? null : 'choix justifié : une seule bonne décision et un seul bon principe parmi au moins 3';
     if (type === 'libre') return Array.isArray(q.grille) && q.grille.length >= 2 && q.grille.every((c) => str(c, 10)) && str(q.reference, 40) ? null : 'explication libre : grille d’au moins 2 critères et réponse de référence';
     if (!Array.isArray(q.choix) || q.choix.length !== 4) return 'il faut exactement 4 choix';
     const t = q.choix.map(choixTexte);
