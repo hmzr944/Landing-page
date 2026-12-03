@@ -133,7 +133,7 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
       // Arbor 3, style « notion » : six teintes pastel des cartes et six pastilles du bandeau, déclarées dans site.css
       '#FDEBDF', '#DDF3E4', '#ECE7FB', '#E1EFFB', '#FFF1B8', '#FCE4EC', '#F9C784', '#81C995', '#A8C7FA', '#F28B82', '#FDD663', '#D7AEFB',
       // Arbor 4, Nature : palette Forêt (vert profond, os sauge, mousse, ambre)
-      '#EEF2EA', '#15251D', '#4A5A51', '#6B7A71', '#163A2A', '#F1F5EF', '#1F6B45', '#8FD9A8', '#1F5A3E', '#10291E', '#0E2A1D'];
+      '#EEF2EA', '#15251D', '#4A5A51', '#56645B', '#163A2A', '#F1F5EF', '#1F6B45', '#8FD9A8', '#1F5A3E', '#10291E', '#0E2A1D'];
     const hex = [...new Set([...css.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)].map((m) => m[0].toUpperCase()))];
     const extra = hex.filter((h) => !ALLOWED.includes(h));
     check('W22 palette déclarée : Givre, Sous-bois, Canopée, et les teintes du style « notion », rien d’autre', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);

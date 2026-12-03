@@ -137,6 +137,7 @@ const personal = () => ({ version: 2, subjects: [{ id: 'perso1', title: SECRET, 
     await ctx.addInitScript(([st, au]) => {
       try { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); if (st) localStorage.setItem('arbor:v1', st); if (au) localStorage.setItem('arbor:auth', au); localStorage.setItem('arbor:welcome', '{"how":"test"}'); } } catch (e) { /* about:blank */ }
     }, [blank ? '' : JSON.stringify(personal()), auth]);
+    await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(`${SB}/**`, async (route) => {

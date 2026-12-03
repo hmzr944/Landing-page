@@ -22,7 +22,7 @@
       const r = Math.min(4, h); // bout arrondi de 4 px, ancré à la ligne de base
       const path = h ? `M${x},${H - padB} V${H - padB - h + r} Q${x},${H - padB - h} ${x + r},${H - padB - h} H${x + bw - r} Q${x + bw},${H - padB - h} ${x + bw},${H - padB - h + r} V${H - padB} Z` : '';
       const tip = `${jour(d.t)} : ${d.n} carte${d.n > 1 ? 's' : ''} ${d.kind === 'fait' ? 'révisée' + (d.n > 1 ? 's' : '') : 'prévue' + (d.n > 1 ? 's' : '')}`;
-      return `<g class="ch-bar" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip)}"><rect x="${x - (step - bw) / 2}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent"/>
+      return `<g class="ch-bar" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(tip)}"><rect x="${x - (step - bw) / 2}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent"/>
         ${path ? `<path d="${path}" fill="${d.kind === 'fait' ? C.fait : 'url(#hachure)'}" stroke="${d.kind === 'fait' ? 'none' : C.prevu}" stroke-width="${d.kind === 'fait' ? 0 : 1.5}"/>` : ''}
         <text x="${x + bw / 2}" y="${H - 8}" class="ch-x">${esc(new Intl.DateTimeFormat('fr-FR', { weekday: 'narrow' }).format(new Date(d.t)))}</text></g>`;
     }).join('');
@@ -30,7 +30,7 @@
     const total = passe.reduce((a, d) => a + d.n, 0), aVenir = futur.reduce((a, d) => a + d.n, 0);
     return `<figure class="chart card" aria-labelledby="chRevT">
       <figcaption><b id="chRevT">Révisions</b><span class="ch-legend"><i class="sw" style="background:${C.fait}"></i>Faites (${total}) <i class="sw hatch"></i>Prévues (${aVenir})</span></figcaption>
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Révisions faites les 7 derniers jours et prévues les 7 prochains">
+      <svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Révisions faites les 7 derniers jours et prévues les 7 prochains">
         <defs><pattern id="hachure" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${C.prevu}" fill-opacity=".22"/><line x1="0" y1="0" x2="0" y2="6" stroke="${C.prevu}" stroke-width="2"/></pattern></defs>
         ${ticks.map((v) => `<line x1="${padL}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" class="ch-grid"/><text x="${padL - 6}" y="${y(v) + 4}" class="ch-y">${v}</text>`).join('')}
         <line x1="${aujourdhui}" x2="${aujourdhui}" y1="${padT}" y2="${H - padB}" class="ch-now"/><text x="${aujourdhui + 4}" y="${padT + 10}" class="ch-now-l">aujourd’hui</text>
@@ -56,13 +56,13 @@
     let x = 0;
     const rects = segs.map(([k, l, c], i) => {
       const w = Math.max(6, (g[k] / total) * (W - gap * (segs.length - 1)));
-      const r = `<g class="ch-bar" data-tip="${esc(`${l} : ${g[k]} notion${g[k] > 1 ? 's' : ''} (${Math.round((g[k] / total) * 100)} %)`)}" tabindex="0"><rect x="${x}" y="8" width="${w}" height="26" rx="${i === 0 || i === segs.length - 1 ? 6 : 2}" fill="${c}"/></g>`;
+      const r = `<g class="ch-bar" data-tip="${esc(`${l} : ${g[k]} notion${g[k] > 1 ? 's' : ''} (${Math.round((g[k] / total) * 100)} %)`)}" tabindex="0" role="img" aria-label="${esc(`${l} : ${g[k]} notion${g[k] > 1 ? 's' : ''}`)}"><rect x="${x}" y="8" width="${w}" height="26" rx="${i === 0 || i === segs.length - 1 ? 6 : 2}" fill="${c}"/></g>`;
       x += w + gap; return r;
     }).join('');
     const memoire = (() => { const c = all.filter((x) => x.n.srs && x.n.srs.last != null); if (!c.length) return null; return Math.round((c.reduce((a, x) => a + SRS.retrievability(x.n.srs), 0) / c.length) * 100); })();
     return `<figure class="chart card" aria-labelledby="chNotT">
       <figcaption><b id="chNotT">Tes notions</b><span class="ch-sub">${total} au total</span></figcaption>
-      <svg viewBox="0 0 ${W} 42" role="img" aria-label="Répartition des notions par état">${rects}</svg>
+      <svg viewBox="0 0 ${W} 42" role="group" aria-label="Répartition des notions par état">${rects}</svg>
       <ul class="ch-labels">${segs.map(([k, l, c]) => `<li><i class="sw" style="background:${c}"></i><b class="num">${g[k]}</b> ${l.toLowerCase()}</li>`).join('')}</ul>
       ${memoire != null ? `<p class="ch-hero"><b class="num">${memoire} %</b><span>mémoire moyenne estimée aujourd’hui, sur les notions déjà révisées</span></p>` : ''}
     </figure>`;
@@ -77,9 +77,9 @@
       const t = t0.getTime() - (n - 1 - i) * 864e5, x = padL + i * step + (step - bw) / 2, h = (H - padB) - y(c), r = Math.min(3, h);
       const tip = `${jour(t)} : ${c} ${unite}${c > 1 ? 's' : ''}`;
       const path = h > 0 ? `<path d="M${x},${H - padB} V${H - padB - h + r} Q${x},${H - padB - h} ${x + r},${H - padB - h} H${x + bw - r} Q${x + bw},${H - padB - h} ${x + bw},${H - padB - h + r} V${H - padB} Z" fill="${C.fait}"/>` : '';
-      return `<g class="ch-bar" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip)}"><rect x="${padL + i * step}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent"/>${path}${i % 2 === 1 || i === n - 1 ? `<text x="${x + bw / 2}" y="${H - 4}" class="ch-x">${esc(new Intl.DateTimeFormat('fr-FR', { day: 'numeric' }).format(new Date(t)))}</text>` : ''}</g>`;
+      return `<g class="ch-bar" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(tip)}"><rect x="${padL + i * step}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent"/>${path}${i % 2 === 1 || i === n - 1 ? `<text x="${x + bw / 2}" y="${H - 4}" class="ch-x">${esc(new Intl.DateTimeFormat('fr-FR', { day: 'numeric' }).format(new Date(t)))}</text>` : ''}</g>`;
     }).join('');
-    return `<svg class="ch-days" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${unite}s par jour sur ${n} jours : ${counts.join(', ')}`)}">
+    return `<svg class="ch-days" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`${unite}s par jour sur ${n} jours : ${counts.join(', ')}`)}">
       ${[0, max].map((v) => `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="ch-grid"/><text x="${padL - 5}" y="${y(v) + 3}" class="ch-y">${v}</text>`).join('')}${bars}</svg>`;
   }
 

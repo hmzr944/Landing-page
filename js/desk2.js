@@ -213,7 +213,7 @@
       `<span class="d2-pill ${mx.enough ? '' : 'amber'}">${d.ic(mx.enough ? 'check' : 'info')} ${mx.enough ? `Base suffisante · ${plural(mx.measured, 'mesure')}` : `Indicatif · ${plural(mx.measured, 'mesure')} sur ${mx.minMeasured} requises`}</span>`)}
       <div class="dbento">
         <section class="b-card b-w7" style="--i:0"><header class="b-h"><h2>Matrice certitude × réalité</h2></header>
-          ${mx.measured ? `<div class="quad" role="table" aria-label="Matrice certitude et réalité"><span class="qax qax-y">Maîtrise démontrée</span><span class="qax qax-x">Confiance déclarée →</span>
+          ${mx.measured ? `<div class="quad" role="group" aria-label="Matrice certitude et réalité"><span class="qax qax-y">Maîtrise démontrée</span><span class="qax qax-x">Confiance déclarée →</span>
             ${Qc('sous_estimee', 'q-under', 0)}${Qc('solide', 'q-solid', 1)}${Qc('lacune_reconnue', 'q-gap', 2)}${Qc('fausse_certitude', 'q-false', 3)}</div>
             <p class="b-note">Dernière réponse de chaque personne sur chaque règle. ${mx.unmeasured ? `${plural(mx.unmeasured, 'réponse')} sans confiance déclarée : aucune conclusion.` : ''}</p>` : empty('crosshair', 'Aucune réponse avec confiance déclarée pour l’instant. Le diagnostic demande la confiance à chaque question.')}</section>
         <section class="b-card b-w5 b-alert" style="--i:1"><header class="b-h"><h2>Fausses certitudes à traiter</h2></header>

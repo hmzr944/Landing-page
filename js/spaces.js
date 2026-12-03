@@ -134,7 +134,7 @@
     const pos = new Map();
     groups.forEach((g) => g.ns.slice(0, 7).forEach((n) => pos.set(n.id, true)));
     const root = `<g class="kt-n kt-root" style="--k:0" transform="translate(${X0},${cy})"><circle r="26"/><text text-anchor="middle" y="48">${d.esc(s.title).slice(0, 28)}</text></g>`;
-    return `<svg class="ktree${opts.anim === false ? ' still' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Arbre de savoir de ${d.esc(s.title)}">${paths.join('')}${root}${nodes.join('')}</svg>`;
+    return `<svg class="ktree${opts.anim === false ? ' still' : ''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Arbre de savoir de ${d.esc(s.title)}">${paths.join('')}${root}${nodes.join('')}</svg>`;
   }
   function connaissance(app, state, sel) {
     const subs = state.subjects;

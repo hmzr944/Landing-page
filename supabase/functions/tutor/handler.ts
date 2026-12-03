@@ -49,6 +49,8 @@ export interface Deps {
   orgLimit?: number; // appels de l'espace professionnel par mois (diagnostic, Client Mystère, compétences)
   db?: OrgDb; // accès à la base (clé serveur) pour l'espace professionnel
   origins: string[];
+  // suppression du compte (docs/audit-maturite.md D-01) : « owner » si la personne est seule propriétaire d'une organisation
+  deleteAccount?(userId: string): Promise<"ok" | "owner" | "error">;
   price?: { input: number; output: number }; // dollars par million de jetons ; 0 avec une offre gratuite
   now?: () => Date;
 }
@@ -186,6 +188,14 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   let body: unknown;
   try { body = await request.json(); } catch { return json(400, { error: "JSON invalide" }); }
+  // Suppression du compte : aucune IA, aucun quota. Confirmation écrite exigée ; refus si une organisation resterait sans propriétaire.
+  if ((body as { task?: string })?.task === "delete_account") {
+    if ((body as { confirm?: string }).confirm !== "SUPPRIMER") return json(400, { error: "confirmation manquante" });
+    if (!deps.deleteAccount) return json(501, { error: "indisponible" });
+    const r = await deps.deleteAccount(user.id);
+    if (r === "owner") return json(409, { error: "proprietaire" });
+    return r === "ok" ? json(200, { ok: true }) : json(500, { error: "suppression impossible" });
+  }
   const m = month((deps.now || (() => new Date()))());
   if (GEN_TASKS.includes((body as { task?: GenTask })?.task as GenTask)) return generate(body, user.id, m, deps, json);
   if (ORG_TASKS.includes((body as { task?: OrgTask })?.task as OrgTask)) return org(body as Record<string, unknown>, user.id, m, deps, json);

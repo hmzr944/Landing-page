@@ -619,6 +619,24 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('AC21 entrées par pass inscrites au journal d’audit', asService(`select count(*) from public.audit_logs where org_id = '${org}' and action = 'membre.rattache_pass';`).out === '2');
 }
 
+// ---------- 014 : suppression du compte (docs/audit-maturite.md D-01, G-03) ----------
+{
+  const m14 = psql(file('supabase/migrations/014_account_deletion.sql'));
+  check('DEL0 la migration 014 s’applique et peut être rejouée', m14.ok && psql(file('supabase/migrations/014_account_deletion.sql')).ok, m14.err.slice(0, 300));
+  const q = (sql) => asService(sql).out;
+  check('DEL1 plus aucune référence facultative vers un compte ne bloque sa suppression (toutes en « on delete set null »)',
+    q(`select count(*) from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype = 'a' and not a.attnotnull;`) === '0'
+    && Number(q(`select count(*) from pg_constraint where contype = 'f' and confrelid = 'auth.users'::regclass and confdeltype = 'n';`)) > 10);
+  check('DEL2 arbor_private.pass_attempts a sa RLS (G-03)', q(`select relrowsecurity from pg_class where oid = 'arbor_private.pass_attempts'::regclass;`) === 't');
+  const solo = '00000000-0000-0000-0000-0000000000d1';
+  psql(`insert into auth.users values ('${solo}', 'solo@exemple.fr'); insert into public.ai_calls (user_id, mode, model) values ('${solo}', 'socratique', 'm');`);
+  const del = psql(`delete from auth.users where id = '${solo}';`);
+  check('DEL3 compte Learning seul : supprimé, ses appels au tuteur partent avec lui', del.ok && q(`select count(*) from public.ai_calls where user_id = '${solo}';`) === '0', del.err);
+  const creator = q('select created_by from public.organizations order by created_at limit 1;');
+  const del2 = psql(`delete from auth.users where id = '${creator}';`);
+  check('DEL4 créateur d’une organisation : la base refuse, rien n’est effacé (la fonction répond « suppression impossible »)', !del2.ok && /organizations_created_by_fkey/.test(del2.err) && psql(`select count(*) from auth.users where id = '${creator}';`).out === '1', del2.err.slice(0, 160));
+}
+
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------
 check('T1 le journal des appels accepte les nouvelles tâches de génération', psql(`insert into public.ai_calls (user_id, mode, model) values ('${bob.id}', 'enrichir', 'm');`).ok);
 check('T2 un utilisateur ne lit pas les compteurs des autres', as(carla, 'select count(*) from public.ai_calls;').out === '0' && as(bob, 'select count(*) from public.ai_calls;').out === '2');

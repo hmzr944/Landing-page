@@ -2706,7 +2706,13 @@
         <fieldset class="field">
           <legend>Compte</legend>
           <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit pour apprendre seul. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
-          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>` : window.Tutor ? `
+          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>
+          <details class="acct-del"><summary>Supprimer mon compte</summary>
+            <p class="hint">Le compte, ton historique d’échanges avec Pousse et tes appartenances aux équipes sont supprimés du serveur. C’est définitif. Les cours gardés sur cet appareil restent ici. Télécharge une sauvegarde pour les garder ailleurs.</p>
+            <label for="acctDelOk">Écris SUPPRIMER pour confirmer</label>
+            <div class="row-btns"><input id="acctDelOk" autocomplete="off" spellcheck="false" /><button type="button" class="btn danger sm" id="acctDel" disabled>${ic('trash')}Supprimer définitivement</button></div>
+            <p class="hint" id="acctDelMsg" role="status"></p>
+          </details>` : window.Tutor ? `
           ${window.Welcome ? `<div class="row-btns"><button type="button" class="btn sm" id="acctPwd">${ic('sign-in')}Se connecter</button><button type="button" class="btn ghost sm" id="acctNew">${ic('user-plus')}Créer un compte</button></div>
           <p class="hint">Ou reçois un lien de connexion par e-mail, sans mot de passe :</p>` : ''}
           <label for="acctEmail">Adresse e-mail</label>
@@ -2760,6 +2766,17 @@
       $('#onbAgain', el).onclick = () => { closeModal(); openOnboarding(); };
       // Retour depuis l'espace personnel : rien du cours n'est envoyé, seulement les réponses au formulaire
       if ($('#fbOpen', el)) $('#fbOpen', el).onclick = () => { closeModal(); Feedback.open({ space: 'student', org: null, deps: { ic, esc, toast: (m, k) => FX.toast(m, k) } }); };
+      const delIn = $('#acctDelOk', el), delB = $('#acctDel', el);
+      if (delIn && delB) {
+        delIn.oninput = () => { delB.disabled = delIn.value.trim() !== 'SUPPRIMER'; };
+        delB.onclick = async () => {
+          delB.disabled = true; const msg = $('#acctDelMsg', el); msg.textContent = 'Suppression en cours…';
+          const r = await Tutor.deleteAccount();
+          if (r === 'ok') { try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Compte supprimé. Tes cours restent sur cet appareil.', 'success'); render(view); return; }
+          msg.textContent = { owner: 'Tu es la seule personne propriétaire d’une organisation : transmets d’abord ce rôle à quelqu’un de l’équipe, ou supprime l’organisation.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
+          delB.disabled = false;
+        };
+      }
       const out = $('#acctOut', el); if (out) out.onclick = () => { Tutor.signOut(); try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Déconnecté', 'success'); };
       const oc = $('#orgCreate', el); if (oc) oc.onclick = () => Org.createModal(orgDeps());
       $$('[data-close-modal]', el).forEach((a) => { a.addEventListener('click', () => closeModal()); });

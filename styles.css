@@ -5192,7 +5192,7 @@ html.in-intro body { overflow: hidden; }
 .intro-ctas:not(.duo) .btn { flex: 1; }
 .intro-ctas.duo { justify-content: space-between; }
 .intro-ctas.duo .intro-go { min-width: 150px; }
-.intro-ctas .intro-go { background: linear-gradient(180deg, #2B8A5B, #1F6B45) !important; color: #fff; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 12px 26px -12px rgb(31 107 69 / .7); }
+.intro-ctas .intro-go { background: linear-gradient(180deg, #237A50, #1F6B45) !important; color: #fff; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 12px 26px -12px rgb(31 107 69 / .7); }
 .intro-ctas .intro-back { background: rgb(255 255 255 / .7); border: 1px solid rgb(22 58 42 / .06); color: var(--text-2); min-width: 110px; }
 .intro-ctas .btn { transition: transform 100ms cubic-bezier(.4, 0, .2, 1), background-color .2s ease; animation: none; }
 .intro-ctas .btn:active { transform: scale(0.96, 1.04); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
@@ -5208,3 +5208,22 @@ html.in-intro body { overflow: hidden; }
 .has-canopee { isolation: isolate; }
 html .has-canopee > .s3d-host { position: absolute !important; inset: 0 !important; z-index: -1 !important; margin: 0 !important; width: auto !important; height: auto !important; }
 html .has-canopee:has(.s3d-on)::after, .has-canopee:has(.s3d-on) > .orb { opacity: 0 !important; transition: opacity .6s ease; }
+
+/* =========================================================================================
+   Arbor 5 · maturité (docs/audit-maturite.md). Contrastes AA en clair (X-01 à X-03) : texte tertiaire, ambre et rouge
+   assombris là où ils servent de texte ; les graphiques gardent leurs remplissages (js/charts.js, palette validée).
+   ========================================================================================= */
+@media (prefers-color-scheme: light) { html:not([data-theme='dark']) { --text-3: #56645B !important; --amber: #8A5A0B !important; --doing: #8A5A0B !important; --red: #A8321F !important; --danger: #A8321F !important; --btn-a: #237A50; --btn-b: #1F6B45; } }
+html[data-theme='light'] { --text-3: #56645B !important; --amber: #8A5A0B !important; --doing: #8A5A0B !important; --red: #A8321F !important; --danger: #A8321F !important; --btn-a: #237A50; --btn-b: #1F6B45; }
+/* Un seul vert pour les boutons principaux (F-01) : mousse profonde, plus de dégradé vert-bleu hérité ; blanc dessus ≥ 5,3:1. */
+/* Liens dans le texte soulignés (X-04). */
+:is(.hint, .hints p, .b-note, .ls-body p, .wel p) a:not(.btn) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* Toast au-dessus de la barre d'onglets flottante du téléphone (E-03) ; titres de bouton équilibrés (F-02). */
+@media (max-width: 900px) { html:not(.in-org) .toasts { bottom: calc(104px + env(safe-area-inset-bottom)); } }
+.btn.big { text-wrap: balance; }
+/* Suppression du compte (D-01) : repliée par défaut, en rouge discret. */
+.acct-del { margin-top: var(--s3); } .acct-del summary { cursor: pointer; color: var(--danger); font-size: var(--t-sm); min-height: 24px; }
+.acct-del[open] summary { margin-bottom: var(--s2); }
+/* Étiquette ambre « À revalider » (Business, équipe) : texte plus sombre sur son fond teinté. */
+@media (prefers-color-scheme: light) { html:not([data-theme='dark']) .tb-tag.warn { color: #6E4706; } }
+html[data-theme='light'] .tb-tag.warn { color: #6E4706; }

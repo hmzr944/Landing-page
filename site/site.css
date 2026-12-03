@@ -582,7 +582,7 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
    ========================================================================================= */
 :root {
   color-scheme: light;
-  --bg: #EEF2EA; --surface: #FFFFFF; --ink: #15251D; --ink-2: #4A5A51; --ink-3: #6B7A71; --line: rgb(22 58 42 / .1);
+  --bg: #EEF2EA; --surface: #FFFFFF; --ink: #15251D; --ink-2: #4A5A51; --ink-3: #56645B; --line: rgb(22 58 42 / .1);
   --forest: #163A2A; --forest-ink: #F1F5EF; --forest-ink-2: rgb(241 245 239 / .76);
   --accent: #1F6B45; --accent-on-forest: #8FD9A8; --accent-soft: rgb(43 138 91 / .12); --on-accent: #FFFFFF;
   --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -611,3 +611,6 @@ h1 .w > span, h2 .w > span { display: inline-block; will-change: transform; }
 .btn:active { transform: scale(.96, 1.04); }
 .sec.forest { --glow-y: 0%; background-image: radial-gradient(60% 50% at 80% calc(10% + var(--glow-y)), rgb(143 217 168 / .16), transparent 70%), radial-gradient(50% 40% at 10% calc(90% - var(--glow-y)), rgb(246 206 128 / .08), transparent 70%); }
 @media (prefers-reduced-motion: reduce) { .s-progress { display: none; } .btn:active { transform: none; } }
+
+/* Arbor 5 · liens dans le texte soulignés (WCAG 1.4.1, axe link-in-text-block) : la couleur seule ne suffit pas. */
+main :is(p, li, td, dd, figcaption) > a:not(.btn):not(nav a), main :is(p, li, td) > span > a:not(.btn):not(nav a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
