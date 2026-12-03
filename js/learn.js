@@ -19,6 +19,7 @@
 
   function etapeCourante(e) {
     if (e.type === 'situation') return 'situation';
+    if (e.type === 'autoexplication' || e.type === 'completion') return 'explication';
     if (e.type === 'explication' || e.type === 'representation') return S.lastEns ? Parcours.baseOf(S.lastEns) : 'explication';
     if (e.type === 'item') return Parcours.baseOf(e.ens);
     if (e.type === 'epuise') return e.ens;
@@ -178,6 +179,15 @@
         <div class="learn-actions"><button type="button" class="btn" data-learn="next">Continuer ${d.ic('arrow-right')}</button></div>`;
     }
     if (e.type === 'item') return itemHtml(e, d);
+    if (e.type === 'autoexplication' || e.type === 'completion') { // R10 : exercices guidés, sans preuve
+      const g = S.guide;
+      const ch = `<div class="learn-choices">${e.choix.map((c, i) => { const etat = !g ? '' : i === e.juste ? 'ok' : g.rep === i ? 'ko' : 'off'; return `<button type="button" class="learn-choice ${etat}" data-learn="guide" data-i="${i}" ${g ? 'disabled' : ''}><span class="lc-key">${'ABC'[i]}</span>${d.esc(c)}</button>`; }).join('')}</div>`;
+      const fb = g ? `<div class="learn-fb ${g.juste ? 'juste' : 'faux'}" role="status"><b>${g.juste ? 'Juste' : 'Pas tout à fait'}</b>${g.juste ? '' : `<p class="fb-gap">${d.ic('arrow-bend-down-right')} ${e.type === 'autoexplication' ? 'Le principe' : 'L’étape'} : ${d.esc(g.attendu)}.</p>`}<p class="fb-next">${d.ic('arrow-right')} ${e.type === 'autoexplication' ? 'Maintenant, le même raisonnement avec une étape en moins.' : 'À toi maintenant, sans exemple.'}</p><button type="button" class="btn" data-learn="next" autofocus>Continuer ${d.ic('arrow-right')}</button></div>` : '';
+      if (e.type === 'autoexplication') return `<p class="learn-eyebrow">Comprendre l’exemple</p><p class="learn-why">${d.ic('lightbulb')} Expliquer pourquoi une étape est juste aide à la retenir.</p>
+        <h2 class="learn-q">Quel principe justifie la dernière étape : « ${d.esc(e.etape)} » ?</h2>${ch}${fb}`;
+      return `<p class="learn-eyebrow">À toi de compléter</p><p class="learn-why">${d.ic('steps')} Le même raisonnement, avec une étape en moins.</p>
+        <ol class="learn-fade">${e.etapes.map((x) => `<li>${d.esc(x)}</li>`).join('')}<li class="fade-gap">?</li></ol><h2 class="learn-q">Quelle est l’étape qui manque ?</h2>${ch}${fb}`;
+    }
     if (e.type === 'epuise') return `<p class="learn-eyebrow">${ENS_LABEL[e.ens] || ''}</p><h2 class="learn-q">Plus de question de réserve ici</h2>
       <p class="learn-text">Arbor n’invente pas de question quand les ressources vérifiées sont épuisées. La notion est marquée <b>à reprendre</b>${d.compte ? ' ; tu peux aussi en parler avec Pousse.' : '.'}</p>
       <div class="learn-actions"><button type="button" class="btn" data-learn="next">Continuer ${d.ic('arrow-right')}</button></div>`;
@@ -270,7 +280,8 @@
     app.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.learn;
       if (k === 'sait' || k === 'sait-pas') { Parcours.ouvrir(S.st, { sait: k === 'sait' }); paint(app, d); return; }
-      if (k === 'next') { S.fb = null; S.ordre = null; S.just = null; Parcours.avancer(S.st); paint(app, d); return; }
+      if (k === 'next') { S.fb = null; S.ordre = null; S.just = null; S.guide = null; Parcours.avancer(S.st); paint(app, d); return; }
+      if (k === 'guide') { const r = Parcours.guider(S.st, Number(b.dataset.i)); S.guide = { ...r, rep: Number(b.dataset.i) }; paint(app, d); return; }
       if (k === 'just-choix') { S.just = { choix: Number(b.dataset.i) }; paint(app, d); return; }
       if (k === 'just-principe') return repondre(app, d, { choix: S.just.choix, principe: Number(b.dataset.i) });
       if (k === 'choix') return repondre(app, d, Number(b.dataset.i));

@@ -4930,3 +4930,4 @@ body { background: var(--bg); }
 .mesure-link > i:first-child { font-size: 1.3rem; color: var(--accent-ink); } .mesure-link span { flex: 1; display: grid; } .mesure-link small { color: var(--text-2); }
 .mesure-card { padding: 18px; } .mesure-t { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: .93rem; }
 .mesure-t th, .mesure-t td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); } .mesure-t thead th { color: var(--text-3); font-weight: 500; font-size: .82rem; }
+.learn-fade { margin: 6px 0 12px; padding-left: 1.3em; display: grid; gap: 6px; } .learn-fade .fade-gap { color: var(--accent-ink); font-weight: 700; }

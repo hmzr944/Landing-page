@@ -25,6 +25,10 @@
    R9 Maîtrise avant le bilan (Bloom ; seuil 0,95 des tuteurs cognitifs, OATutor) : la probabilité que la notion soit
       acquise est suivie à chaque réponse (traçage bayésien, js/pedagogie/moteur.js). Si elle reste sous 0,95 à la fin,
       jusqu'à deux questions de la réserve sont ajoutées. Le bilan donne cette estimation, jamais comme une preuve.
+   R10 Exemple qui s'efface (Renkl ; Sweller et al. 2019 ; skill digital-worked-example-sequence) : après l'exemple
+      résolu de R7, deux écrans. D'abord une auto-explication : « Quel principe justifie la dernière étape ? », la bonne
+      réponse étant l'idée clé de la fiche la plus proche de l'étape, les autres les confusions connues. Puis le même
+      raisonnement sans sa dernière étape, à retrouver. Ce sont des exercices guidés : retour immédiat, aucune preuve.
    Chaque décision est inscrite au journal (sans contenu personnel), pour la mesure. */
 (function (root) {
   const req = (n, g) => (typeof module !== 'undefined' && module.exports ? require(n) : root[g]);
@@ -64,6 +68,7 @@
     }
     if (s.type === 'representation') return { type: 'representation', rep: (f.representations || []).find((r) => r.id === s.id), raison: s.raison };
     if (s.type === 'item') return { type: 'item', ens: s.ens, item: itemPar(st, s.ens, s.id), raison: s.raison || null };
+    if (s.type === 'autoexplication' || s.type === 'completion') return { ...s };
     if (s.type === 'epuise') return { type: 'epuise', ens: s.ens };
     return { type: 'bilan', ...bilan(st) };
   }
@@ -99,9 +104,42 @@
     if (!sait) { // R7
       const reps = st.fiche.representations || [];
       const r = reps.find((x) => x.type === 'etapes') || reps.find((x) => x.type === 'exemple');
-      if (r && ex) { st.montrees.add(r.id); st.file.splice(st.file.indexOf(ex) + 1, 0, { type: 'representation', id: r.id, raison: { resolu: true } }); log(st, 'exemple_resolu', { representation: r.id }); }
+      if (r && ex) {
+        st.montrees.add(r.id);
+        const guides = r.type === 'etapes' ? fondu(st, r) : []; // R10
+        st.file.splice(st.file.indexOf(ex) + 1, 0, { type: 'representation', id: r.id, raison: { resolu: true } }, ...guides);
+        log(st, 'exemple_resolu', { representation: r.id });
+        if (guides.length) log(st, 'fondu', { etapes: guides.length });
+      }
     }
     return avancer(st);
+  }
+
+  /* R10 : étapes d'une représentation « étapes » (« 1. … 2. … »), principe le plus proche, distracteurs */
+  const decouper = (t) => String(t || '').split(/\s*\d+[.)]\s+/).map((x) => x.trim().replace(/\.$/, '')).filter(Boolean);
+  const motsDe = (t) => new Set(K.norm(t).split(' ').filter((w) => w.length >= 5).map((w) => w.slice(0, 6)));
+  function fondu(st, r) {
+    const etapes = decouper(r.texte), f = st.fiche, cles = f.elements_cles || [], confs = (f.confusions || []).map((c) => c.libelle).filter(Boolean);
+    if (etapes.length < 3 || !cles.length || !confs.length) return [];
+    const derniere = etapes[etapes.length - 1], md = motsDe(derniere);
+    const score = (c) => [...motsDe(c)].filter((w) => md.has(w)).length;
+    const principe = [...cles].sort((a, b) => score(b) - score(a))[0];
+    const melange = (arr, graine) => arr.map((x, i) => ({ x, k: (i * 7 + graine) % 5 })).sort((a, b) => a.k - b.k).map((o) => o.x);
+    const choixP = melange([principe, ...confs.slice(0, 2)], etapes.length);
+    const autres = [confs[0], (f.representations || []).find((x) => x.type === 'contre_exemple')?.texte?.split(/[:.]/)[0]].filter(Boolean);
+    const choixE = melange([derniere, ...autres.slice(0, 2)], etapes.length + 1);
+    return [
+      { type: 'autoexplication', id: `${r.id}-ae`, etape: derniere, choix: choixP, juste: choixP.indexOf(principe) },
+      { type: 'completion', id: `${r.id}-co`, etapes: etapes.slice(0, -1), choix: choixE, juste: choixE.indexOf(derniere) },
+    ];
+  }
+  /* Réponse à un écran guidé de R10 : retour immédiat, aucune preuve ; une erreur garde la bonne réponse visible */
+  function guider(st, i) {
+    const s = st.file[st.pos];
+    if (!s || (s.type !== 'autoexplication' && s.type !== 'completion')) throw new Error('aucun exercice guidé en cours');
+    const juste = Number(i) === s.juste;
+    log(st, 'guide', { ecran: s.type, juste });
+    return { juste, attendu: s.choix[s.juste] };
   }
 
   function representationNouvelle(st, preferTypeDiff) {
@@ -193,6 +231,6 @@
     };
   }
 
-  const api = { creer, courant, avancer, ouvrir, repondre, bilan, baseOf };
+  const api = { creer, courant, avancer, ouvrir, repondre, guider, bilan, baseOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Parcours = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,6 +45,13 @@ function etat(fiche) {
     await click('[data-learn="next"]');
     check(`L02b ${tag} puis un exemple résolu pas à pas, avant toute question (R7)`, /exemple résolu/i.test(await eyebrow()) && !(await page.$('[data-learn="choix"]')));
     await click('[data-learn="next"]');
+    // R10 : auto-explication puis étape à retrouver (exercices guidés, sans preuve)
+    check(`L02c ${tag} puis « quel principe justifie la dernière étape ? » (auto-explication, R10)`, /Comprendre l’exemple/.test(await eyebrow()) && /Quel principe justifie/.test(await page.textContent('.learn-q')));
+    await click('[data-learn="guide"][data-i="0"]');
+    check(`L02d ${tag} retour immédiat, puis l’annonce de la suite`, await page.isVisible('.learn-fb') && /une étape en moins/.test(await page.textContent('.learn-fb')));
+    await click('[data-learn="next"]');
+    check(`L02e ${tag} le même raisonnement sans sa dernière étape, à retrouver`, /À toi de compléter/.test(await eyebrow()) && (await page.$$('.learn-fade li')).length === 4);
+    await click('[data-learn="guide"][data-i="0"]'); await click('[data-learn="next"]');
     await click('[data-learn="choix"][data-i="1"]'); // lq1 : choix porteur de la confusion c1
     check(`L03 ${tag} erreur portant une confusion : la confusion est nommée`, /confusion fréquente/.test(await page.textContent('.learn-fb')));
     await click('[data-learn="next"]');
