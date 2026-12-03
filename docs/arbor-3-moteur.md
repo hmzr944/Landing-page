@@ -63,3 +63,28 @@ règles sensibles sont signalées en priorité, parce que ce sont elles qui coû
   mesure sur de vrais apprenants (rétention à 7 et 30 jours), prévue.
 - Le pré-test (deviner avant d'apprendre, Kornell et al. 2009) a des résultats modestes et dépend des conditions :
   Arbor ne demande plus jamais de deviner avant d'avoir montré un exemple.
+
+## 6. Lot du 3 décembre : ce que la synthèse « Arbor × science de l'apprentissage » a changé
+
+Ordre suivi : celui de la synthèse (mesure et mode actif d'abord). Skills utilisés comme cadres de conception (leur
+qualité ne prouve pas leur efficacité) : `ai-feedback-design-principles`, `progressive-hint-ladder`,
+`digital-worked-example-sequence`, `spaced-practice-scheduler`, `study-strategy-selector` (garethmanning/education-agent-skills).
+
+| Mission | Ce qui existe maintenant | Code et tests |
+|---|---|---|
+| 4a Mesure intégrée | Sondes de rétention à J+7 et J+30 (rappel libre sans aide, noté par mots-clés, hors FSRS et hors estimation) ; tirage A/B par notion (A : lecture seule, B : mode actif) derrière l'interrupteur `mesure_ab`, **éteint par défaut** ; résultats locaux, conclusion seulement à partir de 20 sondes par condition (seuil fixé avant les données) | `js/pedagogie/mesure.js`, `js/mesure-ui.js`, `tests/mesure.js`, `tests/learn.js` M01 à M07 |
+| 4b Mode actif sans fiche | Pour une notion sans fiche et sans compte : rappel libre AVANT le cours, puis le cours, puis des « pourquoi » tirés des phrases causales, puis distinguer deux notions voisines ; sans IA | `js/pedagogie/actif.js`, `tests/actif.js`, `tests/learn.js` L08 à L08g |
+| 4b Premier rappel le jour même | Une notion apprise (parcours ou mode actif) revient en révision 20 minutes plus tard, le jour même | `js/app.js` (rappelJour) |
+| 4c Fiche v2 | Réponses construites corrigées sans IA : valeur numérique (unité, marge), choix justifié par un principe, étapes mal placées nommées ; explication libre sans compte : couverture des idées clés, estimation jamais preuve | `js/pedagogie/correction.js`, validateur, `tests/parcours.js` C01 à C10 |
+| 4c Retour en trois temps | Ce qui est juste, ce qui manque ou la confusion nommée, ce qu'on fait ensuite ; une erreur donnée avec assurance reste affichée plus longtemps et revient dans la séance (hypercorrection) | `FicheCorrection.retour`, `js/learn.js` |
+| 4d Exemple qui s'efface (R10) | Après l'exemple résolu : auto-explication du principe de la dernière étape, puis le même raisonnement sans cette étape | `js/pedagogie/parcours.js`, `tests/parcours.js` R10a à R10e |
+
+Pas encore fait : la boucle métacognitive complète (objectif de séance, prédiction de score comparée le lendemain),
+le rappel d'amorce des prérequis, les 23 fiches de référence écrites en v2, les schémas (gabarits SVG remplis par la
+fiche), les cordées d'étude côté Learning, et l'ajustement des paramètres BKT (après 2 000 réponses au moins).
+
+Corrections reprises de la synthèse : garder FSRS (pas SM-2 ni intervalles fixes) ; Freeman 2014 : environ 1,5 fois
+plus d'échecs en cours magistral, pas « quasi doublé » ; « un tiers des effets négatifs » du retour : Kluger et
+DeNisi 1996 ; double codage : Paivio, apprentissage multimédia : Mayer ; aucune proportion 50/50 rappel-nouveau ;
+aucune promesse chiffrée (« +20 % », « 90 % de maîtrise ») tant que la mesure n'a rien donné. À vérifier sur les
+articles originaux avant toute citation publique. Arbor ne propose jamais de « style d'apprentissage ».
