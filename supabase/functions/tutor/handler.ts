@@ -167,6 +167,15 @@ export function checkCitations(cits: unknown, passages: Passage[]) {
   return out.slice(0, 4);
 }
 
+/* Origines autorisées (G-01). L'application Desktop (Tauri 2) sert ses pages depuis tauri://localhost (macOS, Linux)
+   et http://tauri.localhost (Windows) : sans elles, le compagnon, Pousse, la génération et Business sont refusés sur
+   Desktop. Le secret TUTOR_ORIGINS, s'il existe, remplace cette liste : il doit alors contenir les trois valeurs. */
+export const DEFAULT_ORIGINS = ["https://hmzr944.github.io", "tauri://localhost", "http://tauri.localhost"];
+export function parseOrigins(v?: string | null): string[] {
+  const list = (v ?? "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
+  return list.length ? [...new Set(list)] : [...DEFAULT_ORIGINS];
+}
+
 const month = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {

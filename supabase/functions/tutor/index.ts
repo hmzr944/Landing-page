@@ -7,13 +7,13 @@
 //   TUTOR_MONTHLY_LIMIT    nombre d'échanges par utilisateur et par mois (par défaut 60)
 //   GEN_MONTHLY_LIMIT      générations de contenu par utilisateur et par mois (par défaut 150)
 //   ORG_MONTHLY_LIMIT      appels de l'espace professionnel par utilisateur et par mois (par défaut 400)
-//   TUTOR_ORIGINS          origines autorisées, séparées par des virgules (par défaut le site GitHub Pages)
+//   TUTOR_ORIGINS          origines autorisées, séparées par des virgules (par défaut : site GitHub Pages + Desktop Tauri)
 //   SITE_URL               adresse de l'app, pour les liens envoyés par e-mail (par défaut le site GitHub Pages)
 //   BREVO_API_KEY          facultatif : envoi des invitations par e-mail (Brevo, offre gratuite) ; sans elle, on partage le lien
 //   MAIL_FROM              adresse d'expédition validée chez Brevo (avec BREVO_API_KEY)
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
-import { handle, type Deps } from "./handler.ts";
+import { handle, parseOrigins, type Deps } from "./handler.ts";
 import { makeCallModel } from "./model.ts";
 import { pdfPages, sha256Hex } from "./pdftext.ts";
 
@@ -134,7 +134,7 @@ export const deps: Deps = {
     await markIntegrity(versionId, integrity, sha256);
     if (integrity === "divergent") await audit(orgId, userId, "provenance.divergente", versionId, { declaree: declared, calculee: sha256 });
   },
-  origins: env("TUTOR_ORIGINS", "https://hmzr944.github.io").split(",").map((s) => s.trim()).filter(Boolean),
+  origins: parseOrigins(env("TUTOR_ORIGINS", "")),
   price: { input: Number(env("AI_PRICE_INPUT", "0")), output: Number(env("AI_PRICE_OUTPUT", "0")) },
   async getUser(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
