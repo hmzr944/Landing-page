@@ -174,6 +174,15 @@ const subject = (id, title, kids) => ({ id, title, color: '#1E7A57', icon: 'leaf
   const bk2 = await pc.page.evaluate(() => Sync.lastBackup());
   check('SE23 suppression confirmée : le cours part, une copie qui le contient est gardée', bk2.why === 'suppression confirmée' && bk2.file.data.subjects.some((s) => s.title === 'Chimie'));
   await closeModal(pc.page);
+  // « Le garder partout » : le cours supprimé sur le téléphone revient sur le téléphone
+  await editAndRelaunch(tel.page, "st.subjects = st.subjects.filter((s) => s.id !== 'volcans01');");
+  t = now(); await pc.page.evaluate(() => Sync.sync('test')); await settled(pc.page, t);
+  await pc.page.click('#settingsBtn'); await pc.page.waitForSelector('[data-sync-keep]');
+  t = now(); await pc.page.click('[data-sync-keep]'); await settled(pc.page, t);
+  t = now(); await tel.page.evaluate(() => Sync.sync('test')); await settled(tel.page, t);
+  check('SE23b « Le garder partout » : le cours reste ici et revient sur l’appareil où il avait été supprimé', (await titlesOf(pc.page)) === 'Volcans' && (await titlesOf(tel.page)) === 'Volcans'
+    && server1(`select deleted from public.learning_sync where item_id = 'volcans01';`) === 'f');
+  await closeModal(pc.page);
 
   /* 8. Un autre compte se connecte sur l'appareil : rien n'est envoyé sur son compte */
   await pc.page.evaluate((au) => localStorage.setItem('arbor:auth', au), JSON.stringify({ access_token: jwt(U2), refresh_token: 'rt', expires_at: Date.now() + 3600e3, email: 'b@exemple.fr' }));

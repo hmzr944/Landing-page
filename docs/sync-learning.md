@@ -80,12 +80,11 @@ rien n'est retiré.
   déplacements croisés, première synchro, idempotence).
 - `node tests/db-rls.js` : SY0 à SY13 sur PostgreSQL 16 (RLS, conflits de version, doublons, pierres tombales,
   pagination, limites, anonyme refusé, effacement, suppression du compte).
-- `node tests/sync.js` : deux navigateurs, même compte, vraies fonctions SQL (SE1 à SE26) : activation, migration des
+- `node tests/sync.js` : deux navigateurs, même compte, vraies fonctions SQL (SE1 à SE26, 28 contrôles dont « Le garder partout » SE23b) : activation, migration des
   données existantes, édition concurrente, hors ligne puis reprise automatique, coupure en pleine synchro, suppression
   avec confirmation, autre compte, effacement en ligne.
 
-**Non testé** : le bouton « Le garder partout » de bout en bout (sa logique : renvoi du cours avec la version de la pierre
-tombale) ; Safari/iOS et l'application Desktop (Tauri) ; de gros volumes (milliers de cours) ; l'API réelle de Supabase
+**Non testé** : Safari/iOS et l'application Desktop (Tauri) ; de gros volumes (milliers de cours) ; l'API réelle de Supabase
 (PostgREST) : le transport est rejoué par psql avec les mêmes fonctions.
 
 ## Écarts avec la proposition initiale et décisions ouvertes (à toi)
