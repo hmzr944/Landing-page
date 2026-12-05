@@ -94,3 +94,9 @@ des restrictions d'usage) : à faire valider avant tout ajout. Le skill, lui, es
 Voir `docs/motion-design-system.md` (tokens, règles, composants, pédagogie) et `docs/user-flows.md` (parcours).
 En bref : tokens de mouvement, courbes inventées remplacées, appui des boutons ramené à l'identité validée,
 continuité du parcours « Apprendre une notion », deux défauts d'animation existants corrigés, test de bout en bout.
+
+## caveman (JuliusBrussee/caveman v5.1.0, Apache-2.0)
+
+Installé le 5 déc. 2026 : seul `skills/caveman/SKILL.md` (style de réponse court). Inspecté : instructions texte, aucun script, aucun hook.
+Non installés : installateur `install.sh` (hooks, CLI avec télémétrie activée par défaut), variantes `ultracave`/`megacave`, `caveman-compress`.
+S'applique aux réponses dans la conversation seulement ; code, commits et docs restent en prose normale (règle 5 du skill).
