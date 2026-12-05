@@ -59,7 +59,7 @@ critère d'acceptation, test, statut).
 
 ## 8. Skills
 
-Aucun nouveau skill installé dans ce lot : ceux du lot précédent (inspectés, licences gardées dans `.claude/skills/*/LICENSE.upstream`,
+Un seul skill ajouté : `caveman` (réponses courtes en conversation ; `SKILL.md` seul, inspecté, Apache-2.0, sans installateur ni télémétrie). Ceux du lot précédent (inspectés, licences gardées dans `.claude/skills/*/LICENSE.upstream`,
 voir `docs/skills-design-motion.md`) couvrent le besoin. `skills.sh` reste injoignable depuis ce bac à sable : aucune
 information d'installation n'a été inventée.
 
@@ -75,14 +75,14 @@ information d'installation n'a été inventée.
 | `intro` | 18 ✓ (après R-01) |
 | `maturite` | 10 ✓ |
 | `welcome` 77, `onboarding` 58, `home-adaptive` 15, `learning-flow` 21, `learn` 56, `responsive` 2, `spaces` 24, `universel` 17, `partage` 17, `fiche` 32, `mesure` 12, `actif` 10, `moteur` 27, `parcours` 42, `jeu-de-mesure` 32, `explore` 18, `motion` 12 | tous ✓ |
-| `org`, `org-onboarding`, `org-shell`, `org-desktop`, `desk2`, `data-safety`, `site` | voir § 10 |
+| `org` 27, `org-onboarding` 48, `org-shell` 52, `org-desktop` 51, `desk2` 19, `data-safety` 16, `site` 22 | tous ✓ |
 
 Non lancées ici (échouent à l'identique sur le code d'origine faute de CDN) : `student-path`, `foundations`, `org-setup`,
 `org-docs`. La CI les exécute avec le réseau.
 
 ## 10. Résultats
 
-Voir § 9. Résultats de la seconde série (suites Business et données) : RESULTATS_SERIE_2
+Voir § 9 : aucune suite lancée n'est en échec après les corrections. Seules les 4 suites dépendantes des CDN n'ont pas pu être vérifiées ici.
 
 ## 11. Commits
 
