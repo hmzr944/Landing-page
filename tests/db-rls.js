@@ -634,7 +634,43 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('DEL3 compte Learning seul : supprimé, ses appels au tuteur partent avec lui', del.ok && q(`select count(*) from public.ai_calls where user_id = '${solo}';`) === '0', del.err);
   const creator = q('select created_by from public.organizations order by created_at limit 1;');
   const del2 = psql(`delete from auth.users where id = '${creator}';`);
-  check('DEL4 créateur d’une organisation : la base refuse, rien n’est effacé (la fonction répond « suppression impossible »)', !del2.ok && /organizations_created_by_fkey/.test(del2.err) && psql(`select count(*) from auth.users where id = '${creator}';`).out === '1', del2.err.slice(0, 160));
+  check('DEL4 sans préparation, la base refuse toujours de supprimer la personne propriétaire : une organisation garde un propriétaire', !del2.ok && /organizations_created_by_fkey/.test(del2.err) && psql(`select count(*) from auth.users where id = '${creator}';`).out === '1', del2.err.slice(0, 160));
+}
+
+// ---------- 015 : suppression du compte, cas restants (D-01b) ----------
+{
+  const m15 = psql(file('supabase/migrations/015_account_deletion_owners.sql'));
+  check('DEL5 la migration 015 s’applique et peut être rejouée', m15.ok && psql(file('supabase/migrations/015_account_deletion_owners.sql')).ok, m15.err.slice(0, 300));
+  const q = (sql) => asService(sql).out;
+  check('DEL6 seule organizations.created_by reste une référence obligatoire qui bloque la suppression',
+    q(`select string_agg(t.relname || '.' || a.attname, ',') from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype = 'a';`) === 'organizations.created_by');
+  const id = (n) => `00000000-0000-0000-0000-0000000000${n}`;
+  const [own, adm, mem, solo] = [id('e1'), id('e2'), id('e3'), id('e4')];
+  const [orgA, orgB] = ['00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa02'];
+  psql(`insert into auth.users values ('${own}', 'own@x.fr'), ('${adm}', 'adm@x.fr'), ('${mem}', 'mem@x.fr'), ('${solo}', 'solo2@x.fr');
+    insert into public.organizations (id, name, created_by) values ('${orgA}', 'Atelier A', '${own}'), ('${orgB}', 'Atelier B', '${solo}');
+    insert into public.memberships (org_id, user_id, role, created_at) values ('${orgA}', '${own}', 'admin', now() - interval '3 days'), ('${orgA}', '${adm}', 'admin', now() - interval '2 days'), ('${orgA}', '${mem}', 'member', now() - interval '4 days'), ('${orgB}', '${solo}', 'admin', now()), ('${orgB}', '${mem}', 'member', now());
+    insert into public.transmissions (org_id, author, title, situation, steps, status, reviewed_by, reviewed_at) values ('${orgA}', '${own}', 'Pétrir sans déchirer', 'Pâte trop sèche le matin en hiver', '["a","b"]', 'validee', '${adm}', now());
+    insert into public.sources (org_id, title, created_by) values ('${orgA}', 'Fiche four', '${own}');`);
+  check('DEL7 la préparation est réservée au service : un membre ne peut pas l’appeler', !as({ id: mem, email: 'mem@x.fr' }, `select public.account_deletion_prepare('${own}');`).ok);
+  check('DEL8 seule administratrice active d’une organisation : refus, rien ne change', q(`select public.account_deletion_prepare('${solo}');`) === 'owner'
+    && q(`select created_by from public.organizations where id = '${orgB}';`) === solo && psql(`delete from auth.users where id = '${solo}';`).ok === false);
+  check('DEL9 propriétaire avec un autre administrateur : la propriété passe à cet administrateur (pas au simple membre plus ancien)', q(`select public.account_deletion_prepare('${own}');`) === 'ok'
+    && q(`select created_by from public.organizations where id = '${orgA}';`) === adm);
+  check('DEL10 le transfert est inscrit au journal d’audit', q(`select count(*) from public.audit_logs where org_id = '${orgA}' and action = 'organisation.propriete_transferee' and target = '${adm}';`) === '1');
+  const d = psql(`delete from auth.users where id = '${own}';`);
+  check('DEL11 la suppression aboutit ; la transmission validée et le document restent, sans auteur', d.ok
+    && q(`select count(*) || '|' || count(author) from public.transmissions where org_id = '${orgA}';`) === '1|0'
+    && q(`select count(*) || '|' || count(created_by) from public.sources where org_id = '${orgA}';`) === '1|0', d.err.slice(0, 200));
+  check('DEL12 l’adhésion de la personne partie disparaît, celles des autres restent', q(`select string_agg(user_id::text, ',' order by user_id) from public.memberships where org_id = '${orgA}';`) === [adm, mem].sort().join(','));
+  check('DEL13 le journal d’audit est conservé après la suppression', Number(q(`select count(*) from public.audit_logs where org_id = '${orgA}';`)) >= 1);
+  const admU = { id: adm, email: 'adm@x.fr' };
+  check('DEL14 transfert volontaire : réservé à la propriétaire, vers un membre actif qui devient administrateur',
+    !as({ id: mem, email: 'mem@x.fr' }, `select public.transfer_ownership('${orgA}', '${mem}');`).ok
+    && !as(admU, `select public.transfer_ownership('${orgA}', '${solo}');`).ok
+    && as(admU, `select public.transfer_ownership('${orgA}', '${mem}');`).ok
+    && q(`select created_by || '|' || (select role from public.memberships where org_id = '${orgA}' and user_id = '${mem}') from public.organizations where id = '${orgA}';`) === `${mem}|admin`);
+  check('DEL15 une nouvelle transmission garde son auteur obligatoire côté écriture (politique inchangée)', !as(admU, `insert into public.transmissions (org_id, author, title, situation, steps) values ('${orgA}', null, 'Sans auteur', 'Situation de test assez longue', '["a","b"]');`).ok);
 }
 
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------

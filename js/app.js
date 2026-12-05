@@ -2773,7 +2773,7 @@
           delB.disabled = true; const msg = $('#acctDelMsg', el); msg.textContent = 'Suppression en cours…';
           const r = await Tutor.deleteAccount();
           if (r === 'ok') { try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Compte supprimé. Tes cours restent sur cet appareil.', 'success'); render(view); return; }
-          msg.textContent = { owner: 'Tu es la seule personne propriétaire d’une organisation : transmets d’abord ce rôle à quelqu’un de l’équipe, ou supprime l’organisation.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
+          msg.textContent = { owner: 'Tu es la seule personne à administrer une organisation que tu as créée. Nomme d’abord une autre personne « administrateur » (Organisation → Équipe → rôle) : la propriété lui sera transmise, puis recommence. Rien n’a été effacé.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
           delB.disabled = false;
         };
       }

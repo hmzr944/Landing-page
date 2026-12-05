@@ -151,16 +151,14 @@ export const deps: Deps = {
   async record(e) {
     await admin.rpc("ai_record_call", { p_user: e.userId, p_month: e.month, p_mode: e.mode, p_model: e.model, p_in: e.inputTokens, p_out: e.outputTokens, p_cost: e.costUsd, p_refused: e.refused });
   },
-  // D-01 : seule propriétaire d'une organisation → refus (transférer la propriété d'abord). Sinon le compte d'authentification
-  // est supprimé ; les lignes personnelles suivent par « on delete cascade », les traces d'organisation gardent un auteur vide
-  // (migration 014). Une contrainte restante fait échouer la suppression sans rien effacer.
+  // D-01 / D-01b (migrations 014 et 015). La propriété des organisations créées par la personne passe à un autre
+  // administrateur actif (journal d'audit) ; s'il n'y en a aucun → « owner » et rien ne change. Puis le compte
+  // d'authentification est supprimé : lignes personnelles en cascade, traces d'organisation gardées sans auteur.
+  // (L'ancienne version filtrait sur un rôle « owner » absent de l'énumération org_role : la requête échouait toujours.)
   async deleteAccount(userId) {
-    const { data: own, error } = await admin.from("memberships").select("org_id").eq("user_id", userId).eq("role", "owner");
-    if (error) return "error";
-    for (const o of own || []) {
-      const { count } = await admin.from("memberships").select("user_id", { count: "exact", head: true }).eq("org_id", o.org_id).eq("role", "owner").eq("status", "active");
-      if ((count ?? 0) <= 1) return "owner";
-    }
+    const { data, error } = await admin.rpc("account_deletion_prepare", { p_user: userId });
+    if (error) { console.error("préparation de la suppression", error.message); return "error"; }
+    if (data === "owner") return "owner";
     const { error: e2 } = await admin.auth.admin.deleteUser(userId);
     if (e2) { console.error("suppression du compte", e2.message); return "error"; }
     return "ok";
