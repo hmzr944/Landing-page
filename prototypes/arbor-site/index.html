@@ -10,13 +10,13 @@
 <script src="vendor/lottie_light.min.js"></script>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#06251C}</style>
 <script>
-// The board is drawn for 1440 px. Wider windows: the page simply fills the window (no scaling, so nothing looks zoomed).
-// Narrower windows: CSS zoom k < 1, and ScrollTrigger reads the scroller through a proxy that reports scrollTop in the same
+// The board is drawn for 1440 px. Up to 1600 px the page fills the window at 1:1; wider, a gentle zoom (at most 1.2)
+// keeps type readable without the old 1.32 blow-up. Narrower than 1440: CSS zoom k < 1. In every case ScrollTrigger reads the scroller through a proxy that reports scrollTop in the same
 // zoomed pixels as getBoundingClientRect, so scroll-driven animations stay aligned.
 (function () {
   let k = 1, proxied = false;
   const fit = () => { const el = document.querySelector('.site.live'); if (!el) return;
-    k = Math.min(1, innerWidth / 1440); el.style.zoom = k; el.style.width = (innerWidth / k) + 'px'; el.style.height = (innerHeight / k) + 'px';
+    k = innerWidth <= 1440 ? innerWidth / 1440 : Math.min(1.2, Math.max(1, innerWidth / 1600)); el.style.zoom = k; el.style.width = (innerWidth / k) + 'px'; el.style.height = (innerHeight / k) + 'px';
     const sc = document.getElementById('sc'); sc.style.height = '100%';
     if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger);
       if (!proxied) { proxied = true; ScrollTrigger.scrollerProxy(sc, { scrollTop(v) { if (arguments.length) sc.scrollTop = v / k; return sc.scrollTop * k; },
@@ -163,6 +163,13 @@ a,button{-webkit-tap-highlight-color:transparent}
 .btn svg { transition: transform 160ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .btn:hover svg { transform: translateX(3px); } }
 .w2 { display: inline-block; }
+.hart { animation: hart 520ms var(--ease-out) both; animation-delay: 120ms; }
+@keyframes hart { from { opacity: 0; scale: .96; translate: 0 18px; } }
+.hglow { position: absolute; left: 0; top: 0; width: 560px; height: 560px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(76,215,135,.22), rgba(76,215,135,0)); opacity: 0; transition: opacity 280ms var(--ease-out); }
+.hglow.on { opacity: 1; }
+.btn.mag { --mx: 0px; --my: 0px; translate: var(--mx) var(--my); }
+@media (prefers-reduced-motion: reduce) { .hart { animation: none; } .hglow { display: none; } .btn.mag { translate: none; } }
 .js .mo-h .w2 { opacity: 0; transform: translateY(.32em); filter: blur(6px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out), filter 280ms var(--ease-out); }
 .js .mo-h.on .w2 { opacity: 1; transform: none; filter: none; }
 .js .mo { opacity: 0; transform: translateY(18px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
@@ -561,8 +568,19 @@ class Component extends DCLogic {
     // ---------- home: sprout scrub, annotated slice, pinned six stages (from the validated home)
     const spr = document.getElementById('wsprite'), know = document.getElementById('wknow'), pin = document.getElementById('wpin');
     const frame = (p) => { const f = reduce ? 15 : Math.min(15, Math.round(p * 15)); spr.style.backgroundPosition = (f % 4) * 100 / 3 + '% ' + Math.floor(f / 4) * 100 / 3 + '%'; };
-    frame(.15);
-    ScrollTrigger.create({ scroller: sc, trigger: spr.closest('section'), start: 'top top', end: '+=620', onUpdate: (s) => frame(.15 + s.progress * .85) });
+    // the sprout grows once on arrival (after the title's words), not with the scroll; hovering the slice replays it
+    let growing = null, lastGrow = 0;
+    const grow = () => {
+      if (reduce) { frame(1); return; }
+      if (growing) growing.kill(); lastGrow = Date.now();
+      const o = { p: 0 }; frame(0);
+      growing = gsap.to(o, { p: 1, duration: 1.3, delay: 0.35, ease: EASE_OUT, onUpdate: () => frame(o.p) });
+    };
+    // start once the sprite image is decoded, so a slow connection does not play the growth on an empty box
+    { frame(reduce ? 1 : 0); const m = /url\(["']?([^"')]+)/.exec(getComputedStyle(spr).backgroundImage); const im = new Image();
+      if (m) { im.src = m[1]; (im.decode ? im.decode() : Promise.resolve()).then(grow, grow); } else grow(); }
+    this.growHero = grow;
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) spr.addEventListener('pointerenter', () => { if (Date.now() - lastGrow > 2500) grow(); });
     ScrollTrigger.create({ scroller: sc, trigger: know, start: 'top 60%', once: true, onEnter: () => know.querySelectorAll('.call, .lead').forEach((e) => e.classList.add('on')) });
     const lis = pin.querySelectorAll('.stg'), det = document.getElementById('wdetail'); let cur = 0;
     ScrollTrigger.create({ scroller: sc, trigger: pin, start: 'top top', end: 'bottom bottom', onUpdate: (s) => {
@@ -573,7 +591,7 @@ class Component extends DCLogic {
       li.addEventListener('click', go); li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
 
     // ---------- router: the current page leaves (160 ms), the next one arrives (280 ms) — one GSAP timeline
-    const replay = (page) => page.querySelectorAll('.w, .in, .gw').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    const replay = (page) => page.querySelectorAll('.w, .in, .gw, .hart').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     const go = (k) => {
       const curP = root.querySelector('.pg.cur'), nxt = root.querySelector(`.pg[data-page="${k}"]`);
       if (!nxt) return;
@@ -585,7 +603,7 @@ class Component extends DCLogic {
         .add(() => {
           curP.classList.remove('cur'); gsap.set(curP, { clearProps: 'all' });
           nxt.classList.add('cur'); sc.scrollTop = 0; nv.classList.remove('hide');
-          replay(nxt); watch(nxt); ScrollTrigger.refresh(); this.onScroll();
+          replay(nxt); watch(nxt); ScrollTrigger.refresh(); this.onScroll(); if (k === 'accueil' && this.growHero) this.growHero();
         })
         .fromTo(nxt, { autoAlpha: 0, y: reduce ? 0 : 12 }, { autoAlpha: 1, y: 0, duration: reduce ? .15 : .28, ease: EASE_OUT, clearProps: 'transform,opacity,visibility' });
     };
@@ -679,20 +697,34 @@ class Component extends DCLogic {
       blocks.forEach((el) => el.classList.add('mo'));
       ScrollTrigger.batch(blocks, { scroller: sc, start: 'top 90%', once: true, interval: 0.08,
         onEnter: (bt) => bt.forEach((el, i) => { el.style.transitionDelay = i * 60 + 'ms'; el.classList.add('on'); }) });
-      // hero art: drifts up as the hero leaves, leans a few pixels toward the pointer
+      // hero: no scroll-driven motion. The art arrives once (CSS .hart, replayed on route), then answers the pointer:
+      // a slight 3D tilt toward it and a soft sève glow that follows it. Fine pointers only.
       if (hero) {
-        const art = [...hero.children].find((c) => !c.querySelector('h1') && !c.classList.contains('aur') && (c.matches('img') || c.querySelector('img, svg, canvas')) && getComputedStyle(c).position === 'absolute');
-        if (art) {
-          ScrollTrigger.create({ scroller: sc, trigger: hero, start: 'top top', end: 'bottom top', onUpdate: (s) => { art.style.translate = `0 ${(-90 * s.progress).toFixed(1)}px`; } });
-          const inner = art.firstElementChild;
-          if (inner && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-            const qx = gsap.quickTo(inner, 'x', { duration: 0.6, ease: 'power3' }), qy = gsap.quickTo(inner, 'y', { duration: 0.6, ease: 'power3' });
-            hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); qx(((e.clientX - r.left) / r.width - 0.5) * 18); qy(((e.clientY - r.top) / r.height - 0.5) * 12); });
-            hero.addEventListener('pointerleave', () => { qx(0); qy(0); });
-          }
+        const art = [...hero.children].find((c) => !c.querySelector('h1') && (c.matches('img, [role="img"]') || c.querySelector('img, svg, canvas, [role="img"]')) && getComputedStyle(c).position === 'absolute' && !c.matches('[aria-hidden="true"]'));
+        if (art) art.classList.add('hart');
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          const glow = document.createElement('div'); glow.className = 'hglow'; glow.setAttribute('aria-hidden', 'true'); hero.prepend(glow);
+          // created on the first pointer move: GSAP must not measure transforms on pages that are still display:none
+          let gx, gy, rx = null, ry = null;
+          const arm = () => { if (gx) return; gx = gsap.quickTo(glow, 'x', { duration: 0.8, ease: 'power3' }); gy = gsap.quickTo(glow, 'y', { duration: 0.8, ease: 'power3' });
+            if (art) { gsap.set(art, { transformPerspective: 1400 }); rx = gsap.quickTo(art, 'rotationY', { duration: 0.7, ease: 'power3' }); ry = gsap.quickTo(art, 'rotationX', { duration: 0.7, ease: 'power3' }); } };
+          hero.addEventListener('pointermove', (e) => {
+            arm(); const r = hero.getBoundingClientRect(), k = hero.offsetWidth / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+            gx(px - 280); gy(py - 280); glow.classList.add('on');
+            if (rx) { rx((px / hero.offsetWidth - 0.5) * 7); ry(-(py / hero.offsetHeight - 0.5) * 5); }
+          });
+          hero.addEventListener('pointerleave', () => { glow.classList.remove('on'); if (gx && rx) { rx(0); ry(0); } });
         }
       }
     }
+    // magnetic buttons: the button leans a few pixels toward the pointer (CSS translate, so press/hover transforms stay intact)
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) root.querySelectorAll('.btn').forEach((b) => {
+      if (b.closest('.nv, .cr')) return;
+      b.classList.add('mag');
+      const mx = gsap.quickTo(b, '--mx', { duration: 0.3, ease: 'power3' }), my = gsap.quickTo(b, '--my', { duration: 0.3, ease: 'power3' });
+      b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); mx(((e.clientX - r.left) / r.width - 0.5) * 8); my(((e.clientY - r.top) / r.height - 0.5) * 6); });
+      b.addEventListener('pointerleave', () => { mx(0); my(0); });
+    });
   }
 
   // ---------- « Ton arbre de savoir »: Three.js scene (tree3d.js), growth scrubbed by the scroll, legend = highlight, leaf hover = tooltip.

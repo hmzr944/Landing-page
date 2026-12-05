@@ -139,6 +139,19 @@ l'arbre d'un cours (dizaines de fois par session).
 | 20 courbes différentes, dont 27 copies de la courbe à rebond | incohérence | 6 tokens ; 13 courbes de marque historiques restent (Pousse, feuilles), plafonnées par le test T2 |
 | Site : dessin de l'arbre recalculé à chaque événement de défilement, même loin de l'arbre et après dessin complet | travail inutile pendant tout le défilement | écoute seulement près de l'arbre, arrêt une fois dessiné |
 
+### Audit de décembre 2026 (`docs/audit-motion-diagnostic.md`, `docs/audit-motion-rapport.md`)
+
+- **Une seule source par élément** : la modale n'est plus animée que par `js/motion.js` (avant : `js/anim.js` en
+  GSAP par-dessus). Test T6.
+- **GSAP lit les tokens** : `js/anim.js` construit ses courbes depuis `--ease-out`, `--ease-out-expo` et ses durées
+  depuis `--d-enter`, `--d-sheet`, `--mo-stagger`, `--mo-shift` (plus de `power3`, ni de `back.out` sur les toasts).
+  Test T5.
+- **Zéro courbe en dur** hors de `:root` (avant : 13). Test T4.
+- **Boucles retirées** : reflet des boutons toutes les 6,5 s, halos et formes qui se déformaient et tournaient en
+  continu (rayon de bordure flouté redessiné à chaque image). Les éléments restent, figés. Test T7.
+- **Mode calme** = « réduire les animations » aussi pour les confettis et la mascotte. Test T8.
+- **Onglets** : la pastille ne rebondit plus (des dizaines de fois par jour) : `--d-enter`, `--ease-in-out`.
+
 ## 7. Performance
 
 - Propriétés composées seulement pour tout nouveau mouvement ; aucune boucle `requestAnimationFrame` sans condition

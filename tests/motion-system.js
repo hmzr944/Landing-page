@@ -53,6 +53,14 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
     const raw = (after.match(/cubic-bezier\(/g) || []).length;
     check('T2 aucune nouvelle courbe inventée hors des tokens (13 courbes de marque historiques au plus)', raw <= 13, `${raw}`);
     check('T3 la courbe à rebond ne sert plus qu’à travers son token (marque et réussite)', !/cubic-bezier\(0\.34, 1\.56, 0\.64, 1\)/.test(after));
+    // audit motion (décembre 2026) : un seul système
+    check('T4 plus aucune courbe écrite en dur hors des tokens', raw === 0, `${raw}`);
+    const animJs = fs.readFileSync(path.join(ROOT, 'js/anim.js'), 'utf8');
+    check('T5 GSAP lit les courbes des tokens (ni power3 ni back.out dans js/anim.js)', !/power\d|back\.out|elastic/.test(animJs));
+    check('T6 une seule source de mouvement pour la modale (js/motion.js, pas js/anim.js)', !/getElementById\('modal'\)/.test(animJs));
+    check('T7 pas de reflet en boucle sur les boutons, pas de halo qui se déforme en boucle', !/btn-sheen/.test(css) && !/animation:\s*morph/.test(css));
+    const calmOk = ['js/fx.js', 'js/mascot.js', 'js/anim.js', 'js/motion.js'].filter((f) => !/classList\.contains\('calm'\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    check('T8 le mode calme coupe aussi confettis et mascotte (même règle que « réduire les animations »)', !calmOk.length, calmOk.join(', '));
     const press = await page.evaluate(() => {
       const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'x'; document.body.appendChild(b);
       const cs = getComputedStyle(b); const r = { d: cs.transitionDuration, p: cs.transitionProperty }; b.remove(); return r;
