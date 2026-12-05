@@ -4951,6 +4951,7 @@ body { background: var(--bg); }
 .mesure-t th, .mesure-t td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); } .mesure-t thead th { color: var(--text-3); font-weight: 500; font-size: .82rem; }
 .learn-fade { margin: 6px 0 12px; padding-left: 1.3em; display: grid; gap: 6px; } .learn-fade .fade-gap { color: var(--accent-ink); font-weight: 700; }
 
+/* =========================================================
    Motion pédagogique : « Apprendre une notion » (js/learn.js), docs/motion-design-system.md § 4
    Continuité d'une étape à l'autre, retour immédiat sur une réponse, progression visible dans la carte.
    Tout vient des tokens ; transform et opacity seulement ; rien en mode calme ni en mouvement réduit.
@@ -5062,7 +5063,7 @@ html #app :is(input, select, textarea):not([type='checkbox']):not([type='radio']
 html #app :is(input, select, textarea):focus { background: var(--glass-hi) !important; }
 
 /* Le mouvement du verre : il se soulève et s'éclaire, sans changer de forme */
-html #app :is(a.card, a.sp-tile, button.sp-tile, a.door, a.org-card, a.b-card, .learn-choice) { transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease, background-color .35s ease; }
+html #app :is(a.card, a.sp-tile, button.sp-tile, a.door, a.org-card, a.b-card, .learn-choice) { transition: transform .35s var(--ease-out-expo), box-shadow .35s ease, background-color .35s ease; }
 @media (hover: hover) and (pointer: fine) {
   html #app :is(a.card, a.sp-tile, button.sp-tile, a.door, a.org-card, a.b-card):hover { transform: translateY(-3px); box-shadow: var(--glass-lift) !important; background: var(--glass-hi) !important; }
   html #app .learn-choice:not([disabled]):hover { transform: translateX(3px); }
@@ -5071,7 +5072,7 @@ html #app :is(a.card, a.sp-tile, button.sp-tile, a.door, a.org-card, a.b-card, .
 html :is(#app, .modal) .btn:not(.ghost):not(.secondary):not(.danger):not(.warn):not(.link-btn) { position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 8px 20px -10px color-mix(in oklab, var(--accent) 70%, transparent) !important; }
 html :is(#app, .modal) .btn:not(.ghost):not(.secondary):not(.danger):not(.warn):not(.link-btn)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html :is(#app, .modal) .btn:not(.ghost):not(.secondary):not(.danger):not(.warn):not(.link-btn):hover::after { transform: translateX(120%); transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+  html :is(#app, .modal) .btn:not(.ghost):not(.secondary):not(.danger):not(.warn):not(.link-btn):hover::after { transform: translateX(120%); transition: transform .7s var(--ease-out-expo); }
 }
 html :is(#app, .modal) .btn.ghost { background: var(--glass-in) !important; border: 1px solid var(--glass-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -5245,8 +5246,8 @@ html.in-intro body { overflow: hidden; }
 .intro-ctas.duo .intro-go { min-width: 150px; }
 .intro-ctas .intro-go { background: linear-gradient(180deg, #237A50, #1F6B45) !important; color: #fff; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 12px 26px -12px rgb(31 107 69 / .7); }
 .intro-ctas .intro-back { background: rgb(255 255 255 / .7); border: 1px solid rgb(22 58 42 / .06); color: var(--text-2); min-width: 110px; }
-.intro-ctas .btn { transition: transform 100ms cubic-bezier(.4, 0, .2, 1), background-color .2s ease; animation: none; }
-.intro-ctas .btn:active { transform: scale(0.96, 1.04); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.intro-ctas .btn { transition: transform 100ms var(--ease-exit), background-color .2s ease; animation: none; }
+.intro-ctas .btn:active { transform: scale(0.96, 1.04); transition: transform 100ms var(--ease-exit); }
 @media (min-height: 760px) { .intro-vis { max-height: 400px; } }
 @media (prefers-reduced-transparency: reduce) { .intro-bg { display: none; } }
 
@@ -5273,13 +5274,12 @@ html[data-theme='light'] { --text-3: #56645B !important; --amber: #8A5A0B !impor
 @media (max-width: 900px) { html:not(.in-org) .toasts { bottom: calc(104px + env(safe-area-inset-bottom)); } }
 .btn.big { text-wrap: balance; }
 /* Suppression du compte (D-01) : repliée par défaut, en rouge discret. */
-.acct-del, .sync-forget { margin-top: var(--s3); } .acct-del summary, .sync-forget summary { cursor: pointer; color: var(--danger); font-size: var(--t-sm); min-height: 24px; }
+.acct-del, .sync-forget, .org-transfer { margin-top: var(--s3); } .acct-del summary, .sync-forget summary, .org-transfer summary { cursor: pointer; color: var(--danger); font-size: var(--t-sm); min-height: 24px; }
 .acct-del[open] summary, .sync-forget[open] summary { margin-bottom: var(--s2); }
 /* Étiquette ambre « À revalider » (Business, équipe) : texte plus sombre sur son fond teinté. */
 @media (prefers-color-scheme: light) { html:not([data-theme='dark']) .tb-tag.warn { color: #6E4706; } }
 html[data-theme='light'] .tb-tag.warn { color: #6E4706; }
 
-/* ==================================================
 /* ---------- Synchronisation entre appareils (js/sync.js) : réglages → Compte ---------- */
 .sync-box { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
 .sync-title { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1); font-size: var(--t-sm); }

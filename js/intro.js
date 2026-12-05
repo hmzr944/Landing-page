@@ -27,7 +27,7 @@
     const p = PAGES[k];
     return `<section class="intro-page" data-k="${k}" aria-roledescription="page" aria-label="${k + 1} sur 3">
       ${k === 0 ? `<div class="intro-brand">${logo()}<b translate="no">Arbor</b></div>` : ''}
-      <div class="intro-vis${p.d3 ? ' has-3d' : ''}"><i class="intro-halo" aria-hidden="true"></i><img src="assets/intro/${p.img}.webp" alt="${p.alt}" width="700" height="640" decoding="async" /></div>
+      <div class="intro-vis${p.d3 ? ' has-3d' : ''}"><i class="intro-halo" aria-hidden="true"></i><img src="assets/intro/${p.img}.webp" alt="${p.alt}" width="700" height="640" decoding="async" draggable="false" /></div>
       <h1 id="introT${k}">${mots(p.t)}</h1>
       <p>${p.p}</p>
     </section>`;

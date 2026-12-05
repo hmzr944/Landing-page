@@ -137,6 +137,10 @@
           <span class="row-btns">${canRole(m) ? `<select aria-label="Rôle de ${d.esc(m.email || 'ce membre')}" data-role="${m.user_id}">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
           ${canMove(m) ? `<select aria-label="Équipe de ${d.esc(m.email || 'ce membre')}" data-unit="${m.user_id}"><option value="">Sans équipe</option>${us.map((u) => `<option value="${u.id}" ${m.unit_id === u.id ? 'selected' : ''}>${d.esc(u.name)}</option>`).join('')}</select>` : ''}</span></li>`).join('')}</ul>
         ${o.role === 'admin' && !us.length && window.OrgOnboarding ? `<p class="hint">Pour ranger les membres par équipe ou établissement : <a href="#/org/${o.id}/configurer/structure">créer des équipes</a>.</p>` : ''}
+        ${o.owner && ms.some((m) => m.user_id !== me && m.status !== 'suspended') ? `<details class="org-transfer"><summary>Transmettre la propriété</summary>
+          <p class="hint">La personne choisie devient propriétaire et administratrice. Tu restes administratrice ; tu pourras ensuite changer ton rôle ou supprimer ton compte. Le transfert est inscrit au journal.</p>
+          <div class="row-btns"><select id="ownerTo" aria-label="Nouvelle personne propriétaire">${ms.filter((m) => m.user_id !== me && m.status !== 'suspended').map((m) => `<option value="${m.user_id}">${d.esc(m.email || 'Membre')}</option>`).join('')}</select>
+          <button type="button" class="btn sm" id="ownerGo">Transmettre</button></div></details>` : ''}
         ${window.OrgSandbox ? `<p class="hint"><a href="#/org/${o.id}/apercu">${d.ic('eye')} Voir Arbor comme un collaborateur</a> (aperçu fictif, rien n’est enregistré)</p>` : ''}
       </section>`;
     if (window.OrgOnboarding) OrgOnboarding.inviteBox(box.querySelector('#teamInvite'), o);
@@ -145,6 +149,14 @@
       try { await Tutor.rest('/rest/v1/rpc/set_member_unit', { body: { p_org: o.id, p_user: sel.dataset.unit, p_unit: sel.value || null } }); d.toast('Équipe mise à jour', 'success'); }
       catch (x) { d.toast(x.message, 'error'); accessBlock(box, o); }
     }; });
+    const og = box.querySelector('#ownerGo');
+    if (og) og.onclick = async () => {
+      const sel = box.querySelector('#ownerTo'), who = sel.options[sel.selectedIndex].textContent;
+      if (!confirm(`Transmettre la propriété de « ${o.name} » à ${who} ?`)) return;
+      og.disabled = true;
+      try { await Tutor.rest('/rest/v1/rpc/transfer_ownership', { body: { p_org: o.id, p_user: sel.value } }); o.owner = false; d.toast('Propriété transmise', 'success'); accessBlock(box, o); }
+      catch (x) { og.disabled = false; d.toast(/introuvable/.test(x.message) ? 'Cette personne n’est plus membre active.' : x.message, 'error'); }
+    };
     box.querySelectorAll('[data-role]').forEach((sel) => { sel.onchange = async () => {
       try { await Tutor.rest('/rest/v1/rpc/set_member', { body: { p_org: o.id, p_user: sel.dataset.role, p_role: sel.value, p_status: 'active' } }); d.toast('Rôle mis à jour', 'success'); }
       catch (x) { d.toast(/au moins un administrateur/.test(x.message) ? 'Il faut au moins un administrateur actif.' : x.message, 'error'); accessBlock(box, o); }
