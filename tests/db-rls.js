@@ -673,6 +673,45 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('DEL15 une nouvelle transmission garde son auteur obligatoire côté écriture (politique inchangée)', !as(admU, `insert into public.transmissions (org_id, author, title, situation, steps) values ('${orgA}', null, 'Sans auteur', 'Situation de test assez longue', '["a","b"]');`).ok);
 }
 
+// ---------- 016 : synchronisation Learning entre appareils (docs/sync-learning.md) ----------
+{
+  const m16 = psql(file('supabase/migrations/016_learning_sync.sql'));
+  check('SY0 la migration 016 s’applique et peut être rejouée', m16.ok && psql(file('supabase/migrations/016_learning_sync.sql')).ok, m16.err.slice(0, 300));
+  const J = (r) => { try { return JSON.parse(r.out); } catch (e) { return { err: r.err }; } };
+  const push = (u, items) => J(as(u, `select public.sync_push('${JSON.stringify(items).replace(/'/g, "''")}'::jsonb);`));
+  const pull = (u, since = 0, lim = 500) => J(as(u, `select public.sync_pull(${since}, ${lim});`));
+  const s1 = { kind: 'subject', id: 'sujetabc1', base: 0, payload: { title: 'Volcans', v: 1 }, device: 'tel' };
+  const r1 = push(bob, [s1, { kind: 'obs', id: 'obs00001', base: 0, payload: { nid: 'n1', outcome: 'juste' } }]);
+  check('SY1 premier envoi : cours et observation acceptés en version 1', r1.accepted && r1.accepted.length === 2 && r1.accepted.every((a) => a.version === 1) && r1.conflicts.length === 0 && r1.rev === 2, JSON.stringify(r1).slice(0, 200));
+  check('SY2 cloisonnement : une autre personne ne voit rien (lecture directe ni sync_pull)', as(carla, 'select count(*) from public.learning_sync;').out === '0' && pull(carla).items.length === 0);
+  check('SY3 aucune écriture directe dans la table, même sur ses propres lignes', !as(bob, `update public.learning_sync set payload = '{"x":1}' where user_id = '${bob.id}';`).ok
+    && !as(bob, `insert into public.learning_sync (user_id, kind, item_id, version, rev, payload) values ('${bob.id}', 'subject', 'zz', 1, 99, '{}');`).ok);
+  const r2 = push(bob, [{ ...s1, base: 1, payload: { title: 'Volcans', v: 2 }, device: 'pc' }]);
+  check('SY4 écriture basée sur la version courante : acceptée en version 2', r2.accepted.length === 1 && r2.accepted[0].version === 2);
+  const r3 = push(bob, [{ ...s1, base: 1, payload: { title: 'Volcans', v: 'perime' }, device: 'tel' }]);
+  check('SY5 écriture basée sur une version périmée : refusée, le serveur renvoie sa version (rien n’est écrasé)', r3.accepted.length === 0 && r3.conflicts.length === 1 && r3.conflicts[0].version === 2 && r3.conflicts[0].payload.v === 2);
+  const r4 = push(bob, [{ kind: 'obs', id: 'obs00001', base: 0, payload: { nid: 'n1', outcome: 'faux' } }]);
+  check('SY6 une observation renvoyée deux fois ne crée pas de doublon et n’est pas modifiée', r4.accepted.length === 1 && asService(`select payload->>'outcome' || '|' || count(*) over () from public.learning_sync where kind = 'obs' and user_id = '${bob.id}';`).out === 'juste|1');
+  const p1 = pull(bob, 0);
+  check('SY7 sync_pull depuis 0 : tout, dans l’ordre des révisions', p1.items.length === 2 && p1.items[0].rev < p1.items[1].rev && p1.rev === p1.head);
+  const before = p1.rev;
+  push(bob, [{ kind: 'subject', id: 'sujetabc1', base: 2, deleted: true }]);
+  const p2 = pull(bob, before);
+  check('SY8 suppression : pierre tombale visible des autres appareils, contenu effacé du serveur', p2.items.length === 1 && p2.items[0].deleted === true && p2.items[0].payload === null);
+  check('SY9 pagination : « more » se déduit de rev < head', (() => { const p = pull(bob, 0, 1); return p.items.length === 1 && p.rev < p.head; })());
+  check('SY10 lot trop gros ou élément invalide refusé', !as(bob, `select public.sync_push((select jsonb_agg(jsonb_build_object('kind','obs','id','o'||g,'base',0,'payload','{}'::jsonb)) from generate_series(1,201) g));`).ok
+    && !as(bob, `select public.sync_push('[{"kind":"subject","id":"../x","base":0,"payload":{}}]');`).ok
+    && !as(bob, `select public.sync_push('[{"kind":"subject","id":"ok1234","base":0}]');`).ok);
+  check('SY11 un anonyme ne peut ni envoyer ni lire', !psql(`set role anon; select public.sync_push('[]');`).ok && !psql(`set role anon; select public.sync_pull(0, 10);`).ok);
+  const n = as(bob, 'select public.sync_forget();').out;
+  check('SY12 « effacer mes données synchronisées » : tout part, la révision continue de croître', n === '2' && asService(`select count(*) from public.learning_sync where user_id = '${bob.id}';`).out === '0'
+    && push(bob, [{ kind: 'profile', id: 'me', base: 0, payload: { xp: 1 } }]).rev > before);
+  const tmp = '00000000-0000-0000-0000-0000000000f1';
+  psql(`insert into auth.users values ('${tmp}', 'tmp@x.fr');`);
+  push({ id: tmp, email: 'tmp@x.fr' }, [{ kind: 'settings', id: 'me', base: 0, payload: { dailyGoal: 20 } }]);
+  check('SY13 suppression du compte : ses données synchronisées partent avec lui', psql(`delete from auth.users where id = '${tmp}';`).ok && asService(`select count(*) from public.learning_sync where user_id = '${tmp}';`).out === '0');
+}
+
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------
 check('T1 le journal des appels accepte les nouvelles tâches de génération', psql(`insert into public.ai_calls (user_id, mode, model) values ('${bob.id}', 'enrichir', 'm');`).ok);
 check('T2 un utilisateur ne lit pas les compteurs des autres', as(carla, 'select count(*) from public.ai_calls;').out === '0' && as(bob, 'select count(*) from public.ai_calls;').out === '2');
