@@ -8,13 +8,20 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lottie_light.min.js"></script>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#06251C}.site.live{transform-origin:0 0}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#06251C}</style>
 <script>
-// Fit the 1440 px board to the window: scale to the width, stretch the height so the inner scroller fills the screen.
+// The board is drawn for 1440 px. Wider windows: the page simply fills the window (no scaling, so nothing looks zoomed).
+// Narrower windows: CSS zoom k < 1, and ScrollTrigger reads the scroller through a proxy that reports scrollTop in the same
+// zoomed pixels as getBoundingClientRect, so scroll-driven animations stay aligned.
 (function () {
-  const fit = () => { const el = document.querySelector('.site.live'); if (!el) return; const k = innerWidth / 1440;
-    el.style.transform = 'scale(' + k + ')'; el.style.height = Math.ceil(innerHeight / k) + 'px';
-    const sc = document.getElementById('sc'); if (sc && sc.parentElement === el) sc.style.height = '100%'; if (window.ScrollTrigger) ScrollTrigger.refresh(); };
+  let k = 1, proxied = false;
+  const fit = () => { const el = document.querySelector('.site.live'); if (!el) return;
+    k = Math.min(1, innerWidth / 1440); el.style.zoom = k; el.style.width = (innerWidth / k) + 'px'; el.style.height = (innerHeight / k) + 'px';
+    const sc = document.getElementById('sc'); sc.style.height = '100%';
+    if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger);
+      if (!proxied) { proxied = true; ScrollTrigger.scrollerProxy(sc, { scrollTop(v) { if (arguments.length) sc.scrollTop = v / k; return sc.scrollTop * k; },
+        getBoundingClientRect() { return sc.getBoundingClientRect(); } }); sc.addEventListener('scroll', ScrollTrigger.update, { passive: true }); }
+      ScrollTrigger.refresh(); } };
   addEventListener('resize', fit); addEventListener('DOMContentLoaded', fit);
   // the design-canvas runtime normally provides DCLogic and runs the component; this does the same minimal job
   addEventListener('DOMContentLoaded', () => {
@@ -153,7 +160,15 @@ a,button{-webkit-tap-highlight-color:transparent}
 .key.press{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(19,32,26,.12),0 0 0 1px rgba(19,32,26,.12)}
 @media (prefers-reduced-motion:reduce){.key{transition:none}}
 
-.t3 { position: absolute; z-index: 1; left: 500px; top: 110px; width: 880px; height: 760px; }
+.btn svg { transition: transform 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .btn:hover svg { transform: translateX(3px); } }
+.w2 { display: inline-block; }
+.js .mo-h .w2 { opacity: 0; transform: translateY(.32em); filter: blur(6px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out), filter 280ms var(--ease-out); }
+.js .mo-h.on .w2 { opacity: 1; transform: none; filter: none; }
+.js .mo { opacity: 0; transform: translateY(18px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+.js .mo.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js .mo, .js .mo-h .w2 { opacity: 1; transform: none; filter: none; } }
+.t3 { position: absolute; z-index: 1; left: max(500px, calc(50% - 300px)); top: 110px; width: 880px; height: 760px; }
 .t3 canvas { position: absolute; inset: 0; width: 880px; height: 760px; touch-action: pan-y; }
 .t3-poster { position: absolute; inset: 0; width: 880px; height: 760px; transition: opacity 280ms var(--ease-out); }
 .t3.gl .t3-poster { opacity: 0; }
@@ -582,7 +597,7 @@ class Component extends DCLogic {
       if (k) { e.preventDefault(); go(k); } else if (a.getAttribute('href') === '#') e.preventDefault();
     });
     watch(root.querySelector('.pg.cur'));
-    this.initCarousel(root, reduce); this.initToggle(root); this.initTree(root, reduce, sc);
+    this.initCarousel(root, reduce); this.initToggle(root); this.initTree(root, reduce, sc); this.initMotion(root, reduce, sc);
     ScrollTrigger.refresh();
     this.go = go;
   }
@@ -632,6 +647,54 @@ class Component extends DCLogic {
     });
   }
 
+  // ---------- motion pass on every page (live only): section titles word by word, blocks rise in batches as they enter,
+  // hero art parallax on scroll and a slight pull toward the pointer. 280 ms, --ease-out, 45–60 ms staggers: the hero's own values.
+  // Only transform / opacity / filter; nothing runs with reduced motion.
+  initMotion(root, reduce, sc) {
+    if (reduce) return;
+    const pages = [...root.querySelectorAll('.pg')];
+    const SKIP = '.nv, .t3, .cr, .site-hero-keep, footer, [data-lottie], .rv, .tree';
+    const plain = (el) => !el.style.transform && getComputedStyle(el).transform === 'none' && getComputedStyle(el).position !== 'absolute';
+    for (const pg of pages) {
+      const secs = [...pg.querySelectorAll(':scope > section, :scope > div > section')];
+      const hero = secs[0];
+      // titles: split into words once, keep the sentence readable for assistive tech
+      pg.querySelectorAll('section h2').forEach((h) => {
+        if (h.closest(SKIP) || (hero && hero.contains(h)) || h.dataset.split || h.querySelector('svg, .gw, .gt, [style*="background-clip"]')) return;
+        if (h.children.length) return;
+        h.dataset.split = '1'; h.setAttribute('aria-label', h.textContent.trim());
+        if (h.children.length) return;   // only plain-text titles are split; others rise as one block
+        const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        h.innerHTML = h.textContent.trim().split(/\s+/).map((t) => `<span class="w2" aria-hidden="true">${esc(t)}</span>`).join(' ');
+        const ws = [...h.querySelectorAll('.w2')]; ws.forEach((w, i) => { w.style.transitionDelay = i * 45 + 'ms'; });
+        h.classList.add('mo-h');
+        ScrollTrigger.create({ scroller: sc, trigger: h, start: 'top 86%', once: true, onEnter: () => h.classList.add('on') });
+      });
+      // blocks: paragraphs, buttons, list items, table rows, images, grid cells; skip anything inside an already chosen block
+      const cand = [...pg.querySelectorAll('section p, section .btn, section li, section tr, section img, section details, section [style*="grid-template-columns"] > *')]
+        .filter((el) => !el.closest(SKIP) && !(hero && hero.contains(el)) && !el.closest('h1, h2') && plain(el));
+      const set = new Set(cand), blocks = cand.filter((el) => { for (let a = el.parentElement; a && a !== pg; a = a.parentElement) if (set.has(a)) return false; return true; });
+      // initial state comes from CSS (.mo), not gsap.set: these pages are display:none until routed, and measuring
+      // transforms on hidden elements makes GSAP re-insert nodes (it moved spaces around in titles)
+      blocks.forEach((el) => el.classList.add('mo'));
+      ScrollTrigger.batch(blocks, { scroller: sc, start: 'top 90%', once: true, interval: 0.08,
+        onEnter: (bt) => bt.forEach((el, i) => { el.style.transitionDelay = i * 60 + 'ms'; el.classList.add('on'); }) });
+      // hero art: drifts up as the hero leaves, leans a few pixels toward the pointer
+      if (hero) {
+        const art = [...hero.children].find((c) => !c.querySelector('h1') && !c.classList.contains('aur') && (c.matches('img') || c.querySelector('img, svg, canvas')) && getComputedStyle(c).position === 'absolute');
+        if (art) {
+          ScrollTrigger.create({ scroller: sc, trigger: hero, start: 'top top', end: 'bottom top', onUpdate: (s) => { art.style.translate = `0 ${(-90 * s.progress).toFixed(1)}px`; } });
+          const inner = art.firstElementChild;
+          if (inner && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            const qx = gsap.quickTo(inner, 'x', { duration: 0.6, ease: 'power3' }), qy = gsap.quickTo(inner, 'y', { duration: 0.6, ease: 'power3' });
+            hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); qx(((e.clientX - r.left) / r.width - 0.5) * 18); qy(((e.clientY - r.top) / r.height - 0.5) * 12); });
+            hero.addEventListener('pointerleave', () => { qx(0); qy(0); });
+          }
+        }
+      }
+    }
+  }
+
   // ---------- « Ton arbre de savoir »: Three.js scene (tree3d.js), growth scrubbed by the scroll, legend = highlight, leaf hover = tooltip.
   // The poster image stays when the module or WebGL is unavailable; with reduced motion the tree is fully grown and still.
   initTree(root, reduce, sc) {
@@ -651,7 +714,7 @@ class Component extends DCLogic {
     });
     const sec = box.closest('section');
     if (!reduce) {
-      gsap.to(prog, { g: 1, ease: 'none', scrollTrigger: { scroller: sc, trigger: sec, start: 'top 70%', end: 'top top', scrub: 0.5 }, onUpdate: () => { if (tree) { tree.setGrowth(prog.g); kick(); } } });
+      gsap.to(prog, { g: 1, ease: 'none', scrollTrigger: { scroller: sc, trigger: sec, start: 'top 75%', end: 'top 12%', scrub: 0.5 }, onUpdate: () => { if (tree) { tree.setGrowth(prog.g); kick(); } } });
       gsap.to(prog, { turn: 0.22, ease: 'none', scrollTrigger: { scroller: sc, trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.5 }, onUpdate: () => { if (tree) { tree.setTurn(prog.turn); kick(); } } });
     }
     const local = (e) => { const r = box.getBoundingClientRect(), k = box.clientWidth / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
