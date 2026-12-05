@@ -167,6 +167,18 @@
     if (!r.ok) { const e = new Error((r.data && r.data.error) || 'Le tuteur ne répond pas.'); e.kind = 'server'; throw e; }
     return r.data;
   }
+  /* Suppression du compte (docs/audit-maturite.md D-01) : le serveur refuse si la personne est seule propriétaire d'une organisation.
+     Réponse : 'ok' | 'owner' | 'auth' | 'offline' | 'error'. Les cours gardés sur l'appareil ne sont pas touchés. */
+  async function deleteAccount() {
+    if (!navigator.onLine) return 'offline';
+    const t = await token(); if (!t) return 'auth';
+    let r; try { r = await call('/functions/v1/tutor', { body: { task: 'delete_account', confirm: 'SUPPRIMER' }, token: t }); } catch (e) { return 'offline'; }
+    if (r.status === 409) return 'owner';
+    if (r.status === 401) return 'auth';
+    if (!r.ok) return 'error';
+    write(null);
+    return 'ok';
+  }
   async function usage() {
     const t = await token(); if (!t) return null;
     const d = new Date(), m = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -242,5 +254,5 @@
     return r.data;
   }
 
-  window.Tutor = { publicRpc, authProviders, signInGoogle, getProfile, saveProfile, rest, upload, userId, signIn, verifyCode, signUp, signInPassword, recover, resend, updatePassword, signOut, ask, usage, email, signedIn: () => !!read(), notice: () => { const n = notice; notice = null; return n; }, lastEmail: () => { try { return localStorage.getItem('arbor:auth-email') || ''; } catch (e) { return ''; } } };
+  window.Tutor = { deleteAccount, publicRpc, authProviders, signInGoogle, getProfile, saveProfile, rest, upload, userId, signIn, verifyCode, signUp, signInPassword, recover, resend, updatePassword, signOut, ask, usage, email, signedIn: () => !!read(), notice: () => { const n = notice; notice = null; return n; }, lastEmail: () => { try { return localStorage.getItem('arbor:auth-email') || ''; } catch (e) { return ''; } } };
 })();

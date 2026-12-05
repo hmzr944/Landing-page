@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arbor Nature</title>
+<meta name="color-scheme" content="light" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet" />
+<style>
+/* Base imposée par la skill frontend-slides : scène fixe 1920 × 1080 mise à l'échelle en entier */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print { html, body { overflow: visible; } .deck-viewport { position: static; } .deck-stage { position: relative; transform: none !important; } .slide { position: relative; visibility: visible; opacity: 1; page-break-after: always; } .deck-controls { display: none; } }
+
+/* Arbor 4 · Nature */
+:root {
+  --stage-bg: #DCE5D8; --slide-bg: #EEF2EA;
+  --ink: #15251D; --ink-2: #4A5A51; --ink-3: #6B7A71;
+  --moss: #2B8A5B; --moss-deep: #1F6B45; --forest: #163A2A; --amber: #B07D1E; --sky: #2F6FB8; --stone: #A3ADA6;
+  --glass: rgb(255 253 248 / .58); --glass-hi: rgb(255 253 248 / .74); --edge: rgb(255 255 255 / .82); --line: rgb(22 58 42 / .08);
+  --shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 -1px 0 rgb(22 58 42 / .04), 0 1px 2px rgb(22 58 42 / .05), 0 16px 36px -18px rgb(22 58 42 / .28);
+  --display: 'Satoshi', 'Geist', system-ui, sans-serif; --text: 'Geist', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+.slide { font-family: var(--text); color: var(--ink); }
+.slide::before { content: ''; position: absolute; inset: -10%; z-index: 0; pointer-events: none;
+  background: radial-gradient(34% 32% at 14% 18%, rgb(126 186 140 / .45), transparent 70%), radial-gradient(30% 34% at 88% 24%, rgb(150 196 222 / .38), transparent 70%),
+    radial-gradient(36% 30% at 72% 92%, rgb(246 206 128 / .32), transparent 70%), radial-gradient(26% 26% at 22% 84%, rgb(84 150 110 / .24), transparent 70%); }
+.slide > * { position: relative; z-index: 1; }
+.pad { position: absolute; inset: 110px 140px; display: flex; flex-direction: column; gap: 48px; }
+h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+h1 { font-size: 168px; line-height: .95; }
+h2 { font-size: 76px; line-height: 1.02; }
+p.lead { font-size: 34px; line-height: 1.4; color: var(--ink-2); margin: 0; max-width: 1240px; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 28px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+.row { display: grid; gap: 28px; }
+.c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); } .c6 { grid-template-columns: repeat(6, 1fr); }
+.card { padding: 40px 44px; }
+.card h3 { font-family: var(--display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 14px; }
+.card p, .card li { font-size: 26px; line-height: 1.45; color: var(--ink-2); margin: 0; }
+.card ul { margin: 0; padding-left: 28px; display: grid; gap: 10px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+
+/* Couverture */
+.cover .pad { justify-content: flex-end; }
+.cover .leaf { position: absolute; right: 140px; top: 120px; width: 520px; height: 520px; border-radius: 50%; display: grid; place-items: center; }
+.cover .leaf svg { width: 260px; height: 260px; }
+.cover .meta { display: flex; gap: 22px; font-size: 26px; color: var(--ink-2); }
+.cover .meta span { padding: 12px 24px; border-radius: 999px; }
+
+/* Palette */
+.sw { height: 300px; border-radius: 22px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 14px 30px -18px rgb(22 58 42 / .5); display: flex; align-items: flex-end; padding: 22px; color: #fff; font-family: var(--mono); font-size: 22px; }
+.sw.light { color: var(--ink); }
+.sw-l b { display: block; font-family: var(--display); font-size: 30px; margin: 18px 0 6px; }
+.sw-l span { font-size: 22px; color: var(--ink-2); line-height: 1.4; display: block; }
+
+/* Typographie */
+.type-big { font-family: var(--display); font-size: 220px; font-weight: 900; letter-spacing: -0.05em; line-height: .9; }
+.type-row { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); }
+.type-row small { font-size: 22px; color: var(--ink-3); font-family: var(--mono); }
+
+/* Verre : démonstration des couches */
+.layers { position: relative; height: 560px; }
+.layers .l { position: absolute; width: 520px; height: 300px; padding: 34px; font-size: 26px; }
+.layers .l b { font-family: var(--display); font-size: 32px; display: block; margin-bottom: 8px; }
+.blob { position: absolute; border-radius: 50%; filter: blur(10px); }
+
+/* Captures */
+.shot { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(22 58 42 / .55), 0 0 0 1px var(--edge); background: #fff; }
+.shot img { display: block; width: 100%; height: auto; max-height: none; }
+.phone { width: 250px; border-radius: 44px; overflow: hidden; border: 10px solid #fff; box-shadow: 0 30px 60px -30px rgb(22 58 42 / .55); }
+.phone img { display: block; width: 100%; height: auto; max-height: none; }
+.cap { font-size: 24px; color: var(--ink-2); margin-top: 18px; }
+
+/* Graphique d'exemple */
+.chartdemo svg { width: 100%; height: auto; max-height: none; }
+.legend { display: flex; gap: 30px; font-size: 24px; color: var(--ink-2); align-items: center; }
+.legend i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; margin-right: 10px; vertical-align: -2px; }
+
+/* Contrôles hors scène */
+.deck-controls { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 999px; background: rgb(255 253 248 / .8); border: 1px solid #fff; box-shadow: 0 10px 30px -14px rgb(22 58 42 / .4); font: 500 14px/1 'Geist', system-ui, sans-serif; color: #15251D; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.deck-controls button { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 6px 10px; border-radius: 999px; color: inherit; }
+.deck-controls button:hover { background: rgb(43 138 91 / .12); }
+.deck-controls button:focus-visible { outline: 2px solid #1F6B45; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .slide { transition: opacity .45s cubic-bezier(.2,.7,.2,1), visibility .45s; }
+  .slide.active .pad > * { animation: monte .6s cubic-bezier(.2,.7,.2,1) both; }
+  .slide.active .pad > *:nth-child(2) { animation-delay: .06s; } .slide.active .pad > *:nth-child(3) { animation-delay: .12s; } .slide.active .pad > *:nth-child(4) { animation-delay: .18s; }
+}
+@keyframes monte { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #FFFDF8; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="stage">
+
+  <section class="slide cover active" aria-label="Couverture">
+    <div class="leaf glass" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none"><path d="M14 52C14 30 28 14 52 12c0 24-14 38-36 40Z" fill="#2B8A5B" fill-opacity=".9"/><path d="M14 52c8-12 18-22 30-30" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pad">
+      <h1>Arbor<br />Nature</h1>
+      <p class="lead">La nouvelle direction artistique d’Arbor : du verre clair posé sur une lumière de sous-bois, pour le Web, l’ordinateur, le téléphone, Business et le site.</p>
+      <div class="meta"><span class="glass">Décembre 2026</span><span class="glass">Thème clair seulement sur le site</span><span class="glass">Arbor 4</span></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Palette">
+    <div class="pad">
+      <h2>Une palette de forêt</h2>
+      <p class="lead">Des verts de mousse pour l’action, un ambre et un bleu de ciel pour les données. Le fond reste sauge très clair, jamais blanc pur.</p>
+      <div class="row c6">
+        <div class="sw-l"><div class="sw" style="background:#163A2A">#163A2A</div><b>Forêt</b><span>Bandeaux, titres sur fond sombre</span></div>
+        <div class="sw-l"><div class="sw" style="background:#1F6B45">#1F6B45</div><b>Mousse profonde</b><span>Boutons, liens, élément actif</span></div>
+        <div class="sw-l"><div class="sw" style="background:#2B8A5B">#2B8A5B</div><b>Mousse</b><span>Graphiques : fait, maîtrisé</span></div>
+        <div class="sw-l"><div class="sw" style="background:#B07D1E">#B07D1E</div><b>Ambre</b><span>Graphiques : prévu, à revoir</span></div>
+        <div class="sw-l"><div class="sw" style="background:#2F6FB8">#2F6FB8</div><b>Ciel</b><span>Graphiques : en cours</span></div>
+        <div class="sw-l"><div class="sw light" style="background:#EEF2EA;border:1px solid #fff">#EEF2EA</div><b>Sauge</b><span>Fond de toutes les surfaces</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Typographie">
+    <div class="pad">
+      <h2>Deux familles, une mono</h2>
+      <div class="row c2" style="align-items:end">
+        <div class="type-big">Aa</div>
+        <div>
+          <div class="type-row"><small>Satoshi 700</small><span style="font-family:var(--display);font-weight:700;font-size:56px;letter-spacing:-0.03em">Ton arbre de savoir</span></div>
+          <div class="type-row"><small>Geist 400</small><span style="font-size:30px;line-height:1.45;color:var(--ink-2)">Arbor part d’un exemple, pose la bonne question et te fait réviser juste avant que tu oublies.</span></div>
+          <div class="type-row"><small>JetBrains Mono</small><span class="mono" style="font-size:28px">v3 · 3 déc. · 0/2</span></div>
+        </div>
+      </div>
+      <p class="lead">Satoshi pour les titres, avec une approche serrée. Geist pour tout le texte courant et les interfaces. La mono reste réservée aux versions, dates et compteurs.</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Le verre">
+    <div class="pad">
+      <h2>Le verre, en quatre couches</h2>
+      <div class="row c2" style="gap:80px">
+        <div class="layers">
+          <div class="blob" style="left:40px;top:40px;width:300px;height:300px;background:#7EBA8C"></div>
+          <div class="blob" style="left:340px;top:200px;width:260px;height:260px;background:#96C4DE"></div>
+          <div class="blob" style="left:180px;top:330px;width:220px;height:220px;background:#F6CE80"></div>
+          <div class="l glass" style="left:60px;top:120px"><b>Carte en verre</b>Givre, remplissage blanc chaud à 58 %, liseré clair et ombre en couches.</div>
+        </div>
+        <div class="row" style="gap:22px">
+          <div class="glass card"><h3>Givre</h3><p>Flou de 16 à 24 px et saturation de 165 %, seulement sur les barres et les panneaux de premier niveau.</p></div>
+          <div class="glass card"><h3>Liseré et ombres</h3><p>Un bord blanc à 82 %, un reflet intérieur en haut, une ombre douce teintée de forêt.</p></div>
+          <div class="glass card"><h3>Jamais deux flous empilés</h3><p>Un panneau dans un panneau reste translucide sans flou. Si la transparence réduite est demandée, tout redevient opaque.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Trois surfaces">
+    <div class="pad">
+      <h2>Trois surfaces, les mêmes jetons</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr 250px;gap:40px;align-items:start">
+        <div><div class="shot"><img src="../site/img/desk-accueil.webp" alt="Accueil d’Arbor sur ordinateur, avec la barre latérale flottante et les graphiques" /></div><p class="cap">Ordinateur : barre latérale flottante et tableau de bord.</p></div>
+        <div><div class="shot"><img src="../site/img/desk-apprendre.webp" alt="Parcours d’une notion sur ordinateur" /></div><p class="cap">Parcours : une seule action par écran.</p></div>
+        <div><div class="phone"><img src="../site/img/phone-accueil.webp" alt="Accueil d’Arbor sur téléphone" /></div><p class="cap">Téléphone : barre d’onglets flottante.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Barres latérales">
+    <div class="pad">
+      <h2>Des barres latérales qui flottent</h2>
+      <div class="row c3">
+        <div class="glass card"><h3>Position</h3><p>À 12 px des bords, toute la hauteur, 248 px de large, arrondi de 22 px. Le contenu commence 24 px plus loin.</p></div>
+        <div class="glass card"><h3>Élément actif</h3><p>Une pastille vert pâle sur toute la ligne, texte en encre. Pas de trait coloré sur le bord.</p></div>
+        <div class="glass card"><h3>Groupes</h3><p>Un libellé discret par groupe (« Espaces », « Organisation ») et l’action principale en bas, en bouton mousse.</p></div>
+      </div>
+      <p class="lead">Même règle pour l’application de bureau dès 1200 px et pour Arbor Business dès 1024 px. Le repli à 64 px reste mémorisé.</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Graphiques">
+    <div class="pad">
+      <h2>Des graphiques qui servent à décider</h2>
+      <div class="row" style="grid-template-columns:1.25fr 1fr;gap:48px;align-items:start">
+        <div class="glass card chartdemo">
+          <div class="legend" style="margin-bottom:18px"><b style="font-family:var(--display);font-size:32px;color:var(--ink);margin-right:auto">Révisions</b><span><i style="background:#2B8A5B"></i>Faites</span><span><i style="background:repeating-linear-gradient(45deg,#B07D1E 0 2px,rgb(176 125 30 / .22) 2px 6px)"></i>Prévues</span></div>
+          <svg viewBox="0 0 560 170" role="img" aria-label="Exemple : révisions faites sur 7 jours et prévues sur 7 jours">
+            <defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#B07D1E" fill-opacity=".22"/><line x1="0" y1="0" x2="0" y2="6" stroke="#B07D1E" stroke-width="2"/></pattern></defs>
+            <g stroke="rgb(22 58 42 / .1)"><line x1="28" x2="556" y1="10" y2="10"/><line x1="28" x2="556" y1="77" y2="77"/><line x1="28" x2="556" y1="144" y2="144"/></g>
+            <g font-family="Geist" font-size="11" fill="#6B7A71" text-anchor="end"><text x="22" y="14">8</text><text x="22" y="81">4</text><text x="22" y="148">0</text></g>
+            <line x1="292" x2="292" y1="10" y2="144" stroke="#4A5A51" stroke-dasharray="3 3"/>
+            <g fill="#2B8A5B"><rect x="35" y="94" width="22" height="50" rx="4"/><rect x="73" y="60" width="22" height="84" rx="4"/><rect x="110" y="110" width="22" height="34" rx="4"/><rect x="148" y="44" width="22" height="100" rx="4"/><rect x="186" y="77" width="22" height="67" rx="4"/><rect x="224" y="127" width="22" height="17" rx="4"/><rect x="262" y="60" width="22" height="84" rx="4"/></g>
+            <g fill="url(#h)" stroke="#B07D1E" stroke-width="1.5"><rect x="300" y="77" width="22" height="67" rx="4"/><rect x="338" y="110" width="22" height="34" rx="4"/><rect x="376" y="94" width="22" height="50" rx="4"/><rect x="414" y="127" width="22" height="17" rx="4"/><rect x="452" y="110" width="22" height="34" rx="4"/><rect x="490" y="127" width="22" height="17" rx="4"/><rect x="528" y="94" width="22" height="50" rx="4"/></g>
+          </svg>
+        </div>
+        <div class="glass card"><h3>Les règles suivies</h3><ul>
+          <li>La forme d’abord, la couleur ensuite.</li>
+          <li>Palette passée au validateur (vision des couleurs, contraste).</li>
+          <li>Un seul axe, barres fines aux bouts arrondis de 4 px.</li>
+          <li>Hachures sur les révisions prévues, en plus de l’ambre.</li>
+          <li>Infobulle au survol et au clavier, tableau pour les lecteurs d’écran.</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Mouvement et écriture">
+    <div class="pad">
+      <h2>Bouger peu, écrire simple</h2>
+      <div class="row c2">
+        <div class="glass card"><h3>Mouvement (GSAP)</h3><ul>
+          <li>Un écran arrive en cascade courte, dans l’ordre de lecture.</li>
+          <li>L’étape suivante d’un parcours glisse vers la gauche.</li>
+          <li>Une fenêtre se pose, un message monte du bas.</li>
+          <li>Transform et opacité seulement, 0,3 à 0,5 s, rien si le mouvement réduit est demandé.</li>
+        </ul></div>
+        <div class="glass card"><h3>Écriture (unslop)</h3><ul>
+          <li>Un titre dit ce que fait Arbor, sans slogan.</li>
+          <li>Pas de surtitre, pas de numéro décoratif, pas de flèche dans les liens.</li>
+          <li>Pas de « pas X mais Y », pas de tiret cadratin.</li>
+          <li>Une phrase, une idée.</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+<nav class="deck-controls" aria-label="Navigation de la présentation">
+  <button type="button" id="prev" aria-label="Diapositive précédente">Précédente</button>
+  <span id="count" aria-live="polite">1 / 8</span>
+  <button type="button" id="next" aria-label="Diapositive suivante">Suivante</button>
+</nav>
+<script>
+(() => {
+  const stage = document.getElementById('stage'), slides = [...stage.querySelectorAll('.slide')], count = document.getElementById('count');
+  let i = 0;
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  const go = (n) => { i = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); }); count.textContent = `${i + 1} / ${slides.length}`; };
+  addEventListener('resize', fit); fit(); go(0);
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  addEventListener('keydown', (e) => { if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(i + 1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(i - 1); } if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1); });
+  let x0 = null; addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) go(i + (d < 0 ? 1 : -1)); x0 = null; });
+})();
+</script>
+</body>
+</html>

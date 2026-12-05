@@ -66,6 +66,7 @@ function fakeAuth(opts = {}) {
   const errors = [];
   async function open({ scheme = 'light', viewport = { width: 390, height: 844 }, desktop = false, auth = fakeAuth(), hash = '', motion = 'reduce' } = {}) {
     const ctx = await browser.newContext(desktop ? { viewport: { width: 1280, height: 860 }, serviceWorkers: 'block', reducedMotion: 'reduce' } : { viewport, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: motion, colorScheme: scheme });
+    await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // la présentation a sa propre suite (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(`${SB}/**`, (route) => route.fulfill(auth.handle(route.request())));
