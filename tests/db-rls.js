@@ -712,6 +712,17 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('SY13 suppression du compte : ses données synchronisées partent avec lui', psql(`delete from auth.users where id = '${tmp}';`).ok && asService(`select count(*) from public.learning_sync where user_id = '${tmp}';`).out === '0');
 }
 
+// ---------- 017 : offre de chaque personne (quotas par offre, B-02) ----------
+{
+  const m17 = psql(file('supabase/migrations/017_entitlements.sql'));
+  check('EN0 la migration 017 s’applique et peut être rejouée', m17.ok && psql(file('supabase/migrations/017_entitlements.sql')).ok, m17.err.slice(0, 300));
+  check('EN1 une personne ne peut pas s’accorder une offre elle-même', !as(bob, `insert into public.entitlements (user_id, plan) values ('${bob.id}', 'plus');`).ok);
+  asService(`insert into public.entitlements (user_id, plan, source, note) values ('${bob.id}', 'plus', 'manuel', 'pilote');`);
+  check('EN2 le service accorde une offre ; la personne la lit, les autres non', as(bob, 'select plan from public.entitlements;').out === 'plus' && as(carla, 'select count(*) from public.entitlements;').out === '0');
+  check('EN3 ni modification ni suppression par la personne', !as(bob, `update public.entitlements set valid_until = null;`).ok && as(bob, 'delete from public.entitlements returning 1;').out === '' && asService(`select count(*) from public.entitlements where user_id = '${bob.id}';`).out === '1');
+  check('EN4 offre inconnue refusée (seule « plus » existe ; « free » = pas de ligne)', !asService(`insert into public.entitlements (user_id, plan) values ('${carla.id}', 'or');`).ok);
+}
+
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------
 check('T1 le journal des appels accepte les nouvelles tâches de génération', psql(`insert into public.ai_calls (user_id, mode, model) values ('${bob.id}', 'enrichir', 'm');`).ok);
 check('T2 un utilisateur ne lit pas les compteurs des autres', as(carla, 'select count(*) from public.ai_calls;').out === '0' && as(bob, 'select count(*) from public.ai_calls;').out === '2');

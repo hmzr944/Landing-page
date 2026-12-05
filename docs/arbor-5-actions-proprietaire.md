@@ -28,13 +28,17 @@ doit répondre `tauri://localhost`.
 ## 2. G-02 · Migrations, dans l'ordre
 
 Appliquer seulement celles qui manquent, **dans cet ordre** : `012_transmission.sql` → `013_access.sql` →
-`014_account_deletion.sql` → `015_account_deletion_owners.sql`.
+`014_account_deletion.sql` → `015_account_deletion_owners.sql` → `016_learning_sync.sql` → `017_entitlements.sql`.
 Toutes sont rejouables (`if not exists`, `create or replace`) et aucune ne supprime de données.
 
 - 014 : les références facultatives vers un compte passent en « on delete set null » ; RLS sur `arbor_private.pass_attempts`.
 - 015 : auteur d'une transmission, téléverseur d'un document, créateur d'une invitation, d'une règle d'accès ou d'un pass
   deviennent facultatifs (« on delete set null ») ; ajoute `transfer_ownership` et `account_deletion_prepare`
   (exécutable par le service seulement). `organizations.created_by` reste obligatoire.
+
+- 016 : synchronisation Learning entre appareils (`learning_sync`, `sync_push`, `sync_pull`, `sync_forget`), opt-in ;
+  voir `docs/sync-learning.md`. Sans elle, l'activation de la synchro échoue proprement (rien n'est perdu).
+- 017 : table `entitlements` (offre « plus » accordée par le service seulement). Seule, elle ne change rien.
 
 Avec la CLI : `supabase db push`. Sinon : coller chaque fichier dans l'éditeur SQL, un par un, dans l'ordre.
 
@@ -50,9 +54,19 @@ qui n'existe pas dans `org_role` : toute demande de suppression de compte échou
 ## 4. Contrôle rapide après déploiement
 
 1. Compte de test Learning seul → Mon compte → taper SUPPRIMER → « Compte supprimé ».
-2. Compte de test qui a créé une organisation, seul administrateur → message « Nomme d'abord une autre personne administrateur… ».
+2. Compte de test qui a créé une organisation, seul administrateur → message « Tu es propriétaire d'une organisation… Nomme d'abord une autre personne administrateur… ».
 3. Même compte après avoir nommé un second administrateur → suppression acceptée ; l'organisation reste, le journal
    d'audit montre « organisation.propriete_transferee ».
+
+## 5. Quotas par offre (B-02) : seulement quand tu le décides
+
+Rien n'est vendu ni payé par ce code, et aucun prix ni aucune offre n'a été modifié. Pour donner plus de quotas à une
+personne (pilote, essai) :
+
+1. fixer les quotas « plus » : `supabase secrets set PLUS_TUTOR_MONTHLY_LIMIT=… PLUS_GEN_MONTHLY_LIMIT=… PLUS_ORG_MONTHLY_LIMIT=…`
+   (une valeur absente ou inférieure à la limite gratuite est ignorée : on ne peut pas réduire les quotas par erreur) ;
+2. accorder l'offre : `insert into public.entitlements (user_id, plan, source, valid_until, note) values ('<id>', 'plus', 'essai', now() + interval '30 days', 'pilote');`
+3. vérifier : la tâche `usage` de la fonction `tutor` renvoie `plan: "plus"` et les nouvelles limites.
 
 ## Ce qui reste une décision de ta part
 

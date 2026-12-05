@@ -7,6 +7,9 @@
 //   TUTOR_MONTHLY_LIMIT    nombre d'échanges par utilisateur et par mois (par défaut 60)
 //   GEN_MONTHLY_LIMIT      générations de contenu par utilisateur et par mois (par défaut 150)
 //   ORG_MONTHLY_LIMIT      appels de l'espace professionnel par utilisateur et par mois (par défaut 400)
+//   PLUS_TUTOR_MONTHLY_LIMIT, PLUS_GEN_MONTHLY_LIMIT, PLUS_ORG_MONTHLY_LIMIT
+//                          quotas de l'offre « plus » (table entitlements, migration 017). Absents : mêmes quotas que
+//                          l'offre gratuite. Aucune offre n'est vendue ni payée par ce code.
 //   TUTOR_ORIGINS          origines autorisées, séparées par des virgules (par défaut : site GitHub Pages + Desktop Tauri)
 //   SITE_URL               adresse de l'app, pour les liens envoyés par e-mail (par défaut le site GitHub Pages)
 //   BREVO_API_KEY          facultatif : envoi des invitations par e-mail (Brevo, offre gratuite) ; sans elle, on partage le lien
@@ -41,6 +44,12 @@ export const deps: Deps = {
   limit: Number(env("TUTOR_MONTHLY_LIMIT", "60")),
   genLimit: Number(env("GEN_MONTHLY_LIMIT", "150")),
   orgLimit: Number(env("ORG_MONTHLY_LIMIT", "400")),
+  plusLimits: { limit: Number(env("PLUS_TUTOR_MONTHLY_LIMIT", "0")), genLimit: Number(env("PLUS_GEN_MONTHLY_LIMIT", "0")), orgLimit: Number(env("PLUS_ORG_MONTHLY_LIMIT", "0")) },
+  async planOf(userId) {
+    const { data, error } = await admin.from("entitlements").select("plan,valid_until").eq("user_id", userId).maybeSingle();
+    if (error || !data) return "free";
+    return data.plan === "plus" && (!data.valid_until || new Date(data.valid_until) > new Date()) ? "plus" : "free";
+  },
   // Espace professionnel : accès à la base avec la clé serveur. Chaque fonction ne touche que l'organisation demandée,
   // après vérification du rôle de la personne (org.ts).
   db: {
