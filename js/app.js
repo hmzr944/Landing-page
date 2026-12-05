@@ -18,7 +18,7 @@
   const pretestSeen = new Set(); // parties dont on a déjà révélé les points clés pendant cette visite
 
   let trophyTimer = null;
-  const save = () => { Store.save(state); clearTimeout(trophyTimer); trophyTimer = setTimeout(checkTrophies, 700); };
+  const save = () => { Store.save(state); clearTimeout(trophyTimer); trophyTimer = setTimeout(checkTrophies, 700); if (window.Sync) Sync.touched(); };
   const count = (k, n = 1) => { state.stats.counters = state.stats.counters || {}; state.stats.counters[k] = (state.stats.counters[k] || 0) + n; };
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let popId = null; // partie qui vient d'être maîtrisée : sa pastille fait un petit « pop »
@@ -2707,6 +2707,7 @@
           <legend>Compte</legend>
           <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit pour apprendre seul. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
           ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>
+          ${window.Sync ? '<div class="sync-box" id="syncBox"></div>' : ''}
           <details class="acct-del"><summary>Supprimer mon compte</summary>
             <p class="hint">Le compte, ton historique d’échanges avec Pousse et tes appartenances aux équipes sont supprimés du serveur. C’est définitif. Les cours gardés sur cet appareil restent ici. Télécharge une sauvegarde pour les garder ailleurs.</p>
             <label for="acctDelOk">Écris SUPPRIMER pour confirmer</label>
@@ -2773,10 +2774,11 @@
           delB.disabled = true; const msg = $('#acctDelMsg', el); msg.textContent = 'Suppression en cours…';
           const r = await Tutor.deleteAccount();
           if (r === 'ok') { try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Compte supprimé. Tes cours restent sur cet appareil.', 'success'); render(view); return; }
-          msg.textContent = { owner: 'Tu es la seule personne à administrer une organisation que tu as créée. Nomme d’abord une autre personne « administrateur » (Organisation → Équipe → rôle) : la propriété lui sera transmise, puis recommence. Rien n’a été effacé.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
+          msg.textContent = { owner: 'Tu es propriétaire d’une organisation dont tu es la seule personne à l’administrer. Nomme d’abord une autre personne « administrateur » (Organisation → Équipe → rôle) : la propriété lui sera transmise, puis recommence. Rien n’a été effacé.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
           delB.disabled = false;
         };
       }
+      const sb = $('#syncBox', el); if (sb) Sync.panel(sb, { ic, esc, toast: (m, k) => FX.toast(m, k), download: downloadText });
       const out = $('#acctOut', el); if (out) out.onclick = () => { Tutor.signOut(); try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Déconnecté', 'success'); };
       const oc = $('#orgCreate', el); if (oc) oc.onclick = () => Org.createModal(orgDeps());
       $$('[data-close-modal]', el).forEach((a) => { a.addEventListener('click', () => closeModal()); });
@@ -3438,6 +3440,9 @@
     b.querySelector('button').onclick = () => kind === 'blocked' ? downloadText(localStorage.getItem('arbor:v1') || '', 'arbor-donnees-illisibles.json') : exportBackup();
   }
   Store.onError(saveAlert);
+  // Synchronisation entre appareils (opt-in, js/sync.js) : ne redessine pas un exercice en cours
+  if (window.Sync) Sync.start({ state: () => state, save: () => { Store.save(state); Store.flush(); }, skip: untouchedDemo,
+    applied: () => { if (!document.querySelector('.learn-stage, .study-card, .modal-backdrop:not([hidden])')) render(view); } });
   const isDesktop = () => matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
   // Premier lancement : rien d'utilisé sur cet appareil (seul le sujet de découverte, intact)
   const freshStart = () => !!window.Onboarding && !state.profile && !(window.Journey && Journey.get().studentDone) && Store.status.load === 'ok' && state.subjects.every(untouchedDemo);

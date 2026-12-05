@@ -5273,10 +5273,18 @@ html[data-theme='light'] { --text-3: #56645B !important; --amber: #8A5A0B !impor
 @media (max-width: 900px) { html:not(.in-org) .toasts { bottom: calc(104px + env(safe-area-inset-bottom)); } }
 .btn.big { text-wrap: balance; }
 /* Suppression du compte (D-01) : repliée par défaut, en rouge discret. */
-.acct-del { margin-top: var(--s3); } .acct-del summary { cursor: pointer; color: var(--danger); font-size: var(--t-sm); min-height: 24px; }
-.acct-del[open] summary { margin-bottom: var(--s2); }
+.acct-del, .sync-forget { margin-top: var(--s3); } .acct-del summary, .sync-forget summary { cursor: pointer; color: var(--danger); font-size: var(--t-sm); min-height: 24px; }
+.acct-del[open] summary, .sync-forget[open] summary { margin-bottom: var(--s2); }
 /* Étiquette ambre « À revalider » (Business, équipe) : texte plus sombre sur son fond teinté. */
 @media (prefers-color-scheme: light) { html:not([data-theme='dark']) .tb-tag.warn { color: #6E4706; } }
 html[data-theme='light'] .tb-tag.warn { color: #6E4706; }
 
 /* ==================================================
+/* ---------- Synchronisation entre appareils (js/sync.js) : réglages → Compte ---------- */
+.sync-box { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.sync-title { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1); font-size: var(--t-sm); }
+.sync-state[data-phase="syncing"] { color: var(--accent-ink); }
+.sync-state[data-phase="error"], .sync-state[data-phase="auth"] { color: var(--danger); }
+.sync-note { margin: var(--s2) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface-2); font-size: var(--t-sm); }
+.sync-note p { margin: 0 0 var(--s1); } .sync-note ul { margin: 0; padding-left: 1.2em; }
+.sync-del { align-items: center; flex-wrap: wrap; } .sync-del span { flex: 1 1 10rem; font-weight: 600; }
