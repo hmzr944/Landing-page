@@ -110,6 +110,28 @@ Pas fait dans ce passage : mode Focus en Flip, raccourcis clavier supplémentair
 déjà), balayage des cartes de révision sur téléphone au-delà du geste « Noter » existant, frise hebdomadaire mobile
 dédiée (la semaine en frise de l'accueil téléphone existe), version iPhone native.
 
+## Accueil v3 : on le manipule (6 décembre 2026, troisième passage)
+Demande : rendu moderne en glassmorphism, interactions et animations originales, 3D, motion design, style très espacé,
+« pas que du défilement », inspiré de Mobbin. Références Mobbin consultées : Grok (grand titre, faisceau de lumière),
+Ghost (objet sur un horizon lumineux), Spline (« drag the cube »), Zaro (invite centrale et suggestions), Phantom
+(cartes de verre aux objets flottants), sweetgreen et Framer (cartes qui se retournent ou s'ouvrent), Quizlet et
+CapWords (carte de révision à glisser).
+- **Hero** : la lumière suit le pointeur ; l'arbre de savoir 3D (exemple illustratif) pousse une fois puis se fait
+  tourner à la main (glisser, élan amorti qui s'arrête, flèches du clavier) ; survol = nom et état d'une feuille ;
+  invite en verre « Que veux-tu apprendre ? » avec trois suggestions qui s'écrivent au clic : valider ouvre Arbor Web
+  sur Explorer avec la question déjà remplie (`#/explorer/<question>`, seul ajout dans l'app : `js/spaces.js`).
+  Boutons aimantés (quelques pixels vers le pointeur).
+- **« Une révision dure dix secondes »** : trois cartes d'exemple ; clic = retourner, glisser à droite = « Je savais »,
+  à gauche = « À revoir » (la carte se teinte selon le côté), boutons et flèches du clavier ; bilan à la fin. Rien
+  n'est enregistré, c'est écrit.
+- **Bento de verre** : trois cartes sombres (forêt, aurore, braise) ; au pointeur, la carte s'incline et ses étiquettes
+  de verre flottent à des profondeurs différentes.
+- **États** : trois cartes qui se retournent (maîtrisée, fragile, à découvrir) avec la règle réelle de `js/mastery.js`.
+- Couleurs 60 / 30 / 10 : crème et forêt, la sève réservée aux actions et aux états.
+- Aucune boucle ; mouvement réduit : arbre déjà grand, aucune inclinaison ni flottement, cartes sans trajectoire.
+- Tests : `tests/site-home.js` V1 à V8 (tourner l'arbre, suggestion, invite vers Explorer, retourner et glisser la carte,
+  bilan, carte d'état, console).
+
 ## Vérifié, et ce qui ne l'est pas
 - Vérifié : suite de tests du dépôt, `tests/surfaces.js`, captures 1440, 1200, 1920 et 390 px, clair et sombre,
   mouvement réduit, contraste élevé, WebGL logiciel (swiftshader) pour la 3D.

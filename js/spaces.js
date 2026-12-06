@@ -38,11 +38,11 @@
   const allNotions = (state) => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => ({ ...x, s })));
 
   /* ---------- Explorer : commencer un nouveau domaine ---------- */
-  function explorer(app, state) {
+  function explorer(app, state, prefill = '') {
     const subs = state.subjects;
     app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection : choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
       <form class="ex-start" id="exStart">
-        <label class="ex-q"><span>Un sujet, une question ou un objectif</span><input class="input" name="q" required maxlength="200" placeholder="Les fractions · Pourquoi le ciel est bleu ? · Apprendre les boucles en Python" autocomplete="off" /></label>
+        <label class="ex-q"><span>Un sujet, une question ou un objectif</span><input class="input" name="q" required maxlength="200" value="${d.esc(String(prefill || '').slice(0, 200))}" placeholder="Les fractions · Pourquoi le ciel est bleu ? · Apprendre les boucles en Python" autocomplete="off" /></label>
         <label><span>Ton niveau</span><select class="input" name="niveau"><option value="debutant">Je découvre</option><option value="intermediaire">J’ai des bases</option><option value="avance">Je veux approfondir</option></select></label>
         <label><span>Ton intention</span><select class="input" name="intention"><option value="comprendre">Comprendre vraiment</option><option value="examen">Réussir un examen</option><option value="pratique">M’en servir au travail</option><option value="curiosite">Par curiosité</option></select></label>
         <button class="btn">${d.ic('sparkle')}Commencer</button>

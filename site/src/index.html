@@ -1,17 +1,86 @@
 <!-- {"title": "Arbor · Il t’apprend n’importe quel sujet, pour de vrai", "desc": "Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage."} -->
     <link rel="stylesheet" href="home.css" />
-    <section class="h2-hero" data-nav="dark">
-      <div class="h2-glow" aria-hidden="true"></div>
-      <div class="wrap h2-hero-in">
+    <section class="h2-hero v3-hero" data-nav="dark">
+      <div class="v3-beam" aria-hidden="true"></div>
+      <div class="v3-horizon" aria-hidden="true"></div>
+      <div class="wrap h2-hero-in v3-hero-in">
         <div class="h2-copy">
+          <p class="v3-pill"><i class="ph ph-cube" aria-hidden="true"></i>Nouveau · ton arbre de savoir en 3D</p>
           <h1>Apprends n’importe quoi. <span class="h2-accent">Garde-le.</span></h1>
           <p class="h2-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier. Il te dit aussi quand tu crois savoir à tort.</p>
-          <div class="h2-btns">
-            <a class="btn lg h2-primary" href="{{app}}">Commencer sur le Web</a>
-            <a class="btn lg h2-ghost" href="telecharger.html">Windows et macOS</a>
+          <form class="v3-ask" id="v3Ask" action="../index.html" data-app="{{app}}">
+            <label class="v3-sr" for="v3Q">Que veux-tu apprendre ?</label>
+            <i class="ph ph-sparkle" aria-hidden="true"></i>
+            <input id="v3Q" name="q" maxlength="200" autocomplete="off" placeholder="Que veux-tu apprendre ?" />
+            <button class="v3-go" type="submit" aria-label="Commencer avec ce sujet"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <div class="v3-chips" role="group" aria-label="Exemples de sujets">
+            <button type="button" data-q="Pourquoi le Japon a-t-il des volcans ?">Pourquoi le Japon a-t-il des volcans ?</button>
+            <button type="button" data-q="Les fractions">Les fractions</button>
+            <button type="button" data-q="Les boucles en Python">Les boucles en Python</button>
+          </div>
+          <div class="h2-btns v3-btns">
+            <a class="btn lg h2-primary" data-magnet href="{{app}}">Commencer sur le Web</a>
+            <a class="btn lg h2-ghost" data-magnet href="telecharger.html">Windows et macOS</a>
           </div>
         </div>
-        <div class="h2-sprite" id="hSprite" role="img" aria-label="Une tranche de bois et ses cernes ; la pousse du logo Arbor sort du cœur"></div>
+        <div class="v3-stage">
+          <div class="t3 v3-tree" role="img" aria-label="Exemple d’arbre de savoir en biologie, à faire tourner : trois chapitres, des feuilles vertes pour les notions maîtrisées, ambrées pour les fragiles, des bourgeons pâles pour celles à découvrir.">
+            <img class="t3-poster" src="img/tree_poster.webp" width="1760" height="1520" decoding="async" fetchpriority="high" alt="" />
+            <div class="t3-tip" aria-hidden="true"><b></b><span></span></div>
+            <p class="v3-hint" aria-hidden="true"><i class="ph ph-hand-grabbing"></i>Fais-le tourner</p>
+          </div>
+          <div class="t3-keys v3-keys" role="group" aria-label="Mettre en avant un état">
+            <button type="button" class="t3-k" data-s="m" aria-pressed="false"><i></i>Maîtrisée</button>
+            <button type="button" class="t3-k" data-s="f" aria-pressed="false"><i></i>Fragile</button>
+            <button type="button" class="t3-k" data-s="d" aria-pressed="false"><i></i>À découvrir</button>
+          </div>
+          <p class="t3-note v3-note">Exemple illustratif. Dans l’app, l’arbre pousse à partir de tes propres notions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="v3-try" id="essai" aria-labelledby="essaiT">
+      <div class="wrap v3-try-in">
+        <div class="v3-try-copy">
+          <p class="v3-kicker">Essaie, ici</p>
+          <h2 id="essaiT">Une révision dure dix secondes</h2>
+          <p>Retourne la carte, réponds de mémoire, puis glisse-la : à droite si tu savais, à gauche si c’est à revoir. Arbor la remet avant que tu l’oublies.</p>
+          <p class="v3-small">Exemple sur cette page : rien n’est enregistré.</p>
+        </div>
+        <div class="v3-deck" id="v3Deck">
+          <div class="v3-cards" aria-live="polite">
+            <article class="v3-card" data-k="0"><p class="v3-q">Pourquoi le Japon a-t-il des volcans ?</p><p class="v3-a">La plaque pacifique plonge sous la plaque eurasienne. En profondeur, elle fond et le magma remonte.</p></article>
+            <article class="v3-card" data-k="1"><p class="v3-q">Qu’est-ce qu’une zone de subduction ?</p><p class="v3-a">L’endroit où une plaque océanique, plus dense, s’enfonce sous une autre plaque.</p></article>
+            <article class="v3-card" data-k="2"><p class="v3-q">Pourquoi les Andes ont-elles des volcans ?</p><p class="v3-a">La plaque de Nazca plonge sous la plaque sud-américaine : le même mécanisme qu’au Japon.</p></article>
+          </div>
+          <div class="v3-done" hidden><b></b><span>Les cartes à revoir reviennent bientôt, avant l’oubli ; celles que tu savais, plus tard.</span><button type="button" class="v3-again">Recommencer</button></div>
+          <div class="v3-acts">
+            <button type="button" class="v3-no" data-g="0"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>À revoir</button>
+            <button type="button" class="v3-flip"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Retourner</button>
+            <button type="button" class="v3-yes" data-g="1"><i class="ph ph-check" aria-hidden="true"></i>Je savais</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="v3-bento" id="bento" aria-labelledby="bentoT">
+      <div class="wrap">
+        <div class="v3-bento-h"><p class="v3-kicker">Ce qu’Arbor fait pour toi</p><h2 id="bentoT">Trois gestes, du document au souvenir</h2></div>
+        <div class="v3-grid">
+          <article class="v3-tile t-doc" data-depth>
+            <h3>Un document devient un cours</h3><p>Un PDF, une photo de tes notes : Arbor en tire les notions, chapitre par chapitre.</p>
+            <div class="v3-float" aria-hidden="true"><span class="fl f1" data-d="18"><i class="ph ph-file-pdf"></i>cours.pdf</span><span class="fl f2" data-d="34"><i class="ph ph-tree-structure"></i>Notions trouvées</span><span class="fl f3" data-d="26"><i class="ph ph-leaf"></i>Chapitre 1</span></div>
+          </article>
+          <article class="v3-tile t-time" data-depth>
+            <h3>Il revient avant l’oubli</h3><p>Chaque notion revient au bon moment, et l’intervalle s’allonge quand tu réussis.</p>
+            <div class="v3-float" aria-hidden="true"><span class="fl ring" data-d="30"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="arc" cx="20" cy="20" r="16"/></svg>À revoir demain</span><span class="fl f2" data-d="16"><i class="ph ph-calendar-check"></i>Puis dans une semaine</span></div>
+          </article>
+          <article class="v3-tile t-ember" data-depth>
+            <h3>Il repère les fausses certitudes</h3><p>Une réponse fausse donnée avec assurance s’allume en braise, avec l’extrait qui la corrige.</p>
+            <div class="v3-float" aria-hidden="true"><span class="fl ember" data-d="32"><i class="ph ph-fire"></i>Sûr·e, mais faux</span><span class="fl f3" data-d="20"><i class="ph ph-quotes"></i>L’extrait qui corrige</span></div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -149,23 +218,13 @@
       </div>
     </section>
 
-    <section class="sec forest h2-tree" id="arbre">
-      <div class="wrap tree-sec">
-        <div class="t3" role="img" aria-label="Exemple d’arbre de savoir en biologie : trois chapitres (la cellule, écologie, génétique), des feuilles pour les notions maîtrisées, ambrées pour les fragiles, des bourgeons fermés pour celles à découvrir.">
-          <img class="t3-poster" src="img/tree_poster.webp" width="1760" height="1520" loading="lazy" decoding="async" alt="" />
-          <div class="t3-tip" aria-hidden="true"><b></b><span></span></div>
-        </div>
-        <div>
-          <div class="sec-h" style="margin-bottom:0">
-            <h2>Ton arbre de savoir</h2>
-            <p>Chaque branche est un chapitre, chaque feuille une notion. Elle ne s’ouvre que quand tu as prouvé que tu la maîtrises : rien ne se coche à la main. Survole l’arbre, tourne autour, ou choisis un état.</p>
-          </div>
-          <div class="t3-keys" role="group" aria-label="Mettre en avant un état">
-            <button type="button" class="t3-k" data-s="m" aria-pressed="false"><i></i>Maîtrisée, preuves à l’appui</button>
-            <button type="button" class="t3-k" data-s="f" aria-pressed="false"><i></i>Fragile, elle revient bientôt</button>
-            <button type="button" class="t3-k" data-s="d" aria-pressed="false"><i></i>À découvrir</button>
-          </div>
-          <p class="t3-note">Exemple illustratif. Dans l’app, l’arbre est construit à partir de tes propres notions.</p>
+    <section class="sec v3-states" id="arbre" aria-labelledby="arbreT">
+      <div class="wrap">
+        <div class="sec-h c"><h2 id="arbreT">Une feuille ne s’ouvre qu’avec des preuves</h2><p>Rien ne se coche à la main. Retourne une carte pour voir comment Arbor décide.</p></div>
+        <div class="v3-flips">
+          <button type="button" class="v3-fc s-m" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>Maîtrisée</b><small>Retourner</small></span><span class="fc-b"><b>Maîtrisée</b>Tu la retrouves de mémoire dans la durée, et tu l’as appliquée puis transposée ailleurs, par des réponses rédigées, sur au moins deux jours.</span></span></button>
+          <button type="button" class="v3-fc s-f" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>Fragile</b><small>Retourner</small></span><span class="fc-b"><b>Fragile</b>Une erreur récente, une fausse certitude ou un souvenir qui s’efface. Elle revient dans tes prochaines révisions.</span></span></button>
+          <button type="button" class="v3-fc s-d" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>À découvrir</b><small>Retourner</small></span><span class="fc-b"><b>À découvrir</b>Pas encore étudiée. Elle reste en bourgeon jusqu’à ta première leçon.</span></span></button>
         </div>
       </div>
     </section>

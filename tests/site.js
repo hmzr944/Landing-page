@@ -126,7 +126,7 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const q = await rm.newPage();
     await q.goto(BASE + 'site/index.html'); await q.waitForTimeout(300);
-    const t = await q.evaluate(() => ({ box: !!document.querySelector('.h2-tree .t3'), poster: !!document.querySelector('.t3-poster'), keys: document.querySelectorAll('.t3-k').length }));
+    const t = await q.evaluate(() => ({ box: !!document.querySelector('.v3-hero .t3'), poster: !!document.querySelector('.t3-poster'), keys: document.querySelectorAll('.t3-k').length }));
     check('W21 arbre de savoir (3D) : boîte, image de repli sans WebGL, trois états à mettre en avant', t.box && t.poster && t.keys === 3, JSON.stringify(t));
     await rm.close();
     const css = fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
