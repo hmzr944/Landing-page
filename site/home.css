@@ -109,3 +109,38 @@
   .h2-caps { transform: none; }
   @media (max-width: 900px) { .h2-caps, .h2-caps.on { transform: translateX(-50%) !important; } }
 }
+
+/* ---------- Navigation flottante : le hero laisse sa place ---------- */
+.h2-hero-in { padding-top: 112px; }
+@media (max-width: 900px) { .h2-hero-in { padding-top: 96px; } }
+
+/* ---------- Ton arbre de savoir (3D, exemple) ---------- */
+.h2-tree .tree-sec { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.t3 { position: relative; aspect-ratio: 1 / 1; max-height: 640px; width: 100%; border-radius: 28px; overflow: hidden; touch-action: pan-y;
+  background: radial-gradient(70% 60% at 50% 70%, rgb(76 215 135 / .12), transparent 70%), rgb(255 255 255 / .03);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 0 0 1px rgb(255 255 255 / .06); }
+.t3 canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; }
+.t3-poster { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.t3.gl .t3-poster { display: none; }
+.t3-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; display: grid; gap: 2px; min-width: 160px; padding: 10px 14px; border-radius: 16px;
+  margin: -64px 0 0 12px; opacity: 0; transition: opacity 160ms var(--ease-out);
+  background: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .03)), rgb(6 37 28 / .6);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px rgb(255 255 255 / .1), 0 18px 40px -20px rgb(0 0 0 / .5); }
+.t3-tip.on { opacity: 1; }
+.t3-tip b { color: #F4F1EA; font-size: .95rem; } .t3-tip span { color: rgb(244 241 234 / .72); font-size: .82rem; }
+.t3-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.t3-k { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 500 .9rem var(--font); color: #F4F1EA; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+  transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out); }
+.t3-k:active { transform: scale(.97); }
+.t3-k[aria-pressed="true"] { background: rgb(76 215 135 / .2); box-shadow: inset 0 0 0 1px rgb(76 215 135 / .5); }
+.t3-k i { width: 10px; height: 10px; border-radius: 50%; }
+.t3-k[data-s="m"] i { background: #4CD787; } .t3-k[data-s="f"] i { background: #E0A43A; } .t3-k[data-s="d"] i { background: #CFE3D8; }
+.t3-note { margin-top: 16px; font-size: .85rem; color: rgb(244 241 234 / .56) !important; }
+@media (hover: hover) and (pointer: fine) { .t3-k:hover { background: rgb(255 255 255 / .12); } }
+@media (max-width: 900px) { .h2-tree .tree-sec { grid-template-columns: 1fr; } .t3 { max-height: 460px; } }
+
+/* ---------- Hero : la tranche suit un peu le pointeur ---------- */
+.h2-sprite { transition: transform 600ms var(--ease-out); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .h2-sprite { transition: none; transform: none !important; } }

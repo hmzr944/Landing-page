@@ -1,0 +1,136 @@
+/* =========================================================================================
+   ARBOR · SITE v2 (directions validées le 6 décembre 2026), chargé après site.css sur TOUTES les pages.
+   Forêt #06251C · sève #4CD787 · bois #D9BC8C · crème #F4F1EA · encre #13201A.
+   Verre : g1 fumé (navigation, menus, légendes) · voile (modules d'ambiance) · dépoli dense 94 % (contenu, cartes)
+   · opaque (lecture longue : documentation). Halos fixes, aucune boucle. Mouvement réduit et contraste élevé respectés.
+   ========================================================================================= */
+:root {
+  --bg: #F4F1EA; --surface: #FFFEFB; --fill: rgb(19 32 26 / .06);
+  --ink: #13201A; --ink-2: #4A5A52; --ink-3: #6B7A72; --line: rgb(19 32 26 / .09);
+  --forest: #06251C; --forest-ink: #F4F1EA; --forest-ink-2: rgb(244 241 234 / .74); --forest-line: rgb(255 255 255 / .12);
+  --accent: #17874D; --accent-on-forest: #4CD787; --accent-soft: rgb(23 135 77 / .10);
+  --sap: #4CD787; --wood: #D9BC8C; --ember: #E8643A; --aurora: #9CD7C8;
+  --r-panel: 24px;
+  --dense: rgb(255 254 251 / .94);
+  --dense-edge: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 0 0 1px rgb(19 32 26 / .06);
+  --shadow: 0 1px 2px rgb(6 37 28 / .05), 0 18px 40px -22px rgb(6 37 28 / .28);
+  --shadow-lg: 0 2px 6px rgb(6 37 28 / .06), 0 48px 90px -36px rgb(6 37 28 / .45);
+  --g1-bg: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .03)), rgb(6 37 28 / .58);
+  --g1-blur: blur(28px) saturate(180%);
+  --g1-edge: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px rgb(255 255 255 / .1);
+  --font-display: 'Satoshi', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+body { background: var(--bg); color: var(--ink); }
+::selection { background: rgb(76 215 135 / .3); }
+
+/* ---------- Navigation : îlot de verre fumé, flottant ---------- */
+.s-top { position: fixed; inset: 12px 0 auto; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.s-top .wrap { pointer-events: auto; width: calc(100% - 24px); max-width: 1180px; height: 56px; padding: 0 8px 0 18px; border-radius: 999px;
+  background: var(--g1-bg); -webkit-backdrop-filter: var(--g1-blur); backdrop-filter: var(--g1-blur);
+  box-shadow: var(--g1-edge), 0 18px 40px -20px rgb(0 0 0 / .45); }
+.s-top .s-brand, .s-top .s-brand span { color: var(--forest-ink); }
+.s-nav a { color: rgb(244 241 234 / .74); }
+.s-nav a:hover { color: var(--forest-ink); background: rgb(255 255 255 / .06); }
+.s-nav a[aria-current] { color: var(--forest-ink); background: rgb(255 255 255 / .12); }
+.s-cta .btn.primary { background: var(--sap); color: #06251C; }
+.s-menu { background: rgb(255 255 255 / .1); color: var(--forest-ink); }
+main#contenu { display: block; }
+@media (max-width: 900px) {
+  .s-top .wrap { padding: 0 6px 0 14px; }
+  .s-top.open .s-nav { inset: 64px 12px auto; border-radius: 24px; padding: 8px; background: var(--g1-bg); -webkit-backdrop-filter: var(--g1-blur); backdrop-filter: var(--g1-blur); box-shadow: var(--g1-edge), 0 24px 48px -20px rgb(0 0 0 / .5); }
+  .s-top.open .s-nav a { color: var(--forest-ink); }
+  .s-top.open .s-cta { display: flex; position: absolute; inset: auto 12px auto; top: calc(64px + var(--menu-h, 0px)); }
+}
+.s-progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; background: var(--sap); transform-origin: left; pointer-events: none; }
+
+/* ---------- Boutons ---------- */
+.btn.primary { background: #0F5A3A; color: #F4F1EA; }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover { background: #0B4A30; } }
+.btn.ghost { background: rgb(19 32 26 / .06); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(19 32 26 / .08); }
+.btn { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.btn:active { transform: scale(.97); }
+
+/* ---------- Bandeaux forêt et aurore (ouverture de chaque page) ---------- */
+.hero, section.m-hero, .doc-band, .h2-hero {
+  position: relative; isolation: isolate; color: var(--forest-ink);
+  background:
+    radial-gradient(60% 70% at 12% 0%, rgb(76 215 135 / .22), transparent 70%),
+    radial-gradient(50% 60% at 88% 10%, rgb(156 215 200 / .16), transparent 70%),
+    radial-gradient(70% 60% at 70% 110%, rgb(255 176 32 / .10), transparent 70%),
+    linear-gradient(180deg, #0B3B2E 0%, #06251C 100%);
+}
+.hero { padding: 132px 0 72px; }
+.hero h1, section.m-hero h1, .doc-band h1 { color: var(--forest-ink); }
+.hero .lead, section.m-hero .lead, .doc-band p { color: var(--forest-ink-2); }
+.hero .note { color: rgb(244 241 234 / .6); }
+.hero .btn.primary, section.m-hero .btn.primary { background: var(--sap); color: #06251C; }
+.hero .btn.ghost, section.m-hero .btn.ghost { background: rgb(255 255 255 / .08); color: var(--forest-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.hero a:not(.btn), section.m-hero a:not(.btn) { color: var(--sap); }
+.hero .stage { margin-top: 48px; }
+.hero .stage + * { margin-top: 0; }
+.stage-floor { display: none; }
+/* Mobile : la section est une .wrap ; le fond déborde sur toute la largeur sans changer la mise en page */
+section.m-hero { box-shadow: 0 0 0 100vmax #06251C; clip-path: inset(0 -100vmax); padding-top: 132px; }
+section.m-hero figcaption { color: rgb(244 241 234 / .6); }
+.doc-band { padding: 128px 0 40px; }
+.doc-band .db-t { font: 700 clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--forest-ink); margin: 0 0 8px; }
+.doc-band p { margin: 0; max-width: 60ch; }
+
+/* ---------- Sections ---------- */
+.sec-h h2, .final h2 { color: inherit; }
+.forest {
+  background:
+    radial-gradient(60% 60% at 85% var(--glow-y, 0%), rgb(76 215 135 / .14), transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, rgb(156 215 200 / .08), transparent 70%),
+    #06251C;
+}
+.forest .btn.primary { background: var(--sap); color: #06251C; }
+
+/* ---------- Cartes : dépoli dense (contenu), jamais de texte sur un verre trop clair ---------- */
+.card { background: var(--dense); box-shadow: var(--dense-edge), var(--shadow); border-radius: var(--r-panel); }
+.forest .card { background: rgb(255 255 255 / .06); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .08); }
+a.card { transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.card:hover { transform: translateY(-3px); box-shadow: var(--dense-edge), var(--shadow-lg); }
+}
+.callout { background: rgb(19 32 26 / .05); box-shadow: inset 0 0 0 1px rgb(19 32 26 / .06); border-radius: 16px; }
+.mac { border-radius: 16px; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), var(--shadow-lg); border: 0; }
+.passage { background: rgb(19 32 26 / .04); }
+.dl .card.mine { box-shadow: 0 0 0 2px var(--accent), var(--dense-edge), var(--shadow); }
+.price-grid > * { border-radius: var(--r-panel); }
+.facts { background: var(--bg); }
+
+/* ---------- Documentation : lecture longue = opaque ---------- */
+.docs { padding-top: 40px; }
+.docs-nav .grp { background: var(--dense); box-shadow: var(--dense-edge), var(--shadow); border-radius: 18px; }
+.docs-nav a i { background: #0F5A3A; color: #F4F1EA; }
+.docs-nav a[aria-current] { background: rgb(76 215 135 / .14); }
+.doc { background: var(--surface); border-radius: var(--r-panel); padding: clamp(24px, 3vw, 44px); box-shadow: var(--dense-edge), var(--shadow); }
+.doc h1 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); }
+.docs-sel { background: var(--surface); }
+
+/* ---------- Pied de page : forêt ---------- */
+.s-foot { background: #06251C; color: var(--forest-ink-2); border-top: 0; }
+.s-foot b, .s-foot .s-brand, .s-foot .s-brand span { color: var(--forest-ink); }
+.s-foot a { color: rgb(244 241 234 / .74); }
+.s-foot a:hover { color: var(--sap); }
+.s-foot p { color: var(--forest-ink-2); }
+
+/* ---------- Pousser : les blocs montent une fois (posé par site.js seulement quand GSAP est là) ---------- */
+.push-ready [data-push] { opacity: 0; transform: translateY(24px); }
+
+/* ---------- Replis ---------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .s-top .wrap, .s-top.open .s-nav { background: #06251C; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card, .docs-nav .grp { background: var(--surface); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .s-top .wrap, .s-top.open .s-nav { background: #06251C; }
+}
+@media (prefers-reduced-motion: reduce) { .push-ready [data-push] { opacity: 1; transform: none; } }
+
+/* Page Mobile : le bandeau garde les marges de .wrap (site.css les mettait à 0) */
+section.m-hero { padding: 132px 24px 96px; }
+@media (max-width: 900px) { section.m-hero { padding: 104px 16px 64px; } }
+.m-hero .store { background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: var(--forest-ink-2); }
+.m-hero .store i, .m-hero .store b { color: var(--forest-ink); }

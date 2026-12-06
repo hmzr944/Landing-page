@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Arbor · Il t’apprend n’importe quel sujet, pour de vrai</title>
   <meta name="description" content="Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage." />
-  <meta name="theme-color" content="#EEF2EA" />
+  <meta name="theme-color" content="#06251C" />
   <meta property="og:title" content="Arbor · Il t’apprend n’importe quel sujet, pour de vrai" />
   <meta property="og:description" content="Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage." />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="site-v2.css" />
   <link rel="icon" href="../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
@@ -182,47 +183,23 @@
       </div>
     </section>
 
-    <section class="sec">
+    <section class="sec forest h2-tree" id="arbre">
       <div class="wrap tree-sec">
-        <svg class="tree-art" viewBox="0 0 640 520" role="img" aria-label="Un arbre de savoir en cybersécurité : trois chapitres, des notions maîtrisées pleines, deux fragiles en pointillé, les autres à découvrir.">
-          <path class="br" pathLength="1" d="M320 508 C320 452 318 408 320 362"/>
-          <path class="br" pathLength="1" d="M320 362 C298 322 232 300 170 262"/>
-          <path class="br" pathLength="1" d="M320 362 C326 302 322 252 320 204"/>
-          <path class="br" pathLength="1" d="M320 362 C352 322 420 300 476 270"/>
-          <path class="br" pathLength="1" d="M170 262 C142 232 110 200 88 160"/>
-          <path class="br" pathLength="1" d="M170 262 C176 212 186 172 196 130"/>
-          <path class="br" pathLength="1" d="M170 262 C140 264 100 272 64 282"/>
-          <path class="br" pathLength="1" d="M320 204 C300 162 286 122 280 82"/>
-          <path class="br" pathLength="1" d="M320 204 C344 164 362 130 374 94"/>
-          <path class="br" pathLength="1" d="M476 270 C500 232 520 198 548 168"/>
-          <path class="br" pathLength="1" d="M476 270 C470 222 462 184 446 142"/>
-          <path class="br" pathLength="1" d="M476 270 C510 278 548 284 584 288"/>
-          <circle class="nd m" data-at=".3" cx="320" cy="362" r="10"/><circle class="ring" cx="320" cy="362" r="10"/>
-          <circle class="nd m" data-at=".5" cx="170" cy="262" r="8"/><circle class="ring" cx="170" cy="262" r="8"/>
-          <circle class="nd m" data-at=".55" cx="320" cy="204" r="8"/><circle class="ring" cx="320" cy="204" r="8"/>
-          <circle class="nd" data-at=".6" cx="476" cy="270" r="8"/>
-          <circle class="nd m" data-at=".75" cx="88" cy="160" r="6"/><circle class="ring" cx="88" cy="160" r="6"/>
-          <circle class="nd m" data-at=".8" cx="196" cy="130" r="6"/><circle class="ring" cx="196" cy="130" r="6"/>
-          <circle class="nd f" data-at=".82" cx="64" cy="282" r="6"/>
-          <circle class="nd m" data-at=".85" cx="280" cy="82" r="6"/><circle class="ring" cx="280" cy="82" r="6"/>
-          <circle class="nd f" data-at=".88" cx="374" cy="94" r="6"/>
-          <circle class="nd" cx="548" cy="168" r="6"/><circle class="nd" cx="446" cy="142" r="6"/><circle class="nd" cx="584" cy="288" r="6"/>
-          <text x="92" y="318">La cellule</text>
-          <text x="334" y="216">Génétique</text>
-          <text x="490" y="300">Écologie</text>
-          <text x="388" y="88">L’ADN, à revoir</text>
-          <text x="232" y="500">Biologie</text>
-        </svg>
+        <div class="t3" role="img" aria-label="Exemple d’arbre de savoir en biologie : trois chapitres (la cellule, écologie, génétique), des feuilles pour les notions maîtrisées, ambrées pour les fragiles, des bourgeons fermés pour celles à découvrir.">
+          <img class="t3-poster" src="img/tree_poster.webp" width="1760" height="1520" loading="lazy" decoding="async" alt="" />
+          <div class="t3-tip" aria-hidden="true"><b></b><span></span></div>
+        </div>
         <div>
           <div class="sec-h" style="margin-bottom:0">
             <h2>Ton arbre de savoir</h2>
-            <p>Chaque branche est un chapitre, chaque nœud une notion. Il se remplit seulement quand tu as prouvé que tu la maîtrises : rien ne se coche à la main.</p>
+            <p>Chaque branche est un chapitre, chaque feuille une notion. Elle ne s’ouvre que quand tu as prouvé que tu la maîtrises : rien ne se coche à la main. Survole l’arbre, tourne autour, ou choisis un état.</p>
           </div>
-          <ul class="legend">
-            <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="var(--accent)"/></svg>Maîtrisée, preuves à l’appui</li>
-            <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 3.4"/></svg>Fragile : elle revient bientôt</li>
-            <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink-3)" stroke-width="2"/></svg>À découvrir</li>
-          </ul>
+          <div class="t3-keys" role="group" aria-label="Mettre en avant un état">
+            <button type="button" class="t3-k" data-s="m" aria-pressed="false"><i></i>Maîtrisée, preuves à l’appui</button>
+            <button type="button" class="t3-k" data-s="f" aria-pressed="false"><i></i>Fragile, elle revient bientôt</button>
+            <button type="button" class="t3-k" data-s="d" aria-pressed="false"><i></i>À découvrir</button>
+          </div>
+          <p class="t3-note">Exemple illustratif. Dans l’app, l’arbre est construit à partir de tes propres notions.</p>
         </div>
       </div>
     </section>

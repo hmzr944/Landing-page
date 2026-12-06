@@ -34,7 +34,7 @@ function shell({ title, desc, root, current, body }) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${title}</title>
   <meta name="description" content="${desc}" />
-  <meta name="theme-color" content="#EEF2EA" />
+  <meta name="theme-color" content="#06251C" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${desc}" />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
@@ -47,6 +47,7 @@ function shell({ title, desc, root, current, body }) {
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="${root}site.css" />
+  <link rel="stylesheet" href="${root}site-v2.css" />
   <link rel="icon" href="${root}../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="${root}../icons/apple-touch-icon.png" />
 </head>
@@ -85,7 +86,9 @@ function docShell(id, inner) {
   const side = DOCS.map(([g, items]) => `<p>${g}</p><div class="grp">${items.map(([x, ic, l]) => `<a href="${x}.html"${x === id ? ' aria-current="page"' : ''}><i class="ph-fill ph-${ic}" aria-hidden="true"></i>${l}</a>`).join('')}</div>`).join('');
   const select = `<label class="docs-sel-l"><span class="skip">Aller à une page</span><select class="docs-sel">${DOCS.map(([g, items]) => `<optgroup label="${g}">${items.map(([x, , l]) => `<option value="${x}.html"${x === id ? ' selected' : ''}>${l}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
   const pager = `<nav class="doc-pager" aria-label="Pages voisines">${prev ? `<a href="${prev[0]}.html"><small>Précédent</small>${prev[2]}</a>` : ''}${next ? `<a class="next" href="${next[0]}.html"><small>Suivant</small>${next[2]}</a>` : ''}</nav>`;
-  return `    <div class="wrap docs"><nav class="docs-nav" aria-label="Documentation">${side}</nav><div>${select}<article class="doc">
+  const group = (DOCS.find(([, items]) => items.some(([x]) => x === id)) || ['Documentation'])[0];
+  return `    <div class="doc-band"><div class="wrap"><p class="db-t">Documentation · ${group}</p><p>Tout ce qu’Arbor fait, et comment. Rien n’est annoncé ici qui n’existe pas dans l’app.</p></div></div>
+    <div class="wrap docs"><nav class="docs-nav" aria-label="Documentation">${side}</nav><div>${select}<article class="doc">
 ${inner}
 ${pager}</article></div></div>`;
 }
