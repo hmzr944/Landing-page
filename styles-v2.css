@@ -126,6 +126,43 @@
   html.graphite .ch-grid { stroke: rgb(255 255 255 / .07); }
 }
 
+/* =========================================================================================
+   Clairière : la même mise en page Bento en clair, ≥ 1200 px, dans le navigateur comme dans l'application.
+   Crème, halos sève et aurore fixes (aucune boucle), barre latérale en verre fumé clair (g1),
+   modules d'ambiance en voile (g2), ce qu'on étudie en dépoli dense (g3).
+   ========================================================================================= */
+@media (min-width: 1200px) {
+  html:not(.graphite):not(.in-org) body { background: #F4F1EA !important; }
+  html:not(.graphite):not(.in-org) .bg::before {
+    animation: none !important; inset: 0 !important; transform: none !important;
+    background:
+      radial-gradient(34% 46% at 4% 26%, rgb(76 215 135 / .22), transparent 70%),
+      radial-gradient(30% 36% at 94% 4%, rgb(156 215 200 / .30), transparent 72%),
+      radial-gradient(36% 30% at 72% 104%, rgb(217 188 140 / .22), transparent 70%),
+      linear-gradient(180deg, #F6F3EC, #EFEBE2) !important;
+  }
+  html:not(.graphite):not(.in-org) .bg::after { display: none !important; }
+  html:not(.graphite):not(.in-org) .topbar {
+    background: var(--g1-bg) !important; -webkit-backdrop-filter: var(--g1-blur) !important; backdrop-filter: var(--g1-blur) !important;
+    border: 1px solid var(--g1-edge) !important; box-shadow: var(--g1-shadow) !important;
+  }
+  html:not(.graphite):not(.in-org) .sp-nav a { color: #4A5A52; }
+  html:not(.graphite):not(.in-org) .sp-nav a:hover { color: #13201A; background: rgb(19 32 26 / .05); }
+  html:not(.graphite):not(.in-org) .sp-nav a[aria-current] { background: rgb(23 135 77 / .12); color: #0F5A3A; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8); }
+  html:not(.graphite):not(.in-org) .topbar #importPdfBtn { background: #0F5A3A !important; color: #F4F1EA !important; border-color: transparent !important; }
+  html:not(.graphite):not(.in-org) .topbar :is(.btn.ghost, .icon-btn):not(#importPdfBtn) { background: rgb(255 255 255 / .5) !important; border: 1px solid rgb(19 32 26 / .08) !important; box-shadow: none !important; }
+  html:not(.graphite):not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door, .b-card, .hub-kpi, .tint, .cp-item, .next-step),
+  html:not(.graphite):not(.in-org) #app .home > .sec, html:not(.graphite):not(.in-org) #app .d2 .sec {
+    background: var(--g2-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border: 1px solid var(--g2-edge) !important; box-shadow: var(--g2-shadow), 0 18px 40px -30px rgb(22 58 42 / .3) !important;
+  }
+  html:not(.graphite):not(.in-org) #app :is(.b-hero, .study-card, .learn-stage, .ls-stage, .quiz-card) {
+    background: var(--g3-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border: 1px solid var(--g3-edge) !important; box-shadow: var(--g3-shadow) !important;
+  }
+  html:not(.graphite):not(.in-org) #app .b-hero { border-left-width: 1px !important; }
+}
+
 /* ---------- Sève sur Desktop : court (280 ms), et seulement quand js/surfaces.js pose data-seve ---------- */
 @media (min-width: 1200px) {
   html:not(.in-org):not([data-seve]) #app :is(.ring, .b-week .day span) { animation: none !important; }
@@ -215,3 +252,80 @@
    Les règles « .b-hero > * { position: relative } » de styles.css (couches Arbor 4) le faisaient tomber en bas à
    gauche, dans le flux, sur le site et le téléphone. */
 html:not(.in-org) #app .b-hero > .corner-link { position: absolute; }
+
+/* « Ton arbre » : bascule Plan / Vue 3D (Ma connaissance). La 3D est chargée au clic seulement (js/tree3d-app.js). */
+.kt-view { display: inline-flex; gap: 2px; margin: 12px 24px 0; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.kt-view button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #A9C2B3; font: 600 .86rem/1 inherit; cursor: pointer; transition: background-color var(--d-fast, 160ms) var(--ease-out), color var(--d-fast, 160ms) var(--ease-out); }
+.kt-view button[aria-pressed='true'] { background: rgb(76 215 135 / .18); color: #F2F7F3; }
+.kt-view button:disabled { opacity: .5; cursor: not-allowed; }
+.kt-view button:focus-visible, .kt-keys .t3-k:focus-visible { outline: 3px solid #4CD787; outline-offset: 2px; }
+.kt-3d { position: relative; height: clamp(380px, 56vh, 560px); margin: 8px 12px 0; border-radius: 16px; overflow: hidden; touch-action: pan-y;
+  background: radial-gradient(60% 70% at 50% 100%, rgb(76 215 135 / .12), transparent 70%); }
+.kt-3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.kt-3d.loading::after { content: 'Chargement de la vue 3D…'; position: absolute; inset: auto 0 50%; text-align: center; color: #A9C2B3; font-size: .9rem; }
+.kt-3d .t3-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; display: grid; gap: 2px; margin: -64px 0 0 12px; padding: 8px 12px; border-radius: 12px; opacity: 0;
+  background: rgb(6 37 28 / .72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #F2F7F3; font-size: .84rem; transition: opacity 140ms var(--ease-out); }
+.kt-3d .t3-tip.on { opacity: 1; }
+.kt-3d .t3-tip span { color: #A9C2B3; font-size: .78rem; }
+.kt-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px 20px; color: #A9C2B3; font-size: .84rem; }
+.kt-keys small { flex-basis: 100%; color: #85A595; font-size: .78rem; }
+.kt-keys .t3-k { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 0; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #E7F1EA; font: 500 .82rem/1 inherit; cursor: pointer; }
+.kt-keys .t3-k[aria-pressed='true'] { background: rgb(76 215 135 / .18); box-shadow: inset 0 0 0 1px rgb(76 215 135 / .5); }
+.kt-keys .t3-k i { width: 10px; height: 10px; border-radius: 50%; }
+.kt-keys .k-m { background: #3FB873; } .kt-keys .k-f { background: #F2B93B; } .kt-keys .k-d { background: #CFE3C4; }
+@media (max-width: 767px) { .kt-view { margin: 10px 16px 0; } .kt-3d { height: 360px; margin: 8px 8px 0; } .kt-keys { padding: 12px 16px 16px; } }
+@media (prefers-reduced-motion: reduce) { .kt-view button, .kt-3d .t3-tip { transition: none; } }
+
+/* Explorer : avec la barre latérale, la zone utile est plus étroite ; la question passe sur sa propre ligne jusqu'à 1440 px */
+.ex-start .input { min-width: 0; width: 100%; }
+@media (min-width: 900px) and (max-width: 1439px) {
+  html:not(.in-org) .ex-start { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  html:not(.in-org) .ex-start .ex-q { grid-column: 1 / -1; }
+}
+
+/* =========================================================================================
+   v3 (6 décembre 2026) : l'app répond à la main comme le site (js/v3-app.js). Références Mobbin : Grok (lumière qui suit
+   le pointeur), Linear et Things (tuiles qui se penchent à peine), Riverside (pastilles). 60/30/10 comme le site :
+   crème (fond), forêt (l'objet héros : le défi du jour), sève (une seule action principale, texte forêt dessus).
+   Aucune boucle ; transform et opacité ; mouvement réduit : rien ne bouge, tout reste lisible.
+   ========================================================================================= */
+/* Le défi du jour devient l'objet forêt, comme les bandeaux du site (clair seulement ; Graphite garde son verre) */
+html:not(.graphite):not(.in-org) #app .today .b-hero {
+  --mx: 78%; --my: 18%;
+  background: radial-gradient(46% 60% at var(--mx) var(--my), rgb(76 215 135 / .22), transparent 70%),
+              radial-gradient(60% 70% at 100% 100%, rgb(156 215 200 / .12), transparent 70%),
+              linear-gradient(160deg, #0B3B2E, #06251C) !important;
+  border: 0 !important; color: #F4F1EA;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 40px 80px -40px rgb(6 37 28 / .6) !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero :is(h1, h2, .big-label, b, strong) { color: #F4F1EA; }
+html:not(.graphite):not(.in-org) #app .today .b-hero .big-label { background: none !important; color: #F4F1EA !important; -webkit-text-fill-color: #F4F1EA !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero :is(.hello, .hero-sub, .plan-steps, .plan-steps *, .hero-eyebrow, p, small, li) { color: rgb(244 241 234 / .78); }
+html:not(.graphite):not(.in-org) #app .today .b-hero .hero-eyebrow { color: #4CD787; }
+html:not(.graphite):not(.in-org) #app .today .b-hero :is(a:not(.btn), .link-btn) { color: #4CD787; }
+html:not(.graphite):not(.in-org) #app .today .b-hero .btn.big:first-child { background: #4CD787 !important; color: #06251C !important; box-shadow: 0 14px 30px -14px rgb(76 215 135 / .7) !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero .btn.big:first-child * { color: #06251C !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero :is(.btn.ghost, .btn.big:not(:first-child), .pill-btn) { background: rgb(255 255 255 / .08) !important; color: #F4F1EA !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16) !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero :is(.btn.ghost, .btn.big:not(:first-child), .pill-btn) * { color: #F4F1EA !important; }
+html:not(.graphite):not(.in-org) #app .today .b-hero .corner-link { color: #F4F1EA; background: rgb(255 255 255 / .08); }
+html:not(.graphite):not(.in-org) #app .today .b-hero::after { display: none; }
+
+/* Lumière posée sous le pointeur et inclinaison légère des tuiles (souris seulement, --px/--py/--rx/--ry posés par js/v3-app.js) */
+#app .v3-lit { position: relative; isolation: isolate; }
+#app .v3-lit > .v3-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 240ms var(--ease-out);
+  background: radial-gradient(320px circle at var(--px, 50%) var(--py, 0%), rgb(76 215 135 / .14), transparent 60%); }
+#app .v3-lit.lit > .v3-glow { opacity: 1; }
+#app .v3-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 300ms var(--ease-out); }
+#app .v3-tilt.live { transition: transform 80ms linear; }
+/* Sève au clic : une onde part du point touché (une fois), sur les boutons pleins */
+.v3-ripple { position: absolute; left: var(--x); top: var(--y); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+  background: rgb(255 255 255 / .45); transform: scale(0.2); opacity: .9; animation: v3-ripple 520ms var(--ease-out) forwards; }
+@keyframes v3-ripple { to { transform: scale(var(--s, 24)); opacity: 0; } }
+.v3-rip-host { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #app .v3-tilt { transform: none !important; transition: none !important; }
+  .v3-ripple { display: none; }
+  [data-v3-magnet] { transform: none !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:not(.graphite):not(.in-org) #app .today .b-hero { background: #06251C !important; }
+}

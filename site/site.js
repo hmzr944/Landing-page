@@ -105,100 +105,64 @@
     })
     .catch(() => {
       $$('[data-os="win"] .meta, [data-os="mac"] .meta', dl).forEach((m) => { m.textContent = 'Première version publique en préparation.'; });
+      // aucun bouton mort : en attendant la version publique, le bouton ouvre Arbor Web (dit tel quel)
+      $$('[data-get]', dl).forEach((b) => { b.href = '../index.html#/'; b.removeAttribute('aria-disabled'); const t = b.querySelector('span'); if (t) t.textContent = 'Ouvrir Arbor Web en attendant'; });
       state.innerHTML = `<div class="callout wip"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p><b>Aucune version publique pour l’instant.</b> Les installateurs sont construits et essayés automatiquement, mais pas encore publiés. En attendant, Arbor Web offre tout l’apprentissage, sans rien installer.</p></div>`;
       dl.dataset.state = 'aucune';
     });
 })();
 
-/* Arbor 3 · animation de l'accueil avec GSAP (skills officiels gsap-core, gsap-scrolltrigger, gsap-performance).
-   Chaque mouvement a une raison : l'ouverture se compose dans l'ordre de lecture (titre, promesse, actions, puis le
-   produit) ; les pastilles se posent comme des notes ; les cartes apparaissent quand on y arrive. Seulement des
-   transformations et l'opacité (autoAlpha), une seule fois, et rien du tout si le mouvement réduit est demandé.
-   Sans GSAP (réseau coupé), la page reste entièrement visible : l'état caché n'est posé qu'une fois GSAP chargé. */
+/* Arbor · site v2 : mouvement GSAP sur toutes les pages (skills gsap-core, gsap-scrolltrigger, gsap-performance).
+   Pousser : titres de section mot par mot, puis les blocs montent par lots, une seule fois. Sève : la barre de
+   lecture suit le défilement. Les cartes en verre s'inclinent à peine sous le pointeur. Aucune boucle décorative.
+   Transform et opacité seulement. Mouvement réduit : rien ne bouge, tout est visible. Sans GSAP : tout est visible. */
 window.addEventListener('DOMContentLoaded', () => {
   const g = window.gsap, ST = window.ScrollTrigger;
-  if (!g || !document.querySelector('.band')) return;
+  if (!g) return;
   if (ST) g.registerPlugin(ST);
   const mm = g.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // Arbor 4 · motion design (skill web-motion-design : les 12 principes de Disney appliqués au Web).
-    // Les titres sont découpés en mots, chacun dans un masque : ils montent l'un après l'autre (chevauchement).
-    // Le texte reste le même pour les lecteurs d'écran (seules des balises span sont ajoutées).
-    const decouper = (h) => { if (h.dataset.split) return; h.dataset.split = '1'; h.innerHTML = h.textContent.trim().split(/\s+/).map((m) => `<span class="w"><span>${m}</span></span>`).join(' '); };
-    document.querySelectorAll('.band h1, .sec h2').forEach(decouper);
-    const tl = g.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.band h1 .w > span', { yPercent: 115, rotation: 5, duration: 0.85, stagger: 0.07, ease: 'power4.out' })
-      .from('.band .lead', { y: 18, autoAlpha: 0, duration: 0.7 }, '-=0.55')
-      .from('.band .btns', { y: 14, autoAlpha: 0, duration: 0.6 }, '-=0.5')
-      .from('.notes li', { scale: 0, autoAlpha: 0, duration: 0.55, ease: 'back.out(1.8)', stagger: { each: 0.06, from: 'random' } }, '-=0.5')
-      .from('.band-shot .mac', { y: 70, autoAlpha: 0, duration: 1 }, '-=0.6')
-      .from('.band-shot .phone', { y: 110, rotation: 4, autoAlpha: 0, duration: 1 }, '-=0.8');
-    if (ST) {
-      // profondeur : les notes et le téléphone glissent un peu moins vite que la page (scrub léger)
-      g.to('.notes', { yPercent: -25, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top top', end: 'bottom top', scrub: 1 } });
-      g.to('.band-shot .phone', { y: -36, ease: 'none', scrollTrigger: { trigger: '.band-shot', start: 'top 70%', end: 'bottom top', scrub: 1 } });
-      // révélation des cartes, par lots, une seule fois
-      document.documentElement.classList.add('gsap-on');
-      g.set('[data-reveal]', { autoAlpha: 0, y: 28 });
-      ST.batch('[data-reveal]', { start: 'top 88%', once: true, onEnter: (els) => g.to(els, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }) });
+    const root = document.documentElement;
+    // ouverture de la page : le bandeau compose dans l'ordre de lecture
+    const head = document.querySelector('.hero, section.m-hero, .doc-band, .v3-hero');
+    if (head) {
+      const parts = head.querySelectorAll(':scope h1, :scope .db-t, :scope .lead, :scope .db-t + p, :scope .btns, :scope .note, :scope .stage, :scope .phone, :scope .v3-pill, :scope .h2-lead, :scope .v3-ask, :scope .v3-chips, :scope .v3-btns, :scope .v3-stage');
+      g.from(parts, { y: 22, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity,visibility' });
     }
-    // la canopée du bandeau dérive lentement (aller-retour, transform seulement)
-    g.utils.toArray('.band-aurora i').forEach((el, i) => {
-      g.to(el, { xPercent: [12, -10, 8][i], yPercent: [8, 12, -10][i], scale: [1.12, 0.92, 1.08][i], duration: 14 + i * 4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    });
-    // le verre suit légèrement le pointeur (bento et cartes), via quickTo : une seule animation réutilisée
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      g.utils.toArray('.bento3 .cell, .tint').forEach((el) => {
-        const rx = g.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' }), ry = g.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
-        g.set(el, { transformPerspective: 900 });
-        el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 6); rx(-((e.clientY - r.top) / r.height - 0.5) * 6); });
-        el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    if (ST) {
+      // titres de section : les mots montent dans leur masque
+      const decouper = (h) => { if (h.dataset.split || h.querySelector('*')) return; h.dataset.split = '1'; h.innerHTML = h.textContent.trim().split(/\s+/).map((m) => `<span class="w"><span>${m}</span></span>`).join(' '); };
+      g.utils.toArray('.sec h2, .h2-know h2, .h2-temps h2, .h2-mesure h2, .v3-try h2, .v3-bento h2').forEach((h) => {
+        decouper(h);
+        const p = h.parentElement && h.parentElement.querySelector(':scope > p');
+        const t = g.timeline({ scrollTrigger: { trigger: h, start: 'top 86%', once: true } });
+        t.from(h.querySelectorAll('.w > span'), { yPercent: 110, duration: 0.7, stagger: 0.045, ease: 'power4.out' });
+        if (p) t.from(p, { y: 14, autoAlpha: 0, duration: 0.55, ease: 'power3.out' }, '-=0.45');
       });
-    }
-    if (ST) {
-      // barre de progression de lecture, en haut (échelle horizontale liée au défilement)
+      // blocs : par lots, une fois
+      const blocs = g.utils.toArray('[data-reveal], .sec .card, .tint, .price-grid > *, .dl .card, .docs-nav .grp, .doc > *:not(h1), .h2-calls li, .h2-stages li, .h2-mesure-in > div, .facts-row p, .shelf figure, .legend li, .v3-flips > *, .v3-deck');
+      blocs.forEach((b) => b.setAttribute('data-push', ''));
+      root.classList.add('push-ready');
+      ST.batch('[data-push]', { start: 'top 92%', once: true, onEnter: (els) => g.to(els, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true }) });
+      // barre de lecture
       const bar = document.createElement('div'); bar.className = 's-progress'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
       g.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
-      // titres de section : les mots montent quand le titre entre dans l'écran (mise en scène : le titre, puis le texte)
-      g.utils.toArray('.sec h2').forEach((h) => {
-        const p = h.parentElement && h.parentElement.querySelector('p');
-        const t = g.timeline({ scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
-        t.from(h.querySelectorAll('.w > span'), { yPercent: 115, rotation: 4, duration: 0.75, stagger: 0.05, ease: 'power4.out' });
-        if (p) t.from(p, { y: 16, autoAlpha: 0, duration: 0.6, ease: 'power3.out' }, '-=0.45');
-      });
-      // le produit se redresse en perspective pendant qu'on descend (dessin solide : origine et perspective constantes)
-      g.fromTo('.band-shot .mac', { rotationX: 16, transformPerspective: 1400, transformOrigin: '50% 100%', scale: 0.94 }, { rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.band-shot', start: 'top 95%', end: 'top 35%', scrub: 0.8 } });
-      // les faits arrivent en arc (x et y avec des courbes différentes), l'icône dépasse puis se pose
-      ST.batch('.facts-row p', { start: 'top 92%', once: true, onEnter: (els) => {
-        g.from(els, { x: -24, duration: 0.7, ease: 'power2.out', stagger: 0.08 });
-        g.from(els, { y: 22, autoAlpha: 0, duration: 0.7, ease: 'back.out(1.7)', stagger: 0.08 });
-        g.from(els.map((e) => e.querySelector('i')), { scale: 0, rotation: -40, duration: 0.6, ease: 'back.out(2.4)', stagger: 0.08, delay: 0.15 });
-      } });
-      // sections sombres : la lumière glisse plus lentement que la page (profondeur)
+      // sections sombres : la lumière glisse plus lentement que la page
       g.utils.toArray('.sec.forest').forEach((sec) => {
         g.fromTo(sec, { '--glow-y': '0%' }, { '--glow-y': '40%', ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
-      // appel final : le bouton respire (action secondaire), une fois visible
-      const fin = document.querySelector('.final .btn.primary, .final .btn');
-      if (fin) g.to(fin, { scale: 1.04, boxShadow: '0 18px 40px -14px rgb(31 107 69 / .55)', duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, scrollTrigger: { trigger: fin, start: 'top 95%', toggleActions: 'play pause resume pause' } });
+      // le produit se redresse en perspective à l'approche
+      g.utils.toArray('.stage .mac, .band-shot .mac').forEach((m) => g.fromTo(m, { rotationX: 12, transformPerspective: 1400, transformOrigin: '50% 100%', scale: 0.96 }, { rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: m, start: 'top 98%', end: 'top 40%', scrub: 0.8 } }));
     }
-    // boutons aimantés : ils suivent un peu le pointeur, puis reviennent avec un léger rebond
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      g.utils.toArray('.btn.lg, .final .btn').forEach((b) => {
-        const qx = g.quickTo(b, 'x', { duration: 0.4, ease: 'power3' }), qy = g.quickTo(b, 'y', { duration: 0.4, ease: 'power3' });
-        b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.22); qy((e.clientY - r.top - r.height / 2) * 0.3); });
-        b.addEventListener('pointerleave', () => { g.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' }); });
+    // verre sous le pointeur : légère inclinaison (souris seulement)
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      g.utils.toArray('.tint, a.card, .dl .card').forEach((el) => {
+        const rx = g.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' }), ry = g.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
+        g.set(el, { transformPerspective: 900 });
+        el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 4); rx(-((e.clientY - r.top) / r.height - 0.5) * 4); });
+        el.addEventListener('pointerleave', () => { rx(0); ry(0); });
       });
     }
-    // rail des six moments : chaque écran glisse un peu moins vite que le rail (parallaxe horizontale)
-    const rail = document.querySelector('.rail');
-    if (rail) {
-      const imgs = [...rail.querySelectorAll('.story-steps li img')].map((im) => ({ im, q: g.quickTo(im, 'xPercent', { duration: 0.5, ease: 'power2' }) }));
-      const suivre = () => { const c = rail.getBoundingClientRect(); imgs.forEach(({ im, q }) => { const r = im.parentElement.getBoundingClientRect(); q(((r.left + r.width / 2) - (c.left + c.width / 2)) / c.width * -8); }); };
-      rail.addEventListener('scroll', suivre, { passive: true }); suivre();
-    }
-    // les écrans des six étapes montent quand on y arrive
-    if (ST) ST.batch('.rail .story-steps li', { start: 'top 90%', once: true, onEnter: (els) => g.from(els, { y: 40, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07 }) });
-    return () => { document.documentElement.classList.remove('gsap-on'); document.querySelectorAll('.s-progress').forEach((b) => b.remove()); };
+    return () => { root.classList.remove('push-ready'); document.querySelectorAll('.s-progress').forEach((b) => b.remove()); };
   });
 });

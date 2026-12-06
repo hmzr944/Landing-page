@@ -92,7 +92,8 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
   /* L. Parcours complet de la démonstration, téléphone puis ordinateur */
   async function parcours(label, opts) {
     const { ctx, page } = await open('#/apprendre/demo', opts);
-    const topbar = await page.evaluate(() => { const t = document.querySelector('.topbar'); return t ? t.getBoundingClientRect().bottom : 0; });
+    // barre latérale (grand écran) : elle ne recouvre pas le haut du contenu, la limite est alors 0
+    const topbar = await page.evaluate(() => { const t = document.querySelector('.topbar'); if (!t) return 0; const r = t.getBoundingClientRect(); return r.height > r.width ? 0 : r.bottom; });
     const vh = opts.viewport ? opts.viewport.height : 700;
     let replays = 0, steps = 0, answers = 0, badTop = [], badFocus = [], fbCut = [], back = [], lastP = -1, sawStep = false, sawJust = false, sawMove = false, bilan = false;
     const snap = () => page.evaluate(() => {
