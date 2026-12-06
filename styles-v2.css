@@ -210,3 +210,8 @@
 @media (hover: hover) and (pointer: fine) { .cn-list a:hover { transform: translateY(-2px); } }
 .cn-list a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ms-card, .cn-list a { transition: none; } }
+
+/* Correctif : le lien « Pourquoi cette méthode marche » (ampoule) reste dans le coin haut droit du hero.
+   Les règles « .b-hero > * { position: relative } » de styles.css (couches Arbor 4) le faisaient tomber en bas à
+   gauche, dans le flux, sur le site et le téléphone. */
+html:not(.in-org) #app .b-hero > .corner-link { position: absolute; }
