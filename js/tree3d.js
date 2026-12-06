@@ -131,7 +131,7 @@ export function mountTree(THREE, opts) {
     list.forEach((nn, i) => {
       const cb = curves[i % curves.length], j = Math.floor(i / curves.length), per = Math.ceil(list.length / curves.length);
       const u = per <= 1 ? 1 : 0.42 + 0.58 * (j / (per - 1));
-      slots.push({ n: { name: nn[0], s: nn[1], ch: ch.id, chName: ch.name }, b: cb, u: Math.min(0.99, u), side: i % 2 ? -1 : 1, z: (rnd(i * 13 + ch.id.length) - 0.5) * 0.9, roll: 0.2 + rnd(i * 7 + 3) * 0.9 });
+      slots.push({ n: { name: nn[0], s: nn[1], id: nn[2], ch: ch.id, chName: ch.name }, b: cb, u: Math.min(0.99, u), side: i % 2 ? -1 : 1, z: (rnd(i * 13 + ch.id.length) - 0.5) * 0.9, roll: 0.2 + rnd(i * 7 + 3) * 0.9 });
     });
   }
   for (const sl of slots) {

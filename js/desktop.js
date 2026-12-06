@@ -7,8 +7,9 @@
   const T = window.__TAURI__ || null;
   const isDesktop = !!(T || window.__TAURI_INTERNALS__);
   if (isDesktop) document.documentElement.classList.add('is-desktop-app');
-  // Arbor 3 : chaque surface a sa propre identité (styles.css, « Trois identités ») : application, Web, téléphone
-  else document.documentElement.classList.add('is-web');
+  // Directions v2 : le navigateur reprend la mise en page de l'application (barre latérale en verre, Bento) sur grand écran.
+  // L'ancien en-tête à onglets (html.is-web dans styles.css) n'est plus posé ; is-browser sert seulement à distinguer.
+  else document.documentElement.classList.add('is-browser');
 
   // Raccourcis (application et site, ordinateur)
   window.addEventListener('keydown', (e) => {

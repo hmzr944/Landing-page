@@ -150,12 +150,48 @@
       subs.length > 1 ? `<div class="d2-seg">${subs.slice(0, 5).map((x) => `<a href="#/connaissance/${x.id}" ${x.id === s.id ? 'aria-current="page"' : ''}>${d.esc(x.title).slice(0, 22)}</a>`).join('')}</div>` : '')}
       <section class="kt-card" aria-label="Arbre de savoir">
         <header class="kt-head"><h2>${d.esc(s.title)}</h2><ul class="kt-legend">${['mastered', 'exercised', 'memorized', 'learning', 'fragile', 'new'].map((k) => `<li><i style="--sc:${Mastery.STATES[k].c}"></i>${Mastery.STATES[k].short}<b class="num">${c[k] || 0}</b></li>`).join('')}</ul></header>
+        <div class="kt-view" role="group" aria-label="Affichage de l’arbre"><button type="button" data-kt="plan" aria-pressed="true">${d.ic('tree-structure')}Plan</button><button type="button" data-kt="3d" aria-pressed="false">${d.ic('cube')}Vue 3D</button></div>
         <div class="kt-scroll">${tree(s)}</div>
+        <div class="kt-3d" hidden></div>
+        <div class="kt-keys" hidden><span>Mettre en avant :</span>${[['m', 'Maîtrisées'], ['f', 'À revoir'], ['d', 'En cours ou à découvrir']].map(([k, l]) => `<button type="button" class="t3-k" data-s="${k}" aria-pressed="false"><i class="k-${k}"></i>${l}</button>`).join('')}<small>Survole une feuille pour la nommer, clique pour l’ouvrir. La vue Plan reste la référence au clavier.</small></div>
       </section>
       <div class="dbento">
         ${card('b-w6', 1, 'À approfondir', toDeepen.length ? `<ul class="sp-list">${toDeepen.map((x) => `<li><a href="#/s/${s.id}/${x.n.id}"><span class="st-dot" style="--sc:${Mastery.STATES[x.state].c}"></span><b>${d.esc(x.n.title)}</b><small>${Mastery.STATES[x.state].label}</small></a></li>`).join('')}</ul>` : empty('check-circle', 'Rien à approfondir pour l’instant.'))}
         ${card('b-w6', 2, 'Relations entre notions', (A.rel || []).length ? `<p class="b-note">${plural((A.rel || []).length, 'lien détecté', 'liens détectés')} à partir des termes employés (« Pourquoi ce lien ? » dans la carte du cours). Un prérequis fragile explique souvent l’erreur suivante.</p><a class="b-more" href="#/s/${s.id}/${s.root.id}/carte">Voir la carte du cours ${d.ic('arrow-right')}</a>` : empty('graph', 'Pas encore assez de texte pour relier les notions.'))}
       </div></div>`;
+    tree3d(app, s);
+  }
+
+  /* Vue 3D à la demande : Three.js n'est chargé qu'au clic, après un test WebGL ; sinon le bouton l'explique */
+  function tree3d(app, s) {
+    const btns = [...app.querySelectorAll('.kt-view button')], box = app.querySelector('.kt-3d'), plan = app.querySelector('.kt-scroll'), keys = app.querySelector('.kt-keys');
+    if (!box) return;
+    const probe = document.createElement('canvas');
+    const gl = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    const b3 = btns.find((b) => b.dataset.kt === '3d');
+    if (!gl) { b3.disabled = true; b3.title = 'Ton navigateur n’affiche pas la 3D (WebGL indisponible) : la vue Plan montre le même arbre.'; return; }
+    let mod = null, ctl = null, sel = null;
+    const show = async (v) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kt === v)));
+      plan.hidden = v === '3d'; box.hidden = keys.hidden = v !== '3d';
+      if (v !== '3d') { if (mod) mod.close(); ctl = null; return; }
+      box.classList.add('loading');
+      try { mod = mod || await import(new URL('js/tree3d-app.js', document.baseURI).href); }
+      catch (e) { box.classList.remove('loading'); box.innerHTML = '<p class="b-note">La vue 3D n’a pas pu se charger. La vue Plan montre le même arbre.</p>'; return; }
+      box.classList.remove('loading');
+      const stateOf = new Map(Mastery.notions(s).map((x) => [x.n.id, x.state]));
+      const chapters = s.root.children.filter((c) => c.children.length), loose = s.root.children.filter((c) => !c.children.length);
+      const groups = [...chapters.map((c) => ({ title: c.title, ns: Insight.leaves(c) })), ...(loose.length ? [{ title: 'Autres notions', ns: loose }] : [])]
+        .map((g) => ({ title: g.title, ns: g.ns.map((n) => ({ id: n.id, title: n.title, state: stateOf.get(n.id) || 'new' })) }));
+      ctl = mod.open(box, groups, { onOpen: (id) => d.go(`#/s/${s.id}/${id}`) });
+      if (sel) ctl.highlight(sel);
+    };
+    btns.forEach((b) => { b.onclick = () => show(b.dataset.kt); });
+    keys.querySelectorAll('.t3-k').forEach((k) => { k.onclick = () => {
+      sel = sel === k.dataset.s ? null : k.dataset.s;
+      keys.querySelectorAll('.t3-k').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.s === sel)));
+      if (ctl) ctl.highlight(sel);
+    }; });
   }
 
   /* ---------- Compagnon : réponses sourcées dans tes cours ---------- */
