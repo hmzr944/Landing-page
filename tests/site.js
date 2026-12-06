@@ -77,8 +77,9 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     const p = await ctx.newPage();
     await p.goto(BASE + 'site/telecharger.html'); await p.waitForFunction(() => document.querySelector('#dl').dataset.state);
     const st = await p.getAttribute('#dl', 'data-state');
-    const active = await p.$$eval('[data-get]', (as) => as.filter((a) => a.getAttribute('aria-disabled') !== 'true' || a.getAttribute('href') !== '#').length);
-    check('W10 aucune version publiée : on le dit, aucun bouton de téléchargement actif', st === 'aucune' && active === 0 && /Aucune version publique/.test(await p.textContent('#dlState')));
+    // aucun bouton mort, et aucun ne mène à un fichier qui n'existe pas : en attendant, il ouvre Arbor Web (dit tel quel)
+    const files = await p.$$eval('[data-get]', (as) => as.filter((a) => a.getAttribute('href') !== '../index.html#/' || !/Arbor Web/.test(a.textContent)).length);
+    check('W10 aucune version publiée : on le dit, aucun bouton ne pointe vers un fichier (ils ouvrent Arbor Web, dit tel quel)', st === 'aucune' && files === 0 && /Aucune version publique/.test(await p.textContent('#dlState')));
     check('W11 aucune version publiée : Arbor Web est proposé à la place', await p.isVisible('a[href="../index.html#/"]'));
     await ctx.close();
   }
@@ -125,8 +126,8 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const q = await rm.newPage();
     await q.goto(BASE + 'site/index.html'); await q.waitForTimeout(300);
-    const t = await q.evaluate(() => ({ p: document.querySelector('.tree-art').style.getPropertyValue('--p'), lit: document.querySelectorAll('.tree-art .nd.lit').length }));
-    check('W21 mouvement réduit : l’arbre est entièrement dessiné, les notions allumées, sans attendre le défilement', t.p === '1.000' && t.lit >= 7, JSON.stringify(t));
+    const t = await q.evaluate(() => ({ box: !!document.querySelector('.h2-tree .t3'), poster: !!document.querySelector('.t3-poster'), keys: document.querySelectorAll('.t3-k').length }));
+    check('W21 arbre de savoir (3D) : boîte, image de repli sans WebGL, trois états à mettre en avant', t.box && t.poster && t.keys === 3, JSON.stringify(t));
     await rm.close();
     const css = fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const ALLOWED = ['#F5F5F7', '#FFFFFF', '#1D1D1F', '#6E6E73', '#86868B', '#000000', '#1C1C1E', '#98989D', '#8E8E93', '#0B3B2E', '#17874D', '#4CD787', '#032614', '#0E1512', '#F3F8F6', '#9FB8AE', '#636366', '#000', '#FFF',
