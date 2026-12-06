@@ -100,8 +100,10 @@
     if (s.querySelector('[data-google]')) showGoogle(s);
   }
   // « Continuer avec Google » n'apparaît que si le fournisseur est activé sur le projet
+  // Pas sur l'application Desktop : la redirection OAuth ramène vers le site Web et la fenêtre quitterait l'application
+  // (docs/audit-maturite.md E-02). Le code à 6 chiffres reçu par e-mail fonctionne partout.
   function showGoogle(s) {
-    if (!window.Tutor || !Tutor.authProviders) return;
+    if (!window.Tutor || !Tutor.authProviders || document.documentElement.classList.contains('is-desktop-app')) return;
     Tutor.authProviders().then((p) => { const g = s.querySelector('[data-google]'); if (g && p.google) { g.hidden = false; g.querySelector('button').onclick = () => { try { localStorage.setItem('arbor:auth-pending', 'google'); } catch (e) { /* rien */ } Tutor.signInGoogle(); }; } });
   }
   function go(name, opts = {}) {

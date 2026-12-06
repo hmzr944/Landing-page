@@ -2,7 +2,8 @@
 (function () {
   const canvas = document.getElementById('confetti');
   const ctx = canvas.getContext('2d');
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // mode calme d'Arbor = même effet que « réduire les animations » (docs/motion-design-system.md, règle 5)
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
   let parts = [];
   let running = false;
 

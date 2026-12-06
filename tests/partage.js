@@ -31,6 +31,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
   // --- Auteur : crée le lien ---
   const a = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
   await a.addInitScript((d) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); localStorage.setItem('arbor:v1', d); localStorage.setItem('arbor:onboarded', '1'); } }, JSON.stringify(data));
+  await a.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
   const pa = await a.newPage();
   const errors = []; pa.on('pageerror', (e) => errors.push(e.message));
   await pa.goto(`${URL0}#/s/subjaaaaa01/rootaaaaa01`); await pa.waitForTimeout(900);
@@ -52,6 +53,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
   const b = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   // tout premier passage sur Arbor (aucune donnée) : l'accueil de bienvenue ne doit pas recouvrir le parcours partagé
   await b.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); } });
+  await b.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
   const pb = await b.newPage();
   const errB = []; pb.on('pageerror', (e) => errB.push(e.message));
   const before = seen.length;

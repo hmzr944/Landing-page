@@ -619,6 +619,110 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('AC21 entrées par pass inscrites au journal d’audit', asService(`select count(*) from public.audit_logs where org_id = '${org}' and action = 'membre.rattache_pass';`).out === '2');
 }
 
+// ---------- 014 : suppression du compte (docs/audit-maturite.md D-01, G-03) ----------
+{
+  const m14 = psql(file('supabase/migrations/014_account_deletion.sql'));
+  check('DEL0 la migration 014 s’applique et peut être rejouée', m14.ok && psql(file('supabase/migrations/014_account_deletion.sql')).ok, m14.err.slice(0, 300));
+  const q = (sql) => asService(sql).out;
+  check('DEL1 plus aucune référence facultative vers un compte ne bloque sa suppression (toutes en « on delete set null »)',
+    q(`select count(*) from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype = 'a' and not a.attnotnull;`) === '0'
+    && Number(q(`select count(*) from pg_constraint where contype = 'f' and confrelid = 'auth.users'::regclass and confdeltype = 'n';`)) > 10);
+  check('DEL2 arbor_private.pass_attempts a sa RLS (G-03)', q(`select relrowsecurity from pg_class where oid = 'arbor_private.pass_attempts'::regclass;`) === 't');
+  const solo = '00000000-0000-0000-0000-0000000000d1';
+  psql(`insert into auth.users values ('${solo}', 'solo@exemple.fr'); insert into public.ai_calls (user_id, mode, model) values ('${solo}', 'socratique', 'm');`);
+  const del = psql(`delete from auth.users where id = '${solo}';`);
+  check('DEL3 compte Learning seul : supprimé, ses appels au tuteur partent avec lui', del.ok && q(`select count(*) from public.ai_calls where user_id = '${solo}';`) === '0', del.err);
+  const creator = q('select created_by from public.organizations order by created_at limit 1;');
+  const del2 = psql(`delete from auth.users where id = '${creator}';`);
+  check('DEL4 sans préparation, la base refuse toujours de supprimer la personne propriétaire : une organisation garde un propriétaire', !del2.ok && /organizations_created_by_fkey/.test(del2.err) && psql(`select count(*) from auth.users where id = '${creator}';`).out === '1', del2.err.slice(0, 160));
+}
+
+// ---------- 015 : suppression du compte, cas restants (D-01b) ----------
+{
+  const m15 = psql(file('supabase/migrations/015_account_deletion_owners.sql'));
+  check('DEL5 la migration 015 s’applique et peut être rejouée', m15.ok && psql(file('supabase/migrations/015_account_deletion_owners.sql')).ok, m15.err.slice(0, 300));
+  const q = (sql) => asService(sql).out;
+  check('DEL6 seule organizations.created_by reste une référence obligatoire qui bloque la suppression',
+    q(`select string_agg(t.relname || '.' || a.attname, ',') from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype = 'a';`) === 'organizations.created_by');
+  const id = (n) => `00000000-0000-0000-0000-0000000000${n}`;
+  const [own, adm, mem, solo] = [id('e1'), id('e2'), id('e3'), id('e4')];
+  const [orgA, orgB] = ['00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-00000000aa02'];
+  psql(`insert into auth.users values ('${own}', 'own@x.fr'), ('${adm}', 'adm@x.fr'), ('${mem}', 'mem@x.fr'), ('${solo}', 'solo2@x.fr');
+    insert into public.organizations (id, name, created_by) values ('${orgA}', 'Atelier A', '${own}'), ('${orgB}', 'Atelier B', '${solo}');
+    insert into public.memberships (org_id, user_id, role, created_at) values ('${orgA}', '${own}', 'admin', now() - interval '3 days'), ('${orgA}', '${adm}', 'admin', now() - interval '2 days'), ('${orgA}', '${mem}', 'member', now() - interval '4 days'), ('${orgB}', '${solo}', 'admin', now()), ('${orgB}', '${mem}', 'member', now());
+    insert into public.transmissions (org_id, author, title, situation, steps, status, reviewed_by, reviewed_at) values ('${orgA}', '${own}', 'Pétrir sans déchirer', 'Pâte trop sèche le matin en hiver', '["a","b"]', 'validee', '${adm}', now());
+    insert into public.sources (org_id, title, created_by) values ('${orgA}', 'Fiche four', '${own}');`);
+  check('DEL7 la préparation est réservée au service : un membre ne peut pas l’appeler', !as({ id: mem, email: 'mem@x.fr' }, `select public.account_deletion_prepare('${own}');`).ok);
+  check('DEL8 seule administratrice active d’une organisation : refus, rien ne change', q(`select public.account_deletion_prepare('${solo}');`) === 'owner'
+    && q(`select created_by from public.organizations where id = '${orgB}';`) === solo && psql(`delete from auth.users where id = '${solo}';`).ok === false);
+  check('DEL9 propriétaire avec un autre administrateur : la propriété passe à cet administrateur (pas au simple membre plus ancien)', q(`select public.account_deletion_prepare('${own}');`) === 'ok'
+    && q(`select created_by from public.organizations where id = '${orgA}';`) === adm);
+  check('DEL10 le transfert est inscrit au journal d’audit', q(`select count(*) from public.audit_logs where org_id = '${orgA}' and action = 'organisation.propriete_transferee' and target = '${adm}';`) === '1');
+  const d = psql(`delete from auth.users where id = '${own}';`);
+  check('DEL11 la suppression aboutit ; la transmission validée et le document restent, sans auteur', d.ok
+    && q(`select count(*) || '|' || count(author) from public.transmissions where org_id = '${orgA}';`) === '1|0'
+    && q(`select count(*) || '|' || count(created_by) from public.sources where org_id = '${orgA}';`) === '1|0', d.err.slice(0, 200));
+  check('DEL12 l’adhésion de la personne partie disparaît, celles des autres restent', q(`select string_agg(user_id::text, ',' order by user_id) from public.memberships where org_id = '${orgA}';`) === [adm, mem].sort().join(','));
+  check('DEL13 le journal d’audit est conservé après la suppression', Number(q(`select count(*) from public.audit_logs where org_id = '${orgA}';`)) >= 1);
+  const admU = { id: adm, email: 'adm@x.fr' };
+  check('DEL14 transfert volontaire : réservé à la propriétaire, vers un membre actif qui devient administrateur',
+    !as({ id: mem, email: 'mem@x.fr' }, `select public.transfer_ownership('${orgA}', '${mem}');`).ok
+    && !as(admU, `select public.transfer_ownership('${orgA}', '${solo}');`).ok
+    && as(admU, `select public.transfer_ownership('${orgA}', '${mem}');`).ok
+    && q(`select created_by || '|' || (select role from public.memberships where org_id = '${orgA}' and user_id = '${mem}') from public.organizations where id = '${orgA}';`) === `${mem}|admin`);
+  check('DEL15 une nouvelle transmission garde son auteur obligatoire côté écriture (politique inchangée)', !as(admU, `insert into public.transmissions (org_id, author, title, situation, steps) values ('${orgA}', null, 'Sans auteur', 'Situation de test assez longue', '["a","b"]');`).ok);
+}
+
+// ---------- 016 : synchronisation Learning entre appareils (docs/sync-learning.md) ----------
+{
+  const m16 = psql(file('supabase/migrations/016_learning_sync.sql'));
+  check('SY0 la migration 016 s’applique et peut être rejouée', m16.ok && psql(file('supabase/migrations/016_learning_sync.sql')).ok, m16.err.slice(0, 300));
+  const J = (r) => { try { return JSON.parse(r.out); } catch (e) { return { err: r.err }; } };
+  const push = (u, items) => J(as(u, `select public.sync_push('${JSON.stringify(items).replace(/'/g, "''")}'::jsonb);`));
+  const pull = (u, since = 0, lim = 500) => J(as(u, `select public.sync_pull(${since}, ${lim});`));
+  const s1 = { kind: 'subject', id: 'sujetabc1', base: 0, payload: { title: 'Volcans', v: 1 }, device: 'tel' };
+  const r1 = push(bob, [s1, { kind: 'obs', id: 'obs00001', base: 0, payload: { nid: 'n1', outcome: 'juste' } }]);
+  check('SY1 premier envoi : cours et observation acceptés en version 1', r1.accepted && r1.accepted.length === 2 && r1.accepted.every((a) => a.version === 1) && r1.conflicts.length === 0 && r1.rev === 2, JSON.stringify(r1).slice(0, 200));
+  check('SY2 cloisonnement : une autre personne ne voit rien (lecture directe ni sync_pull)', as(carla, 'select count(*) from public.learning_sync;').out === '0' && pull(carla).items.length === 0);
+  check('SY3 aucune écriture directe dans la table, même sur ses propres lignes', !as(bob, `update public.learning_sync set payload = '{"x":1}' where user_id = '${bob.id}';`).ok
+    && !as(bob, `insert into public.learning_sync (user_id, kind, item_id, version, rev, payload) values ('${bob.id}', 'subject', 'zz', 1, 99, '{}');`).ok);
+  const r2 = push(bob, [{ ...s1, base: 1, payload: { title: 'Volcans', v: 2 }, device: 'pc' }]);
+  check('SY4 écriture basée sur la version courante : acceptée en version 2', r2.accepted.length === 1 && r2.accepted[0].version === 2);
+  const r3 = push(bob, [{ ...s1, base: 1, payload: { title: 'Volcans', v: 'perime' }, device: 'tel' }]);
+  check('SY5 écriture basée sur une version périmée : refusée, le serveur renvoie sa version (rien n’est écrasé)', r3.accepted.length === 0 && r3.conflicts.length === 1 && r3.conflicts[0].version === 2 && r3.conflicts[0].payload.v === 2);
+  const r4 = push(bob, [{ kind: 'obs', id: 'obs00001', base: 0, payload: { nid: 'n1', outcome: 'faux' } }]);
+  check('SY6 une observation renvoyée deux fois ne crée pas de doublon et n’est pas modifiée', r4.accepted.length === 1 && asService(`select payload->>'outcome' || '|' || count(*) over () from public.learning_sync where kind = 'obs' and user_id = '${bob.id}';`).out === 'juste|1');
+  const p1 = pull(bob, 0);
+  check('SY7 sync_pull depuis 0 : tout, dans l’ordre des révisions', p1.items.length === 2 && p1.items[0].rev < p1.items[1].rev && p1.rev === p1.head);
+  const before = p1.rev;
+  push(bob, [{ kind: 'subject', id: 'sujetabc1', base: 2, deleted: true }]);
+  const p2 = pull(bob, before);
+  check('SY8 suppression : pierre tombale visible des autres appareils, contenu effacé du serveur', p2.items.length === 1 && p2.items[0].deleted === true && p2.items[0].payload === null);
+  check('SY9 pagination : « more » se déduit de rev < head', (() => { const p = pull(bob, 0, 1); return p.items.length === 1 && p.rev < p.head; })());
+  check('SY10 lot trop gros ou élément invalide refusé', !as(bob, `select public.sync_push((select jsonb_agg(jsonb_build_object('kind','obs','id','o'||g,'base',0,'payload','{}'::jsonb)) from generate_series(1,201) g));`).ok
+    && !as(bob, `select public.sync_push('[{"kind":"subject","id":"../x","base":0,"payload":{}}]');`).ok
+    && !as(bob, `select public.sync_push('[{"kind":"subject","id":"ok1234","base":0}]');`).ok);
+  check('SY11 un anonyme ne peut ni envoyer ni lire', !psql(`set role anon; select public.sync_push('[]');`).ok && !psql(`set role anon; select public.sync_pull(0, 10);`).ok);
+  const n = as(bob, 'select public.sync_forget();').out;
+  check('SY12 « effacer mes données synchronisées » : tout part, la révision continue de croître', n === '2' && asService(`select count(*) from public.learning_sync where user_id = '${bob.id}';`).out === '0'
+    && push(bob, [{ kind: 'profile', id: 'me', base: 0, payload: { xp: 1 } }]).rev > before);
+  const tmp = '00000000-0000-0000-0000-0000000000f1';
+  psql(`insert into auth.users values ('${tmp}', 'tmp@x.fr');`);
+  push({ id: tmp, email: 'tmp@x.fr' }, [{ kind: 'settings', id: 'me', base: 0, payload: { dailyGoal: 20 } }]);
+  check('SY13 suppression du compte : ses données synchronisées partent avec lui', psql(`delete from auth.users where id = '${tmp}';`).ok && asService(`select count(*) from public.learning_sync where user_id = '${tmp}';`).out === '0');
+}
+
+// ---------- 017 : offre de chaque personne (quotas par offre, B-02) ----------
+{
+  const m17 = psql(file('supabase/migrations/017_entitlements.sql'));
+  check('EN0 la migration 017 s’applique et peut être rejouée', m17.ok && psql(file('supabase/migrations/017_entitlements.sql')).ok, m17.err.slice(0, 300));
+  check('EN1 une personne ne peut pas s’accorder une offre elle-même', !as(bob, `insert into public.entitlements (user_id, plan) values ('${bob.id}', 'plus');`).ok);
+  asService(`insert into public.entitlements (user_id, plan, source, note) values ('${bob.id}', 'plus', 'manuel', 'pilote');`);
+  check('EN2 le service accorde une offre ; la personne la lit, les autres non', as(bob, 'select plan from public.entitlements;').out === 'plus' && as(carla, 'select count(*) from public.entitlements;').out === '0');
+  check('EN3 ni modification ni suppression par la personne', !as(bob, `update public.entitlements set valid_until = null;`).ok && as(bob, 'delete from public.entitlements returning 1;').out === '' && asService(`select count(*) from public.entitlements where user_id = '${bob.id}';`).out === '1');
+  check('EN4 offre inconnue refusée (seule « plus » existe ; « free » = pas de ligne)', !asService(`insert into public.entitlements (user_id, plan) values ('${carla.id}', 'or');`).ok);
+}
+
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------
 check('T1 le journal des appels accepte les nouvelles tâches de génération', psql(`insert into public.ai_calls (user_id, mode, model) values ('${bob.id}', 'enrichir', 'm');`).ok);
 check('T2 un utilisateur ne lit pas les compteurs des autres', as(carla, 'select count(*) from public.ai_calls;').out === '0' && as(bob, 'select count(*) from public.ai_calls;').out === '2');

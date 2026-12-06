@@ -48,7 +48,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
     const { ctx, page } = await as('ana');
     await page.goto(`${URL0}#/org/${ORG}`); await wait(page, 1500);
     const side = await page.evaluate(() => { const r = document.querySelector('#app > .org-head').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('#app > .org-head')); return { x: r.left, y: r.top, w: Math.round(r.width), h: Math.round(r.height), pos: cs.position, bg: cs.backgroundColor, radius: cs.borderTopRightRadius }; });
-    check('A1 barre latérale ancrée : collée à gauche, toute la hauteur, 248 px, fond mat, sans arrondi', side.x === 0 && side.y === 0 && side.h === 768 && side.w === 248 && side.pos === 'fixed' && side.bg !== 'rgba(0, 0, 0, 0)' && side.radius === '0px', JSON.stringify(side));
+    check('A1 barre latérale flottante en verre (Arbor 4 · Nature) : à 12 px des bords, toute la hauteur, 248 px, fond translucide, arrondie', side.x === 12 && side.y === 12 && side.h === 744 && side.w === 248 && side.pos === 'fixed' && side.bg !== 'rgba(0, 0, 0, 0)' && side.radius === '22px', JSON.stringify(side));
     const top = await page.evaluate(() => { const t = document.querySelector('.org-top').getBoundingClientRect(); const c = document.querySelector('.pg-h, .d2-head').getBoundingClientRect(); return { h: Math.round(t.height), left: Math.round(t.left), cl: Math.round(c.left) }; });
     check('A2 barre supérieure compacte (48 à 56 px), à droite de la barre latérale ; le contenu ne passe pas dessous', top.h >= 48 && top.h <= 56 && top.left >= 248 && top.cl >= 248, JSON.stringify(top));
     check('A3 un seul sélecteur d’espace visible (la barre Student et « Changer d’espace » ont disparu)', (await page.isVisible('[data-space-menu]')) && !(await page.isVisible('#spaceBtn')) && !(await page.isVisible('.topbar')) && (await page.$$eval('[data-org-space]', (xs) => xs.filter((x) => x.offsetParent).length)) === 0);
@@ -60,7 +60,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
     check('A7 action principale contextuelle du Cockpit : « Ajouter des personnes »', /Ajouter des personnes/.test(await page.textContent('.desk-act')));
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     // Arbor Desktop 2 : clair par défaut (blanc cassé #F6F5F1), sombre seulement si l'utilisateur le choisit
-    check('A8 palette Arbor Desktop 2 appliquée (fond blanc cassé #F6F5F1)', bg === 'rgb(246, 245, 241)', bg);
+    check('A8 palette Arbor 4 · Nature appliquée (fond sauge clair #EEF2EA)', bg === 'rgb(238, 242, 234)', bg);
     // repli
     await page.click('[data-side-toggle]'); await wait(page, 400);
     const w2 = await page.evaluate(() => Math.round(document.querySelector('#app > .org-head').getBoundingClientRect().width));

@@ -108,6 +108,7 @@ function measure(opts) {
   for (const sz of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: sz.touch && sz.w < 900, hasTouch: sz.touch, serviceWorkers: 'block', reducedMotion: 'reduce' });
     await ctx.addInitScript((d) => { try { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); localStorage.setItem('arbor:v1', d); localStorage.setItem('arbor:welcome', '{"how":"test"}'); } } catch (e) { /* about:blank */ } }, JSON.stringify(sample()));
+    await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${sz.w}: ${e.message}`));
     await page.route(`${SB}/**`, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -123,6 +124,7 @@ function measure(opts) {
     await ctx.close();
     // accueil, compte et introduction (appareil neuf)
     const c2 = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: sz.touch && sz.w < 900, hasTouch: sz.touch, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    await c2.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
     const p2 = await c2.newPage();
     p2.on('pageerror', (e) => errors.push(`${sz.w}: ${e.message}`));
     await p2.route(`${SB}/**`, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));

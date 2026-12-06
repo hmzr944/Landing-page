@@ -49,8 +49,25 @@ export interface Deps {
   orgLimit?: number; // appels de l'espace professionnel par mois (diagnostic, Client Mystère, compétences)
   db?: OrgDb; // accès à la base (clé serveur) pour l'espace professionnel
   origins: string[];
+  // suppression du compte (docs/audit-maturite.md D-01) : « owner » si la personne est seule propriétaire d'une organisation
+  deleteAccount?(userId: string): Promise<"ok" | "owner" | "error">;
+  // B-02 : offre de la personne (table entitlements, migration 017) et quotas de l'offre « plus ».
+  // Sans planOf ou sans plusLimits, tout le monde a les quotas gratuits (comportement d'avant).
+  planOf?(userId: string): Promise<Plan>;
+  plusLimits?: Partial<Limits>;
   price?: { input: number; output: number }; // dollars par million de jetons ; 0 avec une offre gratuite
   now?: () => Date;
+}
+
+export type Plan = "free" | "plus";
+export interface Limits { limit: number; genLimit: number; orgLimit: number }
+/* Quotas mensuels appliqués à une personne selon son offre. Une limite « plus » absente ou invalide retombe sur la limite
+   gratuite (jamais en dessous) : une erreur de configuration ne peut pas réduire ce qu'une personne avait déjà. */
+export function limitsFor(deps: Pick<Deps, "limit" | "genLimit" | "orgLimit" | "plusLimits">, plan: Plan): Limits & { plan: Plan } {
+  const free = { limit: deps.limit, genLimit: deps.genLimit ?? 150, orgLimit: deps.orgLimit ?? 400 };
+  if (plan !== "plus" || !deps.plusLimits) return { ...free, plan: "free" };
+  const pick = (k: keyof Limits) => { const v = Number(deps.plusLimits?.[k]); return Number.isFinite(v) && v > free[k] ? Math.floor(v) : free[k]; };
+  return { limit: pick("limit"), genLimit: pick("genLimit"), orgLimit: pick("orgLimit"), plan: "plus" };
 }
 
 // Coût par défaut : nul (modèles open source sur une offre gratuite). Réglable par deps.price si on passe à une offre payante.
@@ -165,6 +182,15 @@ export function checkCitations(cits: unknown, passages: Passage[]) {
   return out.slice(0, 4);
 }
 
+/* Origines autorisées (G-01). L'application Desktop (Tauri 2) sert ses pages depuis tauri://localhost (macOS, Linux)
+   et http://tauri.localhost (Windows) : sans elles, le compagnon, Pousse, la génération et Business sont refusés sur
+   Desktop. Le secret TUTOR_ORIGINS, s'il existe, remplace cette liste : il doit alors contenir les trois valeurs. */
+export const DEFAULT_ORIGINS = ["https://hmzr944.github.io", "tauri://localhost", "http://tauri.localhost"];
+export function parseOrigins(v?: string | null): string[] {
+  const list = (v ?? "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
+  return list.length ? [...new Set(list)] : [...DEFAULT_ORIGINS];
+}
+
 const month = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -186,7 +212,24 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   let body: unknown;
   try { body = await request.json(); } catch { return json(400, { error: "JSON invalide" }); }
+  // Suppression du compte : aucune IA, aucun quota. Confirmation écrite exigée ; refus si une organisation resterait sans propriétaire.
+  if ((body as { task?: string })?.task === "delete_account") {
+    if ((body as { confirm?: string }).confirm !== "SUPPRIMER") return json(400, { error: "confirmation manquante" });
+    if (!deps.deleteAccount) return json(501, { error: "indisponible" });
+    const r = await deps.deleteAccount(user.id);
+    if (r === "owner") return json(409, { error: "proprietaire" });
+    return r === "ok" ? json(200, { ok: true }) : json(500, { error: "suppression impossible" });
+  }
   const m = month((deps.now || (() => new Date()))());
+  // Quotas de l'offre de la personne (une erreur de lecture de l'offre donne les quotas gratuits, jamais un refus)
+  let plan: Plan = "free";
+  if (deps.planOf) { try { plan = (await deps.planOf(user.id)) === "plus" ? "plus" : "free"; } catch { plan = "free"; } }
+  const L = limitsFor(deps, plan);
+  deps = { ...deps, limit: L.limit, genLimit: L.genLimit, orgLimit: L.orgLimit };
+  if ((body as { task?: string })?.task === "usage") {
+    const [d, g, o] = await Promise.all([deps.usedThisMonth(user.id, m, "dialogue"), deps.usedThisMonth(user.id, m, "generation"), deps.usedThisMonth(user.id, m, "org")]);
+    return json(200, { plan, month: m, dialogue: { used: d, limit: L.limit }, generation: { used: g, limit: L.genLimit }, org: { used: o, limit: L.orgLimit } });
+  }
   if (GEN_TASKS.includes((body as { task?: GenTask })?.task as GenTask)) return generate(body, user.id, m, deps, json);
   if (ORG_TASKS.includes((body as { task?: OrgTask })?.task as OrgTask)) return org(body as Record<string, unknown>, user.id, m, deps, json);
   if (DECOUVERTE_TASKS.includes((body as { task?: DecouverteTask })?.task as DecouverteTask)) return decouverte(body as Record<string, unknown>, user.id, m, deps, json);

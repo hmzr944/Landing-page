@@ -7,13 +7,16 @@
 //   TUTOR_MONTHLY_LIMIT    nombre d'échanges par utilisateur et par mois (par défaut 60)
 //   GEN_MONTHLY_LIMIT      générations de contenu par utilisateur et par mois (par défaut 150)
 //   ORG_MONTHLY_LIMIT      appels de l'espace professionnel par utilisateur et par mois (par défaut 400)
-//   TUTOR_ORIGINS          origines autorisées, séparées par des virgules (par défaut le site GitHub Pages)
+//   PLUS_TUTOR_MONTHLY_LIMIT, PLUS_GEN_MONTHLY_LIMIT, PLUS_ORG_MONTHLY_LIMIT
+//                          quotas de l'offre « plus » (table entitlements, migration 017). Absents : mêmes quotas que
+//                          l'offre gratuite. Aucune offre n'est vendue ni payée par ce code.
+//   TUTOR_ORIGINS          origines autorisées, séparées par des virgules (par défaut : site GitHub Pages + Desktop Tauri)
 //   SITE_URL               adresse de l'app, pour les liens envoyés par e-mail (par défaut le site GitHub Pages)
 //   BREVO_API_KEY          facultatif : envoi des invitations par e-mail (Brevo, offre gratuite) ; sans elle, on partage le lien
 //   MAIL_FROM              adresse d'expédition validée chez Brevo (avec BREVO_API_KEY)
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
-import { handle, type Deps } from "./handler.ts";
+import { handle, parseOrigins, type Deps } from "./handler.ts";
 import { makeCallModel } from "./model.ts";
 import { pdfPages, sha256Hex } from "./pdftext.ts";
 
@@ -41,6 +44,12 @@ export const deps: Deps = {
   limit: Number(env("TUTOR_MONTHLY_LIMIT", "60")),
   genLimit: Number(env("GEN_MONTHLY_LIMIT", "150")),
   orgLimit: Number(env("ORG_MONTHLY_LIMIT", "400")),
+  plusLimits: { limit: Number(env("PLUS_TUTOR_MONTHLY_LIMIT", "0")), genLimit: Number(env("PLUS_GEN_MONTHLY_LIMIT", "0")), orgLimit: Number(env("PLUS_ORG_MONTHLY_LIMIT", "0")) },
+  async planOf(userId) {
+    const { data, error } = await admin.from("entitlements").select("plan,valid_until").eq("user_id", userId).maybeSingle();
+    if (error || !data) return "free";
+    return data.plan === "plus" && (!data.valid_until || new Date(data.valid_until) > new Date()) ? "plus" : "free";
+  },
   // Espace professionnel : accès à la base avec la clé serveur. Chaque fonction ne touche que l'organisation demandée,
   // après vérification du rôle de la personne (org.ts).
   db: {
@@ -134,7 +143,7 @@ export const deps: Deps = {
     await markIntegrity(versionId, integrity, sha256);
     if (integrity === "divergent") await audit(orgId, userId, "provenance.divergente", versionId, { declaree: declared, calculee: sha256 });
   },
-  origins: env("TUTOR_ORIGINS", "https://hmzr944.github.io").split(",").map((s) => s.trim()).filter(Boolean),
+  origins: parseOrigins(env("TUTOR_ORIGINS", "")),
   price: { input: Number(env("AI_PRICE_INPUT", "0")), output: Number(env("AI_PRICE_OUTPUT", "0")) },
   async getUser(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
@@ -150,6 +159,18 @@ export const deps: Deps = {
   },
   async record(e) {
     await admin.rpc("ai_record_call", { p_user: e.userId, p_month: e.month, p_mode: e.mode, p_model: e.model, p_in: e.inputTokens, p_out: e.outputTokens, p_cost: e.costUsd, p_refused: e.refused });
+  },
+  // D-01 / D-01b (migrations 014 et 015). La propriété des organisations créées par la personne passe à un autre
+  // administrateur actif (journal d'audit) ; s'il n'y en a aucun → « owner » et rien ne change. Puis le compte
+  // d'authentification est supprimé : lignes personnelles en cascade, traces d'organisation gardées sans auteur.
+  // (L'ancienne version filtrait sur un rôle « owner » absent de l'énumération org_role : la requête échouait toujours.)
+  async deleteAccount(userId) {
+    const { data, error } = await admin.rpc("account_deletion_prepare", { p_user: userId });
+    if (error) { console.error("préparation de la suppression", error.message); return "error"; }
+    if (data === "owner") return "owner";
+    const { error: e2 } = await admin.auth.admin.deleteUser(userId);
+    if (e2) { console.error("suppression du compte", e2.message); return "error"; }
+    return "ok";
   },
   callModel: makeCallModel({
     baseUrl: env("AI_BASE_URL", "https://api.groq.com/openai/v1"),

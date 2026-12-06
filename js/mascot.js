@@ -8,7 +8,8 @@
    - Elle grandit avec ton niveau : nouvelle feuille, bourgeon, puis fleur.
    Boucles calmes en CSS, réactions en Web Animations API (interruptibles), lancer en physique simple. */
 (function () {
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // mode calme d'Arbor = même effet que « réduire les animations » (docs/motion-design-system.md, règle 5)
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
   const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 

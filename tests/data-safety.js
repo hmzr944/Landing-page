@@ -37,6 +37,7 @@ function sampleState() {
   async function fresh(init) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, serviceWorkers: 'block' });
     if (init) await ctx.addInitScript(init.fn, init.arg);
+    await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     return { ctx, page };

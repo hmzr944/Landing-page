@@ -448,3 +448,19 @@ Deno.test("règle écrite (Setup Express) : le PDF produit dans le navigateur es
   const lp = await pdfPages(long);
   assert(lp.length >= 2 && lp[lp.length - 1].includes("numéro 80"));
 });
+
+Deno.test("suppression du compte : confirmation écrite, refus pour une seule propriétaire, aucun appel au modèle", async () => {
+  let called = 0, model = 0;
+  const { deps } = fakeDeps({ deleteAccount: async (id) => { called++; return id === "u1" ? "ok" : "error"; }, callModel: async () => { model++; throw new Error("pas d'IA"); } });
+  assertEquals((await handle(req({ task: "delete_account" }), deps)).status, 400);
+  assertEquals(called, 0);
+  const ok = await handle(req({ task: "delete_account", confirm: "SUPPRIMER" }), deps);
+  assertEquals(ok.status, 200);
+  assertEquals(called, 1);
+  const { deps: d2 } = fakeDeps({ deleteAccount: async () => "owner" });
+  assertEquals((await handle(req({ task: "delete_account", confirm: "SUPPRIMER" }), d2)).status, 409);
+  const { deps: d3 } = fakeDeps();
+  assertEquals((await handle(req({ task: "delete_account", confirm: "SUPPRIMER" }), d3)).status, 501);
+  assertEquals((await handle(req({ task: "delete_account", confirm: "SUPPRIMER" }, "mauvais"), deps)).status, 401);
+  assertEquals(model, 0);
+});

@@ -1,0 +1,212 @@
+/* =========================================================================================
+   ARBOR · DIRECTIONS v2 (validées le 6 décembre 2026)
+   Chargé après styles.css : tout ce qui est ici se retire en supprimant une ligne dans index.html.
+   1. Verre à quatre niveaux, un seul matériau :
+      g1 · verre fumé   : flou 28 px, saturation 180 %, reflet interne, bord lumineux. Navigation, Pousse,
+                          panneaux flottants, fenêtres, infobulles. Au plus trois couches visibles à la fois.
+      g2 · voile        : remplissage 3 à 8 %, SANS flou (posé sur la canopée déjà floue). Modules d'ambiance du Bento.
+      g3 · dépoli dense : 94 % opaque. Ce qu'on étudie : carte de révision, question, défi du jour.
+      g0 · opaque       : lecture longue, éditeur.
+   2. Desktop « Graphite » : apparence sombre de l'application installée (html.is-desktop-app, ≥ 1200 px).
+      La classe html.graphite est posée par js/surfaces.js quand le thème résolu est sombre.
+   Repli : « transparence réduite », « contraste élevé » et navigateurs sans backdrop-filter passent tout en opaque.
+   ========================================================================================= */
+
+/* ---------- Jetons des quatre niveaux (valeurs claires par défaut, sombres sous .graphite) ---------- */
+:root {
+  --g1-bg: linear-gradient(180deg, rgb(255 255 255 / .55), rgb(255 255 255 / .22) 42%), rgb(255 253 248 / .58);
+  --g1-blur: blur(28px) saturate(180%);
+  --g1-edge: rgb(255 255 255 / .82);
+  --g1-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(22 58 42 / .05), 0 2px 6px -2px rgb(22 58 42 / .08), 0 28px 60px -26px rgb(22 58 42 / .38);
+  --g2-bg: linear-gradient(150deg, rgb(255 255 255 / .62), rgb(255 255 255 / .38));
+  --g2-edge: rgb(255 255 255 / .7);
+  --g2-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 1px 2px rgb(22 58 42 / .05);
+  --g3-bg: rgb(255 254 251 / .94);
+  --g3-edge: rgb(22 58 42 / .08);
+  --g3-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 12px 30px -18px rgb(22 58 42 / .3);
+  --g0-bg: #FFFEFB;
+  --g0-edge: rgb(22 58 42 / .1);
+  --lit: rgb(255 255 255 / .55);
+}
+
+/* =========================================================================================
+   Desktop Graphite
+   ========================================================================================= */
+@media (min-width: 1200px) {
+  html.graphite {
+    color-scheme: dark;
+    --gr-0: #121517; --gr-1: #16191B; --gr-2: #1E2326; --gr-3: #2A2F33;
+    --aurora-base: #14181A;
+    --bg: #14181A;
+    --text: #ECEFEC; --text-2: #A9B3AE; --text-3: #85908A;
+    --line: rgb(255 255 255 / .08); --line-strong: rgb(255 255 255 / .14);
+    --accent: #3FBF86; --accent-ink: #7CD8AC; --accent-soft: rgb(63 191 134 / .15); --on-accent: #06140D;
+    --surface: rgb(30 35 38 / .94); --surface-2: rgb(255 255 255 / .05); --surface-3: rgb(255 255 255 / .08);
+    --glass: rgb(30 35 38 / .6); --glass-hi: rgb(24 28 30 / .55); --glass-in: rgb(255 255 255 / .05);
+    --glass-edge: rgb(255 255 255 / .12); --glass-line: rgb(255 255 255 / .07);
+    --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 2px 6px -2px rgb(0 0 0 / .4), 0 18px 40px -18px rgb(0 0 0 / .65);
+    --g1-bg: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .03) 38%), rgb(24 28 30 / .52);
+    --g1-edge: rgb(255 255 255 / .13);
+    --g1-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 -1px 0 rgb(0 0 0 / .25), 0 2px 6px -2px rgb(0 0 0 / .45), 0 28px 60px -24px rgb(0 0 0 / .7);
+    --g2-bg: linear-gradient(160deg, rgb(255 255 255 / .075), rgb(255 255 255 / .025));
+    --g2-edge: rgb(255 255 255 / .08);
+    --g2-shadow: inset 0 1px 0 rgb(255 255 255 / .07);
+    --g3-bg: rgb(30 35 38 / .94);
+    --g3-edge: rgb(255 255 255 / .07);
+    --g3-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 12px 30px -18px rgb(0 0 0 / .8);
+    --g0-bg: #1E2326;
+    --g0-edge: #2B3135;
+    --lit: rgb(124 216 172 / .14);
+    --btn-a: #3FBF86; --btn-b: #34A774;
+  }
+  html.graphite body { background: var(--gr-1) !important; }
+
+  /* Canopée graphite : trois halos fixes (sève derrière la barre, aurore en haut à droite, braise en bas), sans boucle */
+  html.graphite .bg::before {
+    animation: none !important; inset: 0 !important; transform: none !important;
+    background:
+      radial-gradient(34% 46% at 4% 30%, rgb(46 170 118 / .30), transparent 70%),
+      radial-gradient(30% 36% at 92% 6%, rgb(43 199 149 / .16), transparent 72%),
+      radial-gradient(36% 30% at 70% 104%, rgb(176 125 30 / .10), transparent 70%),
+      linear-gradient(180deg, var(--gr-1), var(--gr-0)) !important;
+  }
+  html.graphite .bg::after { display: none !important; }
+
+  /* --- g1 · verre fumé : barre latérale, fenêtres, Pousse, toasts, infobulles --- */
+  html.graphite .topbar,
+  html.graphite :is(.modal, .toast, .mascot-bubble, .ch-tip, .focus-pill, .trophy-pop .tp-card) {
+    background: var(--g1-bg) !important;
+    -webkit-backdrop-filter: var(--g1-blur) !important; backdrop-filter: var(--g1-blur) !important;
+    border: 1px solid var(--g1-edge) !important; box-shadow: var(--g1-shadow) !important; color: var(--text) !important;
+  }
+  html.graphite.is-desktop-app:not(.in-org) .topbar {
+    --surface: rgb(255 255 255 / .05); --surface-2: rgb(255 255 255 / .07);
+    --text: #ECEFEC; --text-2: #A9B3AE; --text-3: #85908A; --line: rgb(255 255 255 / .08);
+    --accent-soft: rgb(63 191 134 / .16); --accent-ink: #7CD8AC;
+  }
+  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.brand-name, .xp, .xp *) { color: var(--text) !important; }
+  html.graphite.is-desktop-app:not(.in-org) .topbar .xp { background: rgb(255 255 255 / .05) !important; border-color: var(--line) !important; }
+  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.btn.ghost, .icon-btn) { background: rgb(255 255 255 / .04) !important; border-color: var(--line) !important; color: var(--text-2) !important; box-shadow: none !important; }
+  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.btn.ghost, .icon-btn):hover { color: var(--text) !important; background: rgb(255 255 255 / .08) !important; }
+  html.graphite.is-desktop-app:not(.in-org) .sp-nav a { color: var(--text-2); }
+  html.graphite.is-desktop-app:not(.in-org) .sp-nav a:hover { color: var(--text); background: rgb(255 255 255 / .05); }
+  html.graphite.is-desktop-app:not(.in-org) .sp-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+  html.graphite.is-desktop-app:not(.in-org) .topbar #importPdfBtn { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
+  html.graphite .modal-backdrop { background: rgb(6 8 9 / .5) !important; }
+
+  /* --- g2 · voile : modules d'ambiance du Bento (aucun flou : ils sont posés sur la canopée) --- */
+  html.graphite #app :is(.b-goal, .b-streak, .b-week, .chart, .card, .sp-tile, .door, .b-card, .org-card, .hub-kpi, .tint, .cp-item, .next-step),
+  html.graphite #app .home > .sec, html.graphite #app .d2 .sec {
+    background: var(--g2-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border: 1px solid var(--g2-edge) !important; box-shadow: var(--g2-shadow) !important;
+  }
+  html.graphite #app .sec :is(.card, .door, .sp-tile) { background: rgb(255 255 255 / .03) !important; }
+
+  /* --- g3 · dépoli dense : ce qu'on étudie --- */
+  html.graphite #app :is(.b-hero, .study-card, .learn-stage, .ls-stage, .quiz-card) {
+    background: var(--g3-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border: 1px solid var(--g3-edge) !important; box-shadow: var(--g3-shadow) !important;
+  }
+  html.graphite #app .b-hero { border-left-width: 1px !important; }
+  html.graphite #app .b-hero::after { opacity: .5; }
+
+  /* --- g0 · opaque : lecture longue et éditeur --- */
+  html.graphite #app :is(.pane-body > .fiche > .sec, .md-edit, .notes-edit, textarea) {
+    background: var(--g0-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border-color: var(--g0-edge) !important; box-shadow: none !important;
+  }
+  html.graphite #app .tree-pane { background: rgb(18 21 23 / .7) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-right-color: var(--line) !important; }
+  html.graphite #app .d2-head, html.graphite #app .tabs { background: rgb(20 24 26 / .82) !important; border-color: var(--line) !important; }
+
+  /* Boutons dans le graphite : un seul vert, texte sombre dessus (≥ 7:1) */
+  html.graphite #app .btn:not(.ghost):not(.secondary):not(.warn):not(.link-btn) { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
+  html.graphite #app :is(.btn.ghost, .btn.secondary, .pill-btn, .chip-btn) { background: rgb(255 255 255 / .05) !important; border: 1px solid var(--line-strong) !important; color: var(--text) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06) !important; }
+  html.graphite #app :is(input, select):not([type='checkbox']):not([type='radio']):not([type='range']) { background: rgb(0 0 0 / .22) !important; border-color: var(--line-strong) !important; color: var(--text) !important; }
+  html.graphite #app .btn-sub { color: inherit; opacity: .72; border-color: currentColor; }
+  html.graphite .ch-grid { stroke: rgb(255 255 255 / .07); }
+}
+
+/* ---------- Sève sur Desktop : court (280 ms), et seulement quand js/surfaces.js pose data-seve ---------- */
+@media (min-width: 1200px) {
+  html.is-desktop-app:not(.in-org):not([data-seve]) #app :is(.ring, .b-week .day span) { animation: none !important; }
+  html.is-desktop-app:not(.in-org)[data-seve] #app .ring { animation: ring-fill var(--d-reveal) var(--ease-out) both !important; animation-delay: 80ms !important; }
+  html.is-desktop-app:not(.in-org)[data-seve] #app .b-week .day span { animation: grow-y var(--d-enter) var(--ease-out) both !important; animation-delay: calc(80ms + var(--j) * 40ms) !important; }
+}
+
+/* ---------- Lumière qui suit le pointeur : le reflet existant (.glass::after, js/app.js) prend la teinte sève en graphite,
+   et n'apparaît qu'au survol à la souris ; la tuile survolée monte de 2 px (transform seulement). ---------- */
+@media (min-width: 1200px) {
+  html.graphite #app .glass::after { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), var(--lit), transparent 60%); opacity: 0; transition: opacity var(--d-ui) var(--ease-out); }
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.graphite #app .glass:hover::after { opacity: 1; }
+  html.is-desktop-app:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door) { transition: transform var(--d-fast) var(--ease-out); }
+  html.is-desktop-app:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door):hover { transform: translateY(-2px); }
+}
+/* .b-hero garde ses enfants au-dessus de la lumière */
+
+/* ---------- Replis : transparence réduite, contraste élevé, navigateurs sans flou ---------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.graphite .topbar, html.graphite :is(.modal, .toast, .mascot-bubble, .ch-tip, .focus-pill, .trophy-pop .tp-card),
+  html.graphite #app :is(.b-goal, .b-streak, .b-week, .chart, .card, .sp-tile, .door, .b-card, .b-hero, .study-card, .sec) {
+    background: var(--gr-2, #1E2326) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: #3A4146 !important;
+  }
+  html.graphite .bg::before { background: var(--gr-1, #16191B) !important; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.graphite .topbar, html.graphite :is(.modal, .toast, .mascot-bubble, .ch-tip, .focus-pill) { background: var(--gr-2, #1E2326) !important; }
+}
+
+/* =========================================================================================
+   Téléphone (≤ 767 px) : composition v2. Le contenu en haut, les actions dans la zone du pouce, un seul objet héros.
+   - La semaine devient une frise fine tout en haut (on lit d'abord « où j'en suis »), le défi du jour reste l'objet héros,
+     plus compact ; l'objectif et la série restent deux tuiles.
+   - « Mes matières » : pile de cartes façon portefeuille (js/cernes.js), la plus urgente devant ; chaque carte est un lien.
+   ========================================================================================= */
+.m-stack { display: none; }
+/* les cartes d'une pile sont opaques (verre niveau « opaque ») : sinon chaque carte laisserait voir celle de dessous */
+:root { --ms-base: #FFFEFB; }
+:root[data-theme='dark'] { --ms-base: #16201B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ms-base: #16201B; } }
+@media (max-width: 767px) {
+  html:not(.in-org) .today.bento { grid-template-rows: auto; margin-bottom: var(--s6); }
+  html:not(.in-org) .today.bento > .b-week { order: -1; grid-column: 1 / -1; min-height: 0; padding: 10px 14px 8px !important; }
+  html:not(.in-org) .today.bento > .b-week .week { height: 40px; gap: 8px; }
+  html:not(.in-org) .today.bento > .b-week .day small { font-size: .66rem; }
+  html:not(.in-org) .today.bento > .b-week .tile-cap { margin: 4px 0 0; font-size: .78rem; }
+  html:not(.in-org) .today.bento > .b-hero { min-height: 0; padding: 22px 20px 20px !important; }
+  html:not(.in-org) .today.bento > .b-hero h1 { font-size: 1.85rem !important; line-height: 1.08; }
+  html:not(.in-org) .today.bento > .b-hero .plan-steps { margin: 6px 0 12px; }
+  html:not(.in-org) .today.bento > :is(.b-goal, .b-streak) { min-height: 0; padding: 14px !important; }
+  html:not(.in-org) .today.bento > .b-goal .ring { --s: 76px !important; width: 76px; height: 76px; }
+  html:not(.in-org) .today.bento > .b-streak .big-stat { font-size: 2.2rem; }
+
+  html:not(.in-org) .m-stack { display: block; margin: 0 0 var(--s6); }
+  .m-stack h2 { margin: 0 0 10px; font-size: 1.15rem; }
+  .ms-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  /* chaque carte (130 px) recouvre la précédente et n'en laisse voir que l'en-tête (48 px) ; la dernière est entière */
+  .ms-list > li { position: relative; z-index: var(--k); margin-top: -82px; }
+  .ms-list > li:first-child { margin-top: 0; }
+  .ms-card { display: block; padding: 14px 16px 16px; border-radius: 22px; color: var(--text); text-decoration: none; min-height: 120px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 20%, var(--ms-base)), color-mix(in srgb, var(--c) 7%, var(--ms-base)) 70%), var(--ms-base);
+    border: 1px solid color-mix(in oklab, var(--c) 26%, var(--line)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 -6px 18px -12px rgb(0 0 0 / .35);
+    transition: transform var(--d-press) var(--ease-out); }
+  .ms-card:active { transform: scale(.98); }
+  .ms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 26px; }
+  .ms-head b { font-size: 1.02rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-head small { flex: none; font-size: .8rem; color: var(--text-2); }
+  .ms-body { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-size: .86rem; color: var(--text-2); }
+  .ms-body .cernes { flex: none; }
+  .ms-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+}
+
+/* Cernes de maîtrise (Progression, toutes tailles) */
+:root { --wood-core: #B98A55; }
+.cn-list { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+.cn-list a { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: 16px; color: var(--text); text-decoration: none; text-align: center;
+  background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line); transition: transform var(--d-fast) var(--ease-out); }
+.cn-list b { font-size: .92rem; font-weight: 600; }
+.cn-list small { font-size: .78rem; color: var(--text-2); }
+@media (hover: hover) and (pointer: fine) { .cn-list a:hover { transform: translateY(-2px); } }
+.cn-list a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ms-card, .cn-list a { transition: none; } }

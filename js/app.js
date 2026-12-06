@@ -18,9 +18,12 @@
   const pretestSeen = new Set(); // parties dont on a déjà révélé les points clés pendant cette visite
 
   let trophyTimer = null;
-  const save = () => { Store.save(state); clearTimeout(trophyTimer); trophyTimer = setTimeout(checkTrophies, 700); };
+  const save = () => { Store.save(state); clearTimeout(trophyTimer); trophyTimer = setTimeout(checkTrophies, 700); if (window.Sync) Sync.touched(); };
   const count = (k, n = 1) => { state.stats.counters = state.stats.counters || {}; state.stats.counters[k] = (state.stats.counters[k] || 0) + n; };
-  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
+  // Tokens de mouvement (styles.css, :root) : le JavaScript lit les mêmes durées et courbes que le CSS
+  const moTok = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+  const moMs = (n, d) => parseFloat(moTok(n, '')) || d;
   let popId = null; // partie qui vient d'être maîtrisée : sa pastille fait un petit « pop »
   const subjectById = (id) => state.subjects.find((s) => s.id === id);
   const STATUS = {
@@ -314,7 +317,18 @@
     document.documentElement.style.removeProperty('--accent');
     if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
-    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    canopee(app.querySelector('.b-hero'));
+  }
+  /* Arbor 4 : feuilles en 3D derrière la carte du jour (js/scene3d.js) ; sans WebGL, le décor d'origine reste */
+  let canopee3d = null;
+  function canopee(hero) {
+    if (canopee3d) { canopee3d.stop(); canopee3d = null; }
+    if (!hero || !window.Scene3D) return;
+    const h = document.createElement('div'); h.className = 's3d-host'; h.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    hero.classList.add('has-canopee'); hero.prepend(h);
+    canopee3d = Scene3D.monter(h, 'canopee');
   }
 
   /* Accueil adaptatif (docs/ux-v51.md, P0) : l'action principale suit l'état réel de l'apprentissage.
@@ -487,6 +501,11 @@
           </section>
         </div>
 
+        ${window.Cernes && sum.per.some((p) => p.c.total) ? `<section class="pg-card glass pg-cernes">
+          <h2>${ic('tree', true)}Tes cernes</h2>
+          <p class="hint">Un cerne par notion. Au cœur, ce qui est maîtrisé, en traits épais ; vers l’écorce, ce qui reste fragile ou à découvrir.</p>
+          <ul class="cn-list">${sum.per.filter((p) => p.c.total).map((p) => `<li><a href="${link(p.s.id, p.s.root.id)}">${Cernes.svg(p.list, { size: 96, seed: p.s.id, label: `${esc(p.s.title)} : ${Cernes.caption(p.c)}` })}<b>${esc(p.s.title)}</b><small>${Cernes.caption(p.c)}</small></a></li>`).join('')}</ul>
+        </section>` : ''}
         <section class="pg-card glass">
           <h2>${ic('books', true)}Par matière</h2>
           <ul class="pg-subjects">${sum.per.map(({ s: sj, c: sc }) => `<li><a href="${link(sj.id, sj.root.id)}"><span class="tile sm" style="--c:${sj.color}">${ic(sj.icon, true)}</span><span class="pg-t">${esc(sj.title)}</span><span class="num muted">${sc.pct} %</span></a>${stateBar(sc)}</li>`).join('')}</ul>
@@ -1544,8 +1563,9 @@
     renderStudy();
     const card = $('#studyCard');
     if (card && !reducedMotion()) card.querySelector('.answer') && card.querySelector('.answer').animate(
-      [{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-      { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      // sans flou (repeint à chaque image) ; durée et courbe lues dans les tokens (audit motion, second passage)
+      [{ opacity: 0, transform: `translateY(${moTok('--mo-shift', '8px')})` }, { opacity: 1, transform: 'none' }],
+      { duration: moMs('--d-enter', 280), easing: moTok('--ease-out', 'ease-out') });
     const first = $('.grade.good'); first && matchMedia('(pointer: fine)').matches && first.focus({ preventScroll: true });
   }
 
@@ -1679,10 +1699,11 @@
       study.busy = true;
       const dir = g >= 3 ? 1 : -1;
       const from = card.style.transform || 'translateX(0) rotate(0deg)';
+      card.dataset.swipe = g >= 3 ? 'good' : 'again'; // la carte prend la couleur de la note avant de partir
       card.animate([
         { transform: from, opacity: 1 },
         { transform: `translateX(${dir * 70}%) rotate(${dir * 9}deg)`, opacity: 0 },
-      ], { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).finished.then(next);
+      ], { duration: moMs('--d-ui', 220), easing: moTok('--ease-exit', 'ease-out'), fill: 'forwards' }).finished.then(next);
     } else next();
   }
 
@@ -2134,7 +2155,7 @@
           </div>
           <p class="tile-cap"><b class="num">${wk}</b> cette semaine${td.focusMin ? ` · ${td.focusMin} min focus` : ''}</p>
         </div>`}
-      </section>`;
+      </section>${window.Cernes && plan.sum ? Cernes.stack(plan.sum.per, link, esc) : ''}`;
   }
 
   // Études récentes (2023 à 2026) sur l'attention, la mise en route et l'IA
@@ -2695,7 +2716,14 @@
         <fieldset class="field">
           <legend>Compte</legend>
           <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit pour apprendre seul. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
-          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>` : window.Tutor ? `
+          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>
+          ${window.Sync ? '<div class="sync-box" id="syncBox"></div>' : ''}
+          <details class="acct-del"><summary>Supprimer mon compte</summary>
+            <p class="hint">Le compte, ton historique d’échanges avec Pousse et tes appartenances aux équipes sont supprimés du serveur. C’est définitif. Les cours gardés sur cet appareil restent ici. Télécharge une sauvegarde pour les garder ailleurs.</p>
+            <label for="acctDelOk">Écris SUPPRIMER pour confirmer</label>
+            <div class="row-btns"><input id="acctDelOk" autocomplete="off" spellcheck="false" /><button type="button" class="btn danger sm" id="acctDel" disabled>${ic('trash')}Supprimer définitivement</button></div>
+            <p class="hint" id="acctDelMsg" role="status"></p>
+          </details>` : window.Tutor ? `
           ${window.Welcome ? `<div class="row-btns"><button type="button" class="btn sm" id="acctPwd">${ic('sign-in')}Se connecter</button><button type="button" class="btn ghost sm" id="acctNew">${ic('user-plus')}Créer un compte</button></div>
           <p class="hint">Ou reçois un lien de connexion par e-mail, sans mot de passe :</p>` : ''}
           <label for="acctEmail">Adresse e-mail</label>
@@ -2749,6 +2777,18 @@
       $('#onbAgain', el).onclick = () => { closeModal(); openOnboarding(); };
       // Retour depuis l'espace personnel : rien du cours n'est envoyé, seulement les réponses au formulaire
       if ($('#fbOpen', el)) $('#fbOpen', el).onclick = () => { closeModal(); Feedback.open({ space: 'student', org: null, deps: { ic, esc, toast: (m, k) => FX.toast(m, k) } }); };
+      const delIn = $('#acctDelOk', el), delB = $('#acctDel', el);
+      if (delIn && delB) {
+        delIn.oninput = () => { delB.disabled = delIn.value.trim() !== 'SUPPRIMER'; };
+        delB.onclick = async () => {
+          delB.disabled = true; const msg = $('#acctDelMsg', el); msg.textContent = 'Suppression en cours…';
+          const r = await Tutor.deleteAccount();
+          if (r === 'ok') { try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Compte supprimé. Tes cours restent sur cet appareil.', 'success'); render(view); return; }
+          msg.textContent = { owner: 'Tu es propriétaire d’une organisation dont tu es la seule personne à l’administrer. Nomme d’abord une autre personne « administrateur » (Organisation → Équipe → rôle) : la propriété lui sera transmise, puis recommence. Rien n’a été effacé.', offline: 'Pas de connexion : réessaie une fois en ligne.', auth: 'Ta session a expiré : reconnecte-toi puis recommence.' }[r] || 'La suppression n’a pas abouti. Rien n’a été effacé ; écris-nous depuis « Donner mon avis ».';
+          delB.disabled = false;
+        };
+      }
+      const sb = $('#syncBox', el); if (sb) Sync.panel(sb, { ic, esc, toast: (m, k) => FX.toast(m, k), download: downloadText });
       const out = $('#acctOut', el); if (out) out.onclick = () => { Tutor.signOut(); try { localStorage.removeItem('arbor:orgs'); } catch (e) { /* rien */ } paintSpace(); closeModal(); FX.toast('Déconnecté', 'success'); };
       const oc = $('#orgCreate', el); if (oc) oc.onclick = () => Org.createModal(orgDeps());
       $$('[data-close-modal]', el).forEach((a) => { a.addEventListener('click', () => closeModal()); });
@@ -3410,6 +3450,9 @@
     b.querySelector('button').onclick = () => kind === 'blocked' ? downloadText(localStorage.getItem('arbor:v1') || '', 'arbor-donnees-illisibles.json') : exportBackup();
   }
   Store.onError(saveAlert);
+  // Synchronisation entre appareils (opt-in, js/sync.js) : ne redessine pas un exercice en cours
+  if (window.Sync) Sync.start({ state: () => state, save: () => { Store.save(state); Store.flush(); }, skip: untouchedDemo,
+    applied: () => { if (!document.querySelector('.learn-stage, .study-card, .modal-backdrop:not([hidden])')) render(view); } });
   const isDesktop = () => matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
   // Premier lancement : rien d'utilisé sur cet appareil (seul le sujet de découverte, intact)
   const freshStart = () => !!window.Onboarding && !state.profile && !(window.Journey && Journey.get().studentDone) && Store.status.load === 'ok' && state.subjects.every(untouchedDemo);
@@ -3445,7 +3488,8 @@
   }
   // Mobile : accueil et compte d'abord (une seule fois), puis l'introduction. Ordinateur : rien ne s'ouvre tout seul.
   if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !(window.Welcome && Welcome.active())) {
-    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => Welcome.open(welcomeDeps), 120);
+    // Arbor 4 : la présentation en trois pages passe d'abord, une seule fois, puis l'écran de compte
+    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro && Intro.doitOuvrir() ? Intro.ouvrir(() => Welcome.open(welcomeDeps)) : Welcome.open(welcomeDeps)), 120);
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix
     else if (window.Welcome && Welcome.needsSpace() && !Welcome.active()) setTimeout(() => Welcome.space(welcomeDeps), 120);
     else setTimeout(openOnboarding, 250);
