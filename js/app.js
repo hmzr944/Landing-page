@@ -20,7 +20,10 @@
   let trophyTimer = null;
   const save = () => { Store.save(state); clearTimeout(trophyTimer); trophyTimer = setTimeout(checkTrophies, 700); if (window.Sync) Sync.touched(); };
   const count = (k, n = 1) => { state.stats.counters = state.stats.counters || {}; state.stats.counters[k] = (state.stats.counters[k] || 0) + n; };
-  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
+  // Tokens de mouvement (styles.css, :root) : le JavaScript lit les mêmes durées et courbes que le CSS
+  const moTok = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+  const moMs = (n, d) => parseFloat(moTok(n, '')) || d;
   let popId = null; // partie qui vient d'être maîtrisée : sa pastille fait un petit « pop »
   const subjectById = (id) => state.subjects.find((s) => s.id === id);
   const STATUS = {
@@ -1555,8 +1558,9 @@
     renderStudy();
     const card = $('#studyCard');
     if (card && !reducedMotion()) card.querySelector('.answer') && card.querySelector('.answer').animate(
-      [{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-      { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      // sans flou (repeint à chaque image) ; durée et courbe lues dans les tokens (audit motion, second passage)
+      [{ opacity: 0, transform: `translateY(${moTok('--mo-shift', '8px')})` }, { opacity: 1, transform: 'none' }],
+      { duration: moMs('--d-enter', 280), easing: moTok('--ease-out', 'ease-out') });
     const first = $('.grade.good'); first && matchMedia('(pointer: fine)').matches && first.focus({ preventScroll: true });
   }
 
@@ -1690,10 +1694,11 @@
       study.busy = true;
       const dir = g >= 3 ? 1 : -1;
       const from = card.style.transform || 'translateX(0) rotate(0deg)';
+      card.dataset.swipe = g >= 3 ? 'good' : 'again'; // la carte prend la couleur de la note avant de partir
       card.animate([
         { transform: from, opacity: 1 },
         { transform: `translateX(${dir * 70}%) rotate(${dir * 9}deg)`, opacity: 0 },
-      ], { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).finished.then(next);
+      ], { duration: moMs('--d-ui', 220), easing: moTok('--ease-exit', 'ease-out'), fill: 'forwards' }).finished.then(next);
     } else next();
   }
 

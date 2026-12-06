@@ -58,12 +58,15 @@
   }
 
   /* ---------- 3. Une feuille s'envole du doigt ---------- */
-  const PRESS = '.btn, .icon-btn, .onb-entry, .wel-choice, .org-card, .subject-card, .chip-btn, .onb-choice, .obz-goal, .onb-opt, .bottom-nav > a, .topnav > a';
+  /* Second passage de l'audit motion : la feuille n'accompagne plus que les choix rares (accueil, premiers pas,
+     objectifs). Sur un bouton, une carte ou un onglet, gestes répétés des dizaines de fois par jour, elle devenait
+     un décor (docs/motion-design-system.md, § 1, fréquence) ; l'appui y reste marqué par --mo-press. */
+  const PRESS = '.onb-entry, .wel-choice, .onb-choice, .obz-goal, .onb-opt';
   addEventListener('pointerdown', (e) => {
     const t = e.target.closest && e.target.closest(PRESS);
     lastPoint = { x: e.clientX, y: e.clientY, at: Date.now() };
     if (!t || reduced() || t.disabled) return;
-    const n = t.matches('.btn.big, .onb-entry, .wel-choice') ? 3 : 1;
+    const n = t.matches('.onb-entry, .wel-choice') ? 3 : 1;
     for (let i = 0; i < n; i++) {
       const leaf = document.createElement('span');
       leaf.className = 'mo-leaf';

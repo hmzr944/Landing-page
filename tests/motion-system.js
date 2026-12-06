@@ -61,6 +61,25 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
     check('T7 pas de reflet en boucle sur les boutons, pas de halo qui se déforme en boucle', !/btn-sheen/.test(css) && !/animation:\s*morph/.test(css));
     const calmOk = ['js/fx.js', 'js/mascot.js', 'js/anim.js', 'js/motion.js'].filter((f) => !/classList\.contains\('calm'\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check('T8 le mode calme coupe aussi confettis et mascotte (même règle que « réduire les animations »)', !calmOk.length, calmOk.join(', '));
+    // second passage (6 décembre 2026)
+    const TOKMS = [120, 150, 160, 180, 200, 220, 240, 250, 260, 280, 300, 380, 400, 420, 450, 500, 520, 550, 700];
+    const strays = [];
+    for (const m of css.matchAll(/(?<![\w-])(?:transition|animation)(?:-duration)?\s*:([^;{}]+)/g)) {
+      for (const layer of m[1].split(/,(?![^(]*\))/)) {
+        if (/infinite/.test(layer)) continue;
+        const t = /(?<![\w.(-])(\d*\.?\d+)(ms|s)\b/.exec(layer); if (!t) continue;
+        const v = Math.round(t[2] === 's' ? parseFloat(t[1]) * 1000 : parseFloat(t[1]));
+        if (TOKMS.includes(v)) strays.push(layer.trim().slice(0, 50));
+      }
+    }
+    check('T9 aucune durée d’interface écrite en dur quand un token existe (120 à 700 ms → --d-*)', !strays.length, strays.slice(0, 3).join(' | '));
+    const appJs = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+    check('T10 carte de révision : ni courbe en dur ni flou, durées et courbes lues dans les tokens', !/cubic-bezier\(/.test(appJs) && !/filter: 'blur/.test(appJs) && /moTok\('--ease-exit'/.test(appJs));
+    const motionJs = fs.readFileSync(path.join(ROOT, 'js/motion.js'), 'utf8');
+    check('T11 la feuille à l’appui est réservée aux choix rares (ni .btn ni cartes ni onglets)', !/const PRESS = '[^']*(\.btn|\.subject-card|\.topnav|\.bottom-nav)/.test(motionJs));
+    check('T12 plus de déplacement en left pour la pousse du formulaire d’avis (transform)', !/\.fb-sprout[^}]*transition: left/.test(css));
+    const loops = (css.match(/infinite/g) || []).length;
+    check('T13 boucles infinies sous contrôle (29 au plus : Pousse, chargements, micro, aurore)', loops <= 29, `${loops}`);
     const press = await page.evaluate(() => {
       const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'x'; document.body.appendChild(b);
       const cs = getComputedStyle(b); const r = { d: cs.transitionDuration, p: cs.transitionProperty }; b.remove(); return r;

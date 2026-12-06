@@ -49,7 +49,7 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
     await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down();
     const leaves = await page.evaluate(() => document.querySelectorAll('.mo-layer .mo-leaf').length);
     await page.mouse.up();
-    check('A3 un appui fait s’envoler une feuille depuis le doigt', leaves >= 1);
+    check('A3 un appui sur une carte de cours (geste fréquent) ne fait plus voler de feuille : réservée aux choix rares', leaves === 0, `${leaves}`);
     await page.evaluate(() => FX.toast('Bravo', 'success'));
     await page.waitForTimeout(80);
     check('A4 une réussite projette une gerbe de feuilles', await page.evaluate(() => document.querySelectorAll('.mo-burst').length) >= 6);

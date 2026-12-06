@@ -60,7 +60,7 @@ inspection en direct des animations (`getAnimations`, tweens GSAP).
 | GSAP (core, timeline, scrolltrigger, performance) | disponibles |
 | `animate`, `emil-design-eng`, `review-animations`, `animation-performance`, `fix-layout-shift` | disponibles |
 | `web-design-guidelines`, `fixing-accessibility`, `frontend-design` | disponibles |
-| **Mobbin** | connecté, mais **inutilisable** : chaque recherche répond « Mobbin MCP requires a paid plan » (essayé le 6 décembre, 3 recherches). Aucune inspiration Mobbin dans ce travail |
+| **Mobbin** | connecté ; refusé d'abord (offre payante requise), puis utilisable après passage à l'offre Pro le 6 décembre. 3 recherches (réussites, cartes de révision, barres latérales), voir § 5 |
 | React Bits, Impeccable, Three.js Skills | toujours non installés (lus auparavant en lecture seule) ; `arbor-threejs-scenes` créé, non installé |
 
 ## 4. Plan proposé
@@ -83,3 +83,11 @@ inspection en direct des animations (`getAnimations`, tweens GSAP).
 
 Hors périmètre sans ton accord : `main`, déploiement, Supabase, APIs, authentification, règles métier, identité
 verrouillée, structure de navigation (point 9).
+
+## 5. Références Mobbin (recherches du 6 décembre 2026)
+
+| Sujet | Écrans | Ce qu'Arbor en retient |
+|---|---|---|
+| Réussite débloquée | [SchoolAI](https://mobbin.com/screens/0820a022-1e11-4d5d-bc00-216cd6d04ff4), [Canva](https://mobbin.com/screens/9f7aa36b-bb58-4c16-8ea8-221a7ba81939), [Circle](https://mobbin.com/screens/6e6d81bc-8d87-4ff3-81e8-9955d81d0a00), [Brilliant](https://mobbin.com/screens/859877f8-362f-4efd-834c-9792e5bbc3c2) | un trophée est un message en bas de l'écran qui ne couvre ni la navigation ni le contenu ; le plein écran est réservé aux grandes étapes |
+| Carte de révision | [Gemini Notebook](https://mobbin.com/screens/34c51558-a1fa-4db3-a2c6-2ec7ef560b06), [raccourcis](https://mobbin.com/screens/7dc4f9af-e719-46e1-8376-667390c7bb68), [The Leap](https://mobbin.com/screens/fbf8c18d-c9bd-43b5-8968-83721a4d88b7) | la carte prend la couleur de la note avant de partir ; la correction s'affiche sur place ; raccourcis visibles (Arbor les affiche déjà : `kbd`) |
+| Barre latérale | [HoneyBook](https://mobbin.com/screens/45bc05e0-e55f-4da9-a6b0-67ea0661d47e), [Copilot](https://mobbin.com/screens/ec7052a9-b8da-422c-99e3-a2e3ca742fb1), [Sprig](https://mobbin.com/screens/8c3fa874-81ce-4318-9023-97fc954942e5), [Canny](https://mobbin.com/screens/85ad4765-0a53-48d3-830b-6c30efe3725b) | icône + libellé par rubrique (Arbor l'a déjà ; voir rapport : les icônes manquaient seulement dans l'environnement de test) |

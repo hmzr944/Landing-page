@@ -16,7 +16,7 @@
 (function () {
   let k = 1, proxied = false;
   const fit = () => { const el = document.querySelector('.site.live'); if (!el) return;
-    k = innerWidth <= 1440 ? innerWidth / 1440 : Math.min(1.2, Math.max(1, innerWidth / 1600)); el.style.zoom = k; el.style.width = (innerWidth / k) + 'px'; el.style.height = (innerHeight / k) + 'px';
+    k = innerWidth <= 1440 ? innerWidth / 1440 : Math.min(1.2, Math.max(1, innerWidth / 1600)); el.style.zoom = k; el.style.width = (innerWidth / k) + 'px'; el.style.setProperty('--gut', Math.max(0, (innerWidth / k - 1440) / 2) + 'px'); el.style.height = (innerHeight / k) + 'px';
     const sc = document.getElementById('sc'); sc.style.height = '100%';
     if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger);
       if (!proxied) { proxied = true; ScrollTrigger.scrollerProxy(sc, { scrollTop(v) { if (arguments.length) sc.scrollTop = v / k; return sc.scrollTop * k; },
@@ -170,11 +170,10 @@ a,button{-webkit-tap-highlight-color:transparent}
 .hglow.on { opacity: 1; }
 .btn.mag { --mx: 0px; --my: 0px; translate: var(--mx) var(--my); }
 @media (prefers-reduced-motion: reduce) { .hart { animation: none; } .hglow { display: none; } .btn.mag { translate: none; } }
-.js .mo-h .w2 { opacity: 0; transform: translateY(.32em); filter: blur(6px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out), filter 280ms var(--ease-out); }
-.js .mo-h.on .w2 { opacity: 1; transform: none; filter: none; }
-.js .mo { opacity: 0; transform: translateY(18px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
-.js .mo.on { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .js .mo, .js .mo-h .w2 { opacity: 1; transform: none; filter: none; } }
+.js .mo-h .w2 { opacity: 0; transform: translateY(.32em); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+.js .mo-h.on .w2 { opacity: 1; transform: none; }
+.gc { margin-left: var(--gut, 0px); }
+@media (prefers-reduced-motion: reduce) { .js .mo-h .w2 { opacity: 1; transform: none; } }
 .t3 { position: absolute; z-index: 1; left: max(500px, calc(50% - 300px)); top: 110px; width: 880px; height: 760px; }
 .t3 canvas { position: absolute; inset: 0; width: 880px; height: 760px; touch-action: pan-y; }
 .t3-poster { position: absolute; inset: 0; width: 880px; height: 760px; transition: opacity 280ms var(--ease-out); }
@@ -564,6 +563,19 @@ class Component extends DCLogic {
       if (el.querySelector('.keys')) this.pressKeys(el.querySelector('.keys'), reduce);
     }), { root: sc, threshold: .15 });
     const watch = (page) => page.querySelectorAll('.rv, .tree, .circuit, [data-lottie]').forEach((el) => { if (!el.closest('.nv')) io.observe(el); });
+    // ---------- wide screens: the board is drawn on a 1440 px column. Wider, its content would stay on the left; mark once,
+    // when a page is first shown (sizes are only readable then), the absolute blocks and padded sections that make the
+    // column, and shift them by --gut (set by the page fit) so the column sits in the middle. Full-bleed backgrounds stay.
+    const centerWide = (pg) => { if (!pg || pg.dataset.cw) return; pg.dataset.cw = '1';
+      pg.querySelectorAll(':scope > section, :scope > div > section').forEach((sec) => { const W = sec.getBoundingClientRect().width, cs = getComputedStyle(sec);
+        // walk down through full-width wrappers (sticky stages, relative frames), at most three levels
+        const mark = (box, depth) => { const bs = getComputedStyle(box);
+          if (parseFloat(bs.paddingLeft) >= 32) { box.classList.add('gp'); box.style.paddingLeft = `calc(${bs.paddingLeft} + var(--gut, 0px))`; box.style.paddingRight = `calc(${bs.paddingRight} + var(--gut, 0px))`; return; }
+          [...box.children].forEach((c) => { const cc = getComputedStyle(c), w = c.getBoundingClientRect().width;
+            if (cc.position === 'absolute' && w < W - 2) c.classList.add('gc');
+            else if (w >= W - 2 && depth < 3) mark(c, depth + 1); }); };
+        mark(sec, 0); }); };
+    this.centerWide = centerWide;
 
     // ---------- home: sprout scrub, annotated slice, pinned six stages (from the validated home)
     const spr = document.getElementById('wsprite'), know = document.getElementById('wknow'), pin = document.getElementById('wpin');
@@ -603,7 +615,7 @@ class Component extends DCLogic {
         .add(() => {
           curP.classList.remove('cur'); gsap.set(curP, { clearProps: 'all' });
           nxt.classList.add('cur'); sc.scrollTop = 0; nv.classList.remove('hide');
-          replay(nxt); watch(nxt); ScrollTrigger.refresh(); this.onScroll(); if (k === 'accueil' && this.growHero) this.growHero();
+          replay(nxt); centerWide(nxt); watch(nxt); ScrollTrigger.refresh(); this.onScroll(); if (k === 'accueil' && this.growHero) this.growHero();
         })
         .fromTo(nxt, { autoAlpha: 0, y: reduce ? 0 : 12 }, { autoAlpha: 1, y: 0, duration: reduce ? .15 : .28, ease: EASE_OUT, clearProps: 'transform,opacity,visibility' });
     };
@@ -614,8 +626,9 @@ class Component extends DCLogic {
       if (!k && a.closest('footer')) { const t = a.textContent.trim().toLowerCase(); k = { 'méthode': 'methode', 'tarifs': 'tarifs', 'télécharger': 'telecharger', 'arbor business': 'business' }[t]; }
       if (k) { e.preventDefault(); go(k); } else if (a.getAttribute('href') === '#') e.preventDefault();
     });
-    watch(root.querySelector('.pg.cur'));
-    this.initCarousel(root, reduce); this.initToggle(root); this.initTree(root, reduce, sc); this.initMotion(root, reduce, sc);
+    this.initMotion(root, reduce, sc); // marks blocks .rv first, so the single reveal observer below picks them up
+    centerWide(root.querySelector('.pg.cur')); watch(root.querySelector('.pg.cur'));
+    this.initCarousel(root, reduce); this.initToggle(root); this.initTree(root, reduce, sc);
     ScrollTrigger.refresh();
     this.go = go;
   }
@@ -671,7 +684,7 @@ class Component extends DCLogic {
   initMotion(root, reduce, sc) {
     if (reduce) return;
     const pages = [...root.querySelectorAll('.pg')];
-    const SKIP = '.nv, .t3, .cr, .site-hero-keep, footer, [data-lottie], .rv, .tree';
+    const SKIP = '.nv, .t3, .cr, .cr-view, .site-hero-keep, footer, [data-lottie], .rv, .tree';
     const plain = (el) => !el.style.transform && getComputedStyle(el).transform === 'none' && getComputedStyle(el).position !== 'absolute';
     for (const pg of pages) {
       const secs = [...pg.querySelectorAll(':scope > section, :scope > div > section')];
@@ -694,9 +707,9 @@ class Component extends DCLogic {
       const set = new Set(cand), blocks = cand.filter((el) => { for (let a = el.parentElement; a && a !== pg; a = a.parentElement) if (set.has(a)) return false; return true; });
       // initial state comes from CSS (.mo), not gsap.set: these pages are display:none until routed, and measuring
       // transforms on hidden elements makes GSAP re-insert nodes (it moved spaces around in titles)
-      blocks.forEach((el) => el.classList.add('mo'));
-      ScrollTrigger.batch(blocks, { scroller: sc, start: 'top 90%', once: true, interval: 0.08,
-        onEnter: (bt) => bt.forEach((el, i) => { el.style.transitionDelay = i * 60 + 'ms'; el.classList.add('on'); }) });
+      // one reveal system on the whole site: the blocks join .rv (same observer, values and replay as the board's own reveals);
+      // the stagger counts siblings, capped at 5, so a long list never makes the last item wait
+      const nth = new Map(); blocks.forEach((el) => { const k = nth.get(el.parentElement) || 0; nth.set(el.parentElement, k + 1); el.classList.add('rv'); el.style.setProperty('--i', Math.min(k, 5)); });
       // hero: no scroll-driven motion. The art arrives once (CSS .hart, replayed on route), then answers the pointer:
       // a slight 3D tilt toward it and a soft sève glow that follows it. Fine pointers only.
       if (hero) {
@@ -706,8 +719,8 @@ class Component extends DCLogic {
           const glow = document.createElement('div'); glow.className = 'hglow'; glow.setAttribute('aria-hidden', 'true'); hero.prepend(glow);
           // created on the first pointer move: GSAP must not measure transforms on pages that are still display:none
           let gx, gy, rx = null, ry = null;
-          const arm = () => { if (gx) return; gx = gsap.quickTo(glow, 'x', { duration: 0.8, ease: 'power3' }); gy = gsap.quickTo(glow, 'y', { duration: 0.8, ease: 'power3' });
-            if (art) { gsap.set(art, { transformPerspective: 1400 }); rx = gsap.quickTo(art, 'rotationY', { duration: 0.7, ease: 'power3' }); ry = gsap.quickTo(art, 'rotationX', { duration: 0.7, ease: 'power3' }); } };
+          const arm = () => { if (gx) return; gx = gsap.quickTo(glow, 'x', { duration: 0.8, ease: EASE_OUT }); gy = gsap.quickTo(glow, 'y', { duration: 0.8, ease: EASE_OUT });
+            if (art) { gsap.set(art, { transformPerspective: 1400 }); rx = gsap.quickTo(art, 'rotationY', { duration: 0.7, ease: EASE_OUT }); ry = gsap.quickTo(art, 'rotationX', { duration: 0.7, ease: EASE_OUT }); } };
           hero.addEventListener('pointermove', (e) => {
             arm(); const r = hero.getBoundingClientRect(), k = hero.offsetWidth / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
             gx(px - 280); gy(py - 280); glow.classList.add('on');
@@ -721,7 +734,7 @@ class Component extends DCLogic {
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) root.querySelectorAll('.btn').forEach((b) => {
       if (b.closest('.nv, .cr')) return;
       b.classList.add('mag');
-      const mx = gsap.quickTo(b, '--mx', { duration: 0.3, ease: 'power3' }), my = gsap.quickTo(b, '--my', { duration: 0.3, ease: 'power3' });
+      const mx = gsap.quickTo(b, '--mx', { duration: 0.3, ease: EASE_OUT }), my = gsap.quickTo(b, '--my', { duration: 0.3, ease: EASE_OUT });
       b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); mx(((e.clientX - r.left) / r.width - 0.5) * 8); my(((e.clientY - r.top) / r.height - 0.5) * 6); });
       b.addEventListener('pointerleave', () => { mx(0); my(0); });
     });
