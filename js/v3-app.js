@@ -36,6 +36,18 @@
     document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || inOrg()) return; last = e; if (!q) { q = true; requestAnimationFrame(frame); } }, { passive: true });
     document.addEventListener('pointerleave', () => { leaveTile(); leaveMag(); });
   }
+  // Entrée du titre de l'écran : à la première visite pendant la session seulement (un écran revu ne rejoue rien)
+  const HEAD = '#app :is(.d2-head, .page-head, .study-head, .learn.learn-empty)';
+  const seenTitle = new Set();
+  const app = document.getElementById('app');
+  if (app && 'MutationObserver' in window) new MutationObserver(() => {
+    if (reduce() || inOrg()) return;
+    const h = document.querySelector(HEAD), t = h && h.querySelector('h1');
+    if (!t) return;
+    const k = `${(location.hash || '#/').split('/').slice(0, 2).join('/')}|${t.textContent.trim()}`;
+    if (seenTitle.has(k)) return; seenTitle.add(k);
+    h.classList.add('v3-h-in'); setTimeout(() => h.classList.remove('v3-h-in'), 900);
+  }).observe(app, { childList: true });
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)
   document.addEventListener('pointerdown', (e) => {
     if (reduce() || e.button) return;

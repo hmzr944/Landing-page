@@ -62,13 +62,14 @@
     const s = d.subject(view.sid), prof = (s && s.profil) || {};
     const lectureSeule = !d.compte && window.Flags && Flags.on('mesure_ab') && window.Mesure && Mesure.condition(node.id) === 'A';
     if (lectureSeule && d.mesureDebut) d.mesureDebut(view.sid, view.nid);
-    const sel = (name, opts, cur) => `<select class="input" name="${name}">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-    app.innerHTML = `<section class="learn learn-empty card build"><p class="learn-eyebrow">Parcours guidé</p><h1>${d.esc(node.title)}</h1>
-      <p>Arbor peut construire le parcours de cette notion : une situation concrète, une explication à ton niveau, les confusions courantes et des exercices d’application et de transfert. Tout vient de tes notes ou d’une source ouverte, citée.</p>
+    // Choix en pastilles (boutons radio natifs : clavier, lecteurs d'écran, et f.elements[name].value inchangé)
+    const sel = (name, legend, opts, cur) => `<fieldset class="build-chips"><legend>${legend}</legend>${opts.map(([v, l]) => `<label class="build-chip"><input type="radio" name="${name}" value="${v}" ${v === cur ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</fieldset>`;
+    app.innerHTML = `<section class="learn learn-empty card build"><span class="build-orb" aria-hidden="true">${d.ic('tree')}</span><p class="learn-eyebrow">Parcours guidé</p><h1>${d.esc(node.title)}</h1>
+      <p class="build-lead">Une situation concrète, une explication à ton niveau, les confusions courantes, puis des exercices d’application et de transfert. Tout vient de tes notes ou d’une source ouverte, citée.</p>
       ${d.compte ? `<form class="build-form" id="buildForm">
-        <label>Ton niveau${sel('niveau', [['debutant', 'Je découvre'], ['intermediaire', 'J’ai des bases'], ['avance', 'Je veux approfondir']], prof.niveau || 'debutant')}</label>
-        <label>Ton intention${sel('intention', [['comprendre', 'Comprendre vraiment'], ['examen', 'Réussir un examen'], ['pratique', 'M’en servir au travail'], ['curiosite', 'Par curiosité']], prof.intention || 'comprendre')}</label>
-        <button class="btn">${d.ic('sparkle')}Construire le parcours</button><p class="hint" id="buildMsg" role="status"></p></form>`
+        ${sel('niveau', 'Ton niveau', [['debutant', 'Je découvre'], ['intermediaire', 'J’ai des bases'], ['avance', 'Je veux approfondir']], prof.niveau || 'debutant')}
+        ${sel('intention', 'Ton intention', [['comprendre', 'Comprendre vraiment'], ['examen', 'Réussir un examen'], ['pratique', 'M’en servir au travail'], ['curiosite', 'Par curiosité']], prof.intention || 'comprendre')}
+        <button class="btn big">${d.ic('sparkle')}Construire le parcours</button><p class="hint" id="buildMsg" role="status"></p></form>`
         : `<p class="muted">Le parcours complet demande un compte (Réglages, puis Compte). En attendant, Arbor te fait travailler la notion activement : tu écris d’abord ce que tu sais, puis tu lis, puis tu réponds à des « pourquoi » tirés du texte.</p>
         ${lectureSeule ? '' : `<button type="button" class="btn" data-actif="go">${d.ic('lightning')}Apprendre en mode actif</button>`}`}
       <a class="btn ghost" href="${d.back(view)}">${d.ic('arrow-left')} Retour</a></section>`;
@@ -78,7 +79,7 @@
     if (!f) return;
     f.onsubmit = async (ev) => {
       ev.preventDefault();
-      const msg = f.querySelector('#buildMsg'), btn = f.querySelector('button');
+      const msg = f.querySelector('#buildMsg'), btn = f.querySelector('button.big');
       btn.disabled = true;
       const profil = { niveau: f.elements.niveau.value, intention: f.elements.intention.value };
       if (s) s.profil = { ...(s.profil || {}), ...profil };
@@ -86,7 +87,16 @@
         await Universel.construireFiche(s, node, { profil, onStatus: (m) => { msg.textContent = m; } });
         d.saved();
         S = null; render(app, view, d);
-      } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+      } catch (e) {
+        // jamais d'impasse : la cause en clair, un nouvel essai, et le mode actif (sans serveur) pour avancer tout de suite
+        msg.innerHTML = `<span class="build-err">${d.esc(e.message)}</span>${e.detail ? `<small class="build-detail">Détail technique : ${d.esc(e.detail)}</small>` : ''}`;
+        btn.disabled = false; btn.innerHTML = `${d.ic('arrow-clockwise')}Réessayer`;
+        if (!f.querySelector('[data-actif="go"]')) {
+          const alt = document.createElement('button'); alt.type = 'button'; alt.className = 'btn ghost'; alt.dataset.actif = 'go';
+          alt.innerHTML = `${d.ic('lightning')}Apprendre en mode actif, sans attendre`;
+          alt.onclick = () => actif(app, view, d, node); f.appendChild(alt);
+        }
+      }
     };
   }
 

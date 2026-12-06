@@ -329,3 +329,6 @@ html:not(.graphite):not(.in-org) #app .today .b-hero::after { display: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html:not(.graphite):not(.in-org) #app .today .b-hero { background: #06251C !important; }
 }
+/* Construire le parcours : un échec du service se lit, et propose deux sorties (Réessayer, mode actif) */
+.build-form .build-err { display: block; color: var(--text); font-weight: 500; }
+.build-form .build-detail { display: block; margin-top: 4px; font-size: .78rem; color: var(--text-3, #6B7A72); word-break: break-word; }

@@ -2812,6 +2812,8 @@
       if (window.Tutor && Tutor.signedIn()) Promise.all([Tutor.email(), Tutor.usage()]).then(([mail, used]) => { const e = $('#acctState', el); if (e) e.textContent = `Connecté${mail ? ` : ${mail}` : ''}.${used != null ? ` ${used} échange${used > 1 ? 's' : ''} avec Pousse ce mois-ci.` : ''}`; }).catch(() => {});
       const rb = $('#rescueDl', el); if (rb) rb.onclick = () => downloadText(Store.rescued(), 'arbor-donnees-illisibles.json');
       $('#impAll', el).onclick = () => $('#jsonInput').click();
+      // L'apparence se voit tout de suite (on juge un thème en le voyant) et se garde : c'est une préférence, pas un brouillon
+      $('#theme', el).onchange = () => { st.theme = $('#theme', el).value; applyTheme(); save(); };
       $('#setForm', el).onsubmit = (e) => {
         e.preventDefault();
         st.theme = $('#theme', el).value;
