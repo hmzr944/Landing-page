@@ -27,7 +27,9 @@
 
   /* Barre latérale Learning (ordinateur) : huit espaces, puis les espaces professionnels si le compte en a */
   function sideNav(active) {
-    return `<nav class="sp-nav" aria-label="Espaces Arbor">${NAV.map(([k, h, i, l]) => `<a href="${h}" data-sp="${k}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`).join('')}</nav>`;
+    const link = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`;
+    // Deux sections nommées (Apprendre, S'exercer) : mêmes huit espaces, mêmes liens, même ordre (raccourcis 1 à 8 inchangés)
+    return `<nav class="sp-nav" aria-label="Espaces Arbor"><p class="sp-sec" aria-hidden="true">Apprendre</p>${NAV.slice(0, 4).map(link).join('')}<div class="sp-rule" aria-hidden="true"></div><p class="sp-sec" aria-hidden="true">S’exercer</p>${NAV.slice(4).map(link).join('')}</nav>`;
   }
   function paintNav(active) {
     const box = document.getElementById('spNav');

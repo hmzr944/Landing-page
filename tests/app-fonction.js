@@ -101,6 +101,30 @@ async function open(browser, { rm = 'no-preference', signed = false } = {}) {
     check('F15 mouvement réduit : aucune entrée animée', !rf);
     await r.ctx.close();
   }
+  {
+    // Barre latérale (≥ 1200 px) : rail d'icônes, choix gardé, pastille qui suit l'écran actif, libellés accessibles
+    const { ctx, page, errs } = await open(browser);
+    const w0 = await page.$eval('.topbar', (e) => e.getBoundingClientRect().width);
+    const sec = await page.$$eval('.sp-nav .sp-sec', (x) => x.map((e) => e.textContent));
+    check('F16 barre latérale : deux sections nommées (Apprendre, S’exercer), huit espaces', sec.join('|') === 'Apprendre|S’exercer' && (await page.$$('.sp-nav a[data-sp]')).length === 8, sec.join('|'));
+    await page.evaluate(() => { location.hash = '#/compagnon'; }); await page.waitForTimeout(500);
+    const ind = await page.evaluate(() => { const i = document.querySelector('.sp-ind'), a = document.querySelector('.sp-nav a[aria-current]'); return { t: i.style.transform, top: a.offsetTop, on: i.classList.contains('on'), sp: a.dataset.sp }; });
+    check('F17 la pastille active glisse jusqu’à l’écran ouvert (Compagnon)', ind.on && ind.sp === 'compagnon' && ind.t === `translateY(${ind.top}px)`, JSON.stringify(ind));
+    await page.click('#sideToggle'); await page.waitForTimeout(450);
+    const mini = await page.evaluate(() => ({ w: document.querySelector('.topbar').getBoundingClientRect().width, exp: document.getElementById('sideToggle').getAttribute('aria-expanded'), ml: parseFloat(getComputedStyle(document.getElementById('app')).marginLeft), name: document.querySelector('.sp-nav a[data-sp="explorer"]').textContent.trim() }));
+    check('F18 ‹ › réduit la barre en rail d’icônes ; le contenu reprend la place', w0 > 200 && mini.w < 90 && mini.exp === 'false' && mini.ml < 110, JSON.stringify({ w0, ...mini }));
+    check('F19 en rail, chaque lien garde son nom (lecteurs d’écran, bulle au survol)', mini.name === 'Explorer');
+    await page.hover('.sp-nav a[data-sp="explorer"]'); await page.waitForTimeout(250);
+    check('F20 la bulle du libellé apparaît au survol', (await page.$eval('.sp-nav a[data-sp="explorer"] > span', (e) => getComputedStyle(e).opacity)) === '1');
+    await page.reload(); await page.waitForTimeout(900);
+    check('F21 le choix est gardé sur l’appareil', await page.evaluate(() => document.documentElement.classList.contains('side-mini')));
+    await page.click('#sideToggle'); await page.waitForTimeout(450);
+    check('F22 ‹ › la déplie à nouveau', (await page.$eval('.topbar', (e) => e.getBoundingClientRect().width)) > 200);
+    check('F23 aucune erreur JavaScript', !errs.length, errs.join(' | '));
+    await page.setViewportSize({ width: 1024, height: 768 }); await page.waitForTimeout(200);
+    check('F24 sous 1200 px, pas de bouton ‹ › (barre du haut inchangée)', !(await page.isVisible('#sideToggle')));
+    await ctx.close();
+  }
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} échec(s)` : '\nTous les tests passent');
   process.exit(failed ? 1 : 0);

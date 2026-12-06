@@ -156,3 +156,18 @@ Craft, TIDAL et hilos (choix de plateforme), Wabi (écrans en arc), Slush et San
 Fichiers : `site/site-v3.css`, `site/site-v3.js` (toutes les pages), `js/v3-app.js` et la fin de `styles-v2.css` (app).
 L'aurore du fond du site (`site.css`) tournait en boucle infinie : elle reste désormais posée.
 Tests : `tests/site-v3.js` (22 contrôles), `tests/app-v3.js` (14 contrôles), ajoutés aux suites CI.
+
+## App fonctionnelle, écrans et barre latérale (décembre 2026)
+
+Retours : le thème « Nuit » ne s'appliquait pas, le parcours guidé affichait « erreur interne », l'interface restait trop plate.
+
+| Sujet | Changement | Limite connue |
+| --- | --- | --- |
+| Thème | s'applique dès qu'on le choisit dans Réglages | — |
+| Échec de génération | un 500 du serveur devient un message clair, avec le détail technique à part, « Réessayer » et le mode actif (sans serveur) | la cause côté serveur reste à lire dans les journaux Supabase ; le serveur n'est pas modifié |
+| Parcours guidé | une seule colonne centrée (référence Mobbin : invites centrées Intercom, Contra), niveau et intention en pastilles (boutons radio natifs) | — |
+| Écrans | grands titres, invites Explorer et Compagnon mises en avant, carte de révision agrandie ; entrée du titre à la première visite seulement | — |
+| Barre latérale (≥ 1200 px) | panneau flottant, sections « Apprendre » et « S'exercer », pastille active qui glisse, voile de survol, bouton ‹ › qui la réduit en rail d'icônes avec bulles (choix gardé sur l'appareil) | sous 1200 px, la barre du haut et la barre du bas restent inchangées |
+
+Fichiers : `styles-v3.css`, `js/v3-app.js`, `js/spaces.js` (sections), `js/learn.js`, `js/ai.js`, `js/tutor.js`, `js/app.js`.
+Tests : `tests/app-fonction.js` (24 contrôles, serveur simulé), ajouté à la CI.

@@ -48,6 +48,54 @@
     if (seenTitle.has(k)) return; seenTitle.add(k);
     h.classList.add('v3-h-in'); setTimeout(() => h.classList.remove('v3-h-in'), 900);
   }).observe(app, { childList: true });
+  /* Barre latérale (≥ 1200 px) : ‹ › réduit en rail d'icônes (gardé sur l'appareil), pastille active qui glisse,
+     voile de survol qui suit le pointeur. La navigation reste faite de liens ordinaires. */
+  const MINI = 'arbor:side-mini', root = document.documentElement;
+  try { if (localStorage.getItem(MINI) === '1') root.classList.add('side-mini'); } catch (e) { /* stockage indisponible */ }
+  const toggle = document.getElementById('sideToggle');
+  const syncToggle = () => {
+    if (!toggle) return; const mini = root.classList.contains('side-mini');
+    toggle.setAttribute('aria-expanded', String(!mini));
+    toggle.setAttribute('aria-label', mini ? 'Déplier la barre latérale' : 'Réduire la barre latérale');
+    toggle.title = mini ? 'Déplier' : 'Réduire';
+  };
+  const parts = (nav) => {
+    let ind = nav.querySelector(':scope > .sp-ind'), hov = nav.querySelector(':scope > .sp-hov');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'sp-ind'; ind.setAttribute('aria-hidden', 'true'); nav.prepend(ind); }
+    if (!hov) { hov = document.createElement('span'); hov.className = 'sp-hov'; hov.setAttribute('aria-hidden', 'true'); nav.prepend(hov); }
+    return { ind, hov };
+  };
+  const placeInd = (instant) => {
+    const nav = document.querySelector('#spNav .sp-nav'); if (!nav) return;
+    const { ind } = parts(nav), a = nav.querySelector('a[aria-current]');
+    if (!a) { ind.classList.remove('on'); return; }
+    if (instant || !ind.classList.contains('on')) { ind.style.transition = 'none'; }
+    ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = `${a.offsetHeight}px`;
+    ind.classList.add('on');
+    if (ind.style.transition) { void ind.offsetWidth; ind.style.transition = ''; }
+  };
+  if (toggle) {
+    syncToggle();
+    toggle.addEventListener('click', () => {
+      const mini = root.classList.toggle('side-mini');
+      try { localStorage.setItem(MINI, mini ? '1' : '0'); } catch (e) { /* rien */ }
+      syncToggle(); placeInd(true);
+    });
+  }
+  const spNav = document.getElementById('spNav');
+  if (spNav && 'MutationObserver' in window) {
+    new MutationObserver(() => placeInd(false)).observe(spNav, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    spNav.addEventListener('pointerover', (e) => {
+      const a = e.target.closest && e.target.closest('.sp-nav a'); const nav = spNav.querySelector('.sp-nav'); if (!nav) return;
+      const { hov } = parts(nav);
+      if (!a || a.hasAttribute('aria-current')) { hov.classList.remove('on'); return; }
+      if (!hov.classList.contains('on')) { hov.style.transition = 'none'; hov.style.transform = `translateY(${a.offsetTop}px)`; void hov.offsetWidth; hov.style.transition = ''; }
+      hov.style.transform = `translateY(${a.offsetTop}px)`; hov.style.height = `${a.offsetHeight}px`; hov.classList.add('on');
+    });
+    spNav.addEventListener('pointerleave', () => { const h = spNav.querySelector('.sp-hov'); if (h) h.classList.remove('on'); });
+    requestAnimationFrame(() => placeInd(true));
+    addEventListener('resize', () => placeInd(true));
+  }
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)
   document.addEventListener('pointerdown', (e) => {
     if (reduce() || e.button) return;

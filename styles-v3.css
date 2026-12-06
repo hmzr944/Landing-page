@@ -99,3 +99,98 @@ html:not(.in-org) #app .d2 :is(.sp-tile, .b-card) { border-radius: 20px; }
   html:not(.in-org) #app .learn.learn-empty { margin-top: 8px; border-radius: 22px; }
   .build-chip span { min-height: 44px; }
 }
+
+/* =========================================================
+   Barre latérale v3 (ordinateur, ≥ 1200 px ; référence Dribbble fournie par l'utilisatrice) :
+   panneau clair flottant, sections nommées séparées d'un filet, élément actif marqué par une pastille qui glisse,
+   bouton ‹ › pour la réduire en rail d'icônes (choix gardé sur l'appareil), libellés en bulle au survol du rail.
+   Mouvement : seulement à l'action (ouverture/fermeture, changement d'écran), aucune boucle ; rien en mouvement réduit.
+   ========================================================= */
+.side-toggle { display: none; }
+@media (min-width: 1200px) {
+  html:not(.in-org) { --side-w: 256px; --side-gap: 12px; }
+  html:not(.in-org).side-mini { --side-w: 76px; }
+  html:not(.in-org) .topbar {
+    inset: var(--side-gap) auto var(--side-gap) var(--side-gap) !important; width: var(--side-w) !important;
+    border-radius: 20px !important; border: 1px solid var(--line) !important; background: var(--surface) !important;
+    box-shadow: 0 1px 2px rgb(16 48 34 / .05), 0 18px 40px -28px rgb(16 48 34 / .35) !important;
+    padding: 14px 12px 12px !important; gap: 10px !important; overflow: visible !important;
+    transition: width 280ms var(--ease-drawer, cubic-bezier(.32,.72,0,1));
+  }
+  html.graphite:not(.in-org) .topbar { box-shadow: 0 18px 40px -28px rgb(0 0 0 / .7) !important; }
+  html:not(.in-org) #app { margin-left: calc(var(--side-w) + var(--side-gap) * 2) !important; transition: margin-left 280ms var(--ease-drawer, cubic-bezier(.32,.72,0,1)); }
+  html:not(.in-org) .toasts { left: calc(var(--side-w) + 36px) !important; }
+
+  /* En-tête : marque + bouton ‹ › */
+  html:not(.in-org) .topbar .brand { padding: 2px 6px 12px !important; margin: 0 -12px; padding-inline: 18px 12px !important; border-bottom: 1px solid var(--line); display: flex; align-items: center; min-height: 44px; }
+  html:not(.in-org) .side-toggle {
+    display: grid; place-items: center; position: absolute; top: 16px; right: 12px; width: 32px; height: 32px; border-radius: 9px;
+    border: 0; background: var(--surface-2); color: var(--text-2); cursor: pointer; z-index: 2; font-size: 1rem;
+    transition: background-color var(--d-fast, 160ms) ease, color var(--d-fast, 160ms) ease, transform var(--d-press, 120ms) var(--ease-out, ease-out);
+  }
+  html:not(.in-org) .side-toggle:hover { background: var(--surface-3); color: var(--text); }
+  html:not(.in-org) .side-toggle:active { transform: scale(.94); }
+  html:not(.in-org) .side-toggle:focus-visible { outline: none; box-shadow: var(--ring); }
+  html:not(.in-org) .side-toggle svg { width: 16px; height: 16px; }
+
+  /* Sections nommées */
+  html:not(.in-org) .sp-side::before { display: none !important; }
+  html:not(.in-org) .sp-nav { position: relative; gap: 2px !important; }
+  html:not(.in-org) .sp-sec { margin: 14px 10px 6px; font-size: .7rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+  html:not(.in-org) .sp-sec:first-child { margin-top: 2px; }
+  html:not(.in-org) .sp-rule { height: 1px; background: var(--line); margin: 10px -12px 0; }
+  html:not(.in-org) .sp-nav a {
+    height: 40px !important; border-radius: 11px !important; background: none !important; box-shadow: none !important; z-index: 1;
+    color: var(--text-2) !important; gap: 12px !important; padding: 0 12px !important; overflow: visible !important;
+    transition: color var(--d-fast, 160ms) ease;
+  }
+  html:not(.in-org) .sp-nav a::before, html:not(.in-org) .sp-nav a::after { display: none !important; }
+  html:not(.in-org) .sp-nav a i { font-size: 1.2rem !important; transition: transform var(--d-ui, 220ms) var(--ease-out, ease-out); }
+  html:not(.in-org) .sp-nav a:hover { color: var(--text) !important; }
+  html:not(.in-org) .sp-nav a[aria-current] { color: var(--text) !important; font-weight: 600; }
+  html:not(.in-org) .sp-nav a[aria-current] i { color: var(--accent-ink); }
+  /* Survol : un voile discret ; l'actif : la pastille qui glisse d'un élément à l'autre */
+  html:not(.in-org) .sp-hov, html:not(.in-org) .sp-ind { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 11px; pointer-events: none; z-index: 0; }
+  html:not(.in-org) .sp-ind { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); opacity: 0; transition: transform 300ms var(--ease-drawer, cubic-bezier(.32,.72,0,1)), opacity var(--d-fast, 160ms) ease; }
+  html:not(.in-org) .sp-ind.on { opacity: 1; }
+  html:not(.in-org) .sp-hov { background: color-mix(in oklab, var(--surface-2) 60%, transparent); opacity: 0; transition: transform 200ms var(--ease-out, ease-out), opacity var(--d-fast, 160ms) ease; }
+  html:not(.in-org) .sp-hov.on { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { html:not(.in-org) .sp-nav a:hover i { transform: translateX(2px) rotate(-6deg); } }
+
+  /* Pied : action principale, Focus, Réglages */
+  html:not(.in-org) .topbar #importPdfBtn { border-radius: 12px !important; height: 42px !important; background: var(--accent) !important; color: var(--on-accent, #fff) !important; font-weight: 600; justify-content: flex-start; gap: 10px; padding: 0 12px !important; margin-top: 12px !important; overflow: hidden; white-space: nowrap; }
+  html:not(.in-org) .topbar [data-act="focus-open"] { border-top: 1px solid var(--line) !important; border-radius: 0 !important; margin: auto -12px 0 !important; width: calc(100% + 24px) !important; padding: 0 22px !important; height: 48px !important; }
+  html:not(.in-org) .topbar #settingsBtn { border-radius: 11px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  html:not(.in-org) .topbar #settingsBtn:hover { background: var(--surface-2) !important; }
+  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn) { background: transparent !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
+  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar #settingsBtn { border-top: 0 !important; }
+  html:not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn)::before { display: none !important; }
+  html:not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn):hover { background: var(--surface-2) !important; color: var(--text) !important; }
+  html:not(.in-org) .topbar .xp { overflow: hidden; }
+
+  /* ---------- Rail d'icônes (réduit) ---------- */
+  html.side-mini:not(.in-org) .topbar .brand-name,
+  html.side-mini:not(.in-org) .topbar .xp :is(.xp-level, .xp-bar, .xp-num),
+  html.side-mini:not(.in-org) .topbar #importPdfBtn span,
+  html.side-mini:not(.in-org) .sp-sec { display: none !important; }
+  html.side-mini:not(.in-org) .topbar .brand { justify-content: center; padding-inline: 0 !important; padding-bottom: 56px !important; }
+  html.side-mini:not(.in-org) .side-toggle { top: 64px; right: 50%; transform: translateX(50%); }
+  html.side-mini:not(.in-org) .side-toggle:active { transform: translateX(50%) scale(.94); }
+  html.side-mini:not(.in-org) .topbar .xp { justify-content: center; padding: 6px !important; }
+  html.side-mini:not(.in-org) .sp-nav a, html.side-mini:not(.in-org) .topbar #importPdfBtn { justify-content: center !important; padding: 0 !important; }
+  html.side-mini:not(.in-org) .topbar :is([data-act="focus-open"], #settingsBtn) { justify-content: center !important; padding: 0 !important; }
+  html.side-mini:not(.in-org) .topbar :is([data-act="focus-open"], #settingsBtn)::after { display: none !important; }
+  html.side-mini:not(.in-org) .sp-rule { margin-top: 8px; margin-bottom: 8px; }
+  html.side-mini:not(.in-org) .sp-nav a > span {
+    position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px, -50%); white-space: nowrap;
+    padding: 6px 10px; border-radius: 8px; background: #13201A; color: #F4F1EA; font-size: .82rem; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity 140ms ease, transform 140ms var(--ease-out, ease-out); z-index: 40;
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / .45);
+  }
+  html.side-mini:not(.in-org) .sp-nav a:is(:hover, :focus-visible) > span { opacity: 1; transform: translate(0, -50%); }
+  html.side-mini:not(.in-org) .sp-hov, html.side-mini:not(.in-org) .sp-ind { left: 4px; right: 4px; }
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
+  html:not(.in-org) :is(.topbar, #app, .sp-ind, .sp-hov, .sp-nav a > span, .sp-nav a i) { transition: none !important; }
+}
