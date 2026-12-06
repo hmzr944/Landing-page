@@ -136,3 +136,23 @@ CapWords (carte de révision à glisser).
 - Vérifié : suite de tests du dépôt, `tests/surfaces.js`, captures 1440, 1200, 1920 et 390 px, clair et sombre,
   mouvement réduit, contraste élevé, WebGL logiciel (swiftshader) pour la 3D.
 - Non vérifié : vrais iPhone et iPad, Safari, application Tauri réelle sous Windows et macOS, GPU faibles.
+
+## v3 partout : les autres pages et l'app (6 décembre 2026)
+
+Même règle que l'accueil v3 : chaque section répond à un geste (pointeur, glisser, clic, clavier), aucune boucle,
+transform et opacité, mouvement réduit respecté. Couleurs 60/30/10 : crème, forêt, sève.
+
+Références Mobbin consultées : Riverside (bascule mois/année), OpenTable et Dovetail (cartes de prix sur le bandeau),
+Craft, TIDAL et hilos (choix de plateforme), Wabi (écrans en arc), Slush et Sana (téléphone objet), Grok (lumière).
+
+| Page | Ce qu'on manipule | Données |
+|---|---|---|
+| Tarifs | bascule mois/année ; calculateur Business Équipe (curseur, un point par personne active) | prix publiés ; 7 € × personnes ; au-delà de 200 : « sur devis » |
+| Télécharger | fenêtre Arbor à faire pivoter (glisser avec élan, flèches) ; clavier d'essai des raccourcis | les huit espaces de `Spaces.NAV`, les raccourcis de `js/desktop.js` ; lecture des versions inchangée |
+| Mobile | téléphone à faire tourner (recto, verso) ; écrans en arc (glisser, toucher, flèches) ; choix iPhone/Android | captures réelles ; système reconnu, modifiable |
+| Documentation | bandeau à faisceau ; recherche instantanée (touche `/`, sans accents, Entrée ouvre) | titres et rubriques des 15 pages |
+| App (clair) | le défi du jour devient l'objet forêt dont la lumière suit le pointeur ; tuiles éclairées et inclinées (3° au plus) ; action principale aimantée ; onde de sève au clic | aucune donnée ni règle modifiée ; Graphite et Business inchangés |
+
+Fichiers : `site/site-v3.css`, `site/site-v3.js` (toutes les pages), `js/v3-app.js` et la fin de `styles-v2.css` (app).
+L'aurore du fond du site (`site.css`) tournait en boucle infinie : elle reste désormais posée.
+Tests : `tests/site-v3.js` (22 contrôles), `tests/app-v3.js` (14 contrôles), ajoutés aux suites CI.
