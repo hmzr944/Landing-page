@@ -1,6 +1,6 @@
 /* Surfaces v2 (styles-v2.css, js/surfaces.js) : Desktop « Graphite », verre à quatre niveaux, lumière au pointeur, sève.
-   - Graphite seulement dans l'application installée (Tauri simulé) quand le thème résolu est sombre ; jamais sur le site,
-     jamais quand « Clair » est choisi.
+   - Graphite dans l'application installée (Tauri simulé) et dans le navigateur quand le thème résolu est sombre ; jamais
+     quand « Clair » est choisi.
    - Niveaux : la barre latérale est en verre fumé (flou), les modules du Bento en voile (sans flou), le défi du jour en
      dépoli dense (opaque à 94 %).
    - Contrastes de la barre latérale (le nom « Arbor » était sombre sur sombre avant la v2).
@@ -91,7 +91,7 @@ function state(theme) {
   }
   {
     const { ctx, page } = await open({ theme: 'dark', desk: false });
-    check('Site (navigateur), thème sombre : pas de graphite', !(await graphite(page)));
+    check('Navigateur, thème sombre : graphite aussi', await graphite(page));
     await ctx.close();
   }
 

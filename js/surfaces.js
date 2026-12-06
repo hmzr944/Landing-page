@@ -1,7 +1,7 @@
 /* Arbor · surfaces v2 (styles-v2.css).
-   1. html.graphite : apparence sombre de l'application installée (Desktop). Posée quand Arbor tourne dans Tauri
-      (html.is-desktop-app) et que le thème résolu est sombre (choix « Sombre », ou « Automatique » avec un système
-      sombre). Suit les changements de réglage et de système. Aucun effet sur le site ni sur Business.
+   1. html.graphite : apparence sombre sur grand écran, dans l'application installée et dans le navigateur. Posée quand
+      le thème résolu est sombre (choix « Sombre », ou « Automatique » avec un système sombre). Suit les changements de
+      réglage et de système. Aucun effet sur Business (html.in-org).
    2. Sève : voir plus bas. (La lumière qui suit le pointeur reste celle de js/app.js, « .glass::after » : une seule
       source par élément ; styles-v2.css ne fait que la teinter en graphite.) */
 (function () {
@@ -11,7 +11,7 @@
   function syncGraphite() {
     const t = root.dataset.theme;
     const dark = t === 'dark' || (!t && darkMq.matches);
-    root.classList.toggle('graphite', root.classList.contains('is-desktop-app') && !root.classList.contains('in-org') && dark);
+    root.classList.toggle('graphite', !root.classList.contains('in-org') && dark);
   }
   syncGraphite();
   new MutationObserver(syncGraphite).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });

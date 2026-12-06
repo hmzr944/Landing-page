@@ -7,7 +7,7 @@
       g2 · voile        : remplissage 3 à 8 %, SANS flou (posé sur la canopée déjà floue). Modules d'ambiance du Bento.
       g3 · dépoli dense : 94 % opaque. Ce qu'on étudie : carte de révision, question, défi du jour.
       g0 · opaque       : lecture longue, éditeur.
-   2. Desktop « Graphite » : apparence sombre de l'application installée (html.is-desktop-app, ≥ 1200 px).
+   2. « Graphite » : apparence sombre sur grand écran (≥ 1200 px), dans l'application installée et dans le navigateur.
       La classe html.graphite est posée par js/surfaces.js quand le thème résolu est sombre.
    Repli : « transparence réduite », « contraste élevé » et navigateurs sans backdrop-filter passent tout en opaque.
    ========================================================================================= */
@@ -79,19 +79,19 @@
     -webkit-backdrop-filter: var(--g1-blur) !important; backdrop-filter: var(--g1-blur) !important;
     border: 1px solid var(--g1-edge) !important; box-shadow: var(--g1-shadow) !important; color: var(--text) !important;
   }
-  html.graphite.is-desktop-app:not(.in-org) .topbar {
+  html.graphite:not(.in-org) .topbar {
     --surface: rgb(255 255 255 / .05); --surface-2: rgb(255 255 255 / .07);
     --text: #ECEFEC; --text-2: #A9B3AE; --text-3: #85908A; --line: rgb(255 255 255 / .08);
     --accent-soft: rgb(63 191 134 / .16); --accent-ink: #7CD8AC;
   }
-  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.brand-name, .xp, .xp *) { color: var(--text) !important; }
-  html.graphite.is-desktop-app:not(.in-org) .topbar .xp { background: rgb(255 255 255 / .05) !important; border-color: var(--line) !important; }
-  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.btn.ghost, .icon-btn) { background: rgb(255 255 255 / .04) !important; border-color: var(--line) !important; color: var(--text-2) !important; box-shadow: none !important; }
-  html.graphite.is-desktop-app:not(.in-org) .topbar :is(.btn.ghost, .icon-btn):hover { color: var(--text) !important; background: rgb(255 255 255 / .08) !important; }
-  html.graphite.is-desktop-app:not(.in-org) .sp-nav a { color: var(--text-2); }
-  html.graphite.is-desktop-app:not(.in-org) .sp-nav a:hover { color: var(--text); background: rgb(255 255 255 / .05); }
-  html.graphite.is-desktop-app:not(.in-org) .sp-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
-  html.graphite.is-desktop-app:not(.in-org) .topbar #importPdfBtn { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
+  html.graphite:not(.in-org) .topbar :is(.brand-name, .xp, .xp *) { color: var(--text) !important; }
+  html.graphite:not(.in-org) .topbar .xp { background: rgb(255 255 255 / .05) !important; border-color: var(--line) !important; }
+  html.graphite:not(.in-org) .topbar :is(.btn.ghost, .icon-btn) { background: rgb(255 255 255 / .04) !important; border-color: var(--line) !important; color: var(--text-2) !important; box-shadow: none !important; }
+  html.graphite:not(.in-org) .topbar :is(.btn.ghost, .icon-btn):hover { color: var(--text) !important; background: rgb(255 255 255 / .08) !important; }
+  html.graphite:not(.in-org) .sp-nav a { color: var(--text-2); }
+  html.graphite:not(.in-org) .sp-nav a:hover { color: var(--text); background: rgb(255 255 255 / .05); }
+  html.graphite:not(.in-org) .sp-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+  html.graphite:not(.in-org) .topbar #importPdfBtn { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
   html.graphite .modal-backdrop { background: rgb(6 8 9 / .5) !important; }
 
   /* --- g2 · voile : modules d'ambiance du Bento (aucun flou : ils sont posés sur la canopée) --- */
@@ -128,9 +128,9 @@
 
 /* ---------- Sève sur Desktop : court (280 ms), et seulement quand js/surfaces.js pose data-seve ---------- */
 @media (min-width: 1200px) {
-  html.is-desktop-app:not(.in-org):not([data-seve]) #app :is(.ring, .b-week .day span) { animation: none !important; }
-  html.is-desktop-app:not(.in-org)[data-seve] #app .ring { animation: ring-fill var(--d-reveal) var(--ease-out) both !important; animation-delay: 80ms !important; }
-  html.is-desktop-app:not(.in-org)[data-seve] #app .b-week .day span { animation: grow-y var(--d-enter) var(--ease-out) both !important; animation-delay: calc(80ms + var(--j) * 40ms) !important; }
+  html:not(.in-org):not([data-seve]) #app :is(.ring, .b-week .day span) { animation: none !important; }
+  html:not(.in-org)[data-seve] #app .ring { animation: ring-fill var(--d-reveal) var(--ease-out) both !important; animation-delay: 80ms !important; }
+  html:not(.in-org)[data-seve] #app .b-week .day span { animation: grow-y var(--d-enter) var(--ease-out) both !important; animation-delay: calc(80ms + var(--j) * 40ms) !important; }
 }
 
 /* ---------- Lumière qui suit le pointeur : le reflet existant (.glass::after, js/app.js) prend la teinte sève en graphite,
@@ -140,8 +140,8 @@
 }
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html.graphite #app .glass:hover::after { opacity: 1; }
-  html.is-desktop-app:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door) { transition: transform var(--d-fast) var(--ease-out); }
-  html.is-desktop-app:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door):hover { transform: translateY(-2px); }
+  html:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door) { transition: transform var(--d-fast) var(--ease-out); }
+  html:not(.in-org) #app :is(.b-goal, .b-streak, .b-week, .chart, .sp-tile, .door):hover { transform: translateY(-2px); }
 }
 /* .b-hero garde ses enfants au-dessus de la lumière */
 
