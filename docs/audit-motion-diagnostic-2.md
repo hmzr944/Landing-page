@@ -60,7 +60,7 @@ inspection en direct des animations (`getAnimations`, tweens GSAP).
 | GSAP (core, timeline, scrolltrigger, performance) | disponibles |
 | `animate`, `emil-design-eng`, `review-animations`, `animation-performance`, `fix-layout-shift` | disponibles |
 | `web-design-guidelines`, `fixing-accessibility`, `frontend-design` | disponibles |
-| **Mobbin** | **désormais connecté** (outils de recherche d'écrans et de parcours) : utilisable pour l'inspiration |
+| **Mobbin** | connecté, mais **inutilisable** : chaque recherche répond « Mobbin MCP requires a paid plan » (essayé le 6 décembre, 3 recherches). Aucune inspiration Mobbin dans ce travail |
 | React Bits, Impeccable, Three.js Skills | toujours non installés (lus auparavant en lecture seule) ; `arbor-threejs-scenes` créé, non installé |
 
 ## 4. Plan proposé
