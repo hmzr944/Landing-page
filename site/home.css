@@ -1,0 +1,111 @@
+/* Arbor · accueil du site, directions v2 (reprend le prototype prototypes/arbor-site en page responsive).
+   Forêt #06251C · sève #4CD787 · bois #D9BC8C · crème #F4F1EA. Aucune boucle : le hero pousse une fois, la graine suit
+   le défilement. Mouvement réduit : tout est déjà grand et immobile. */
+.h2-hero, .h2-seed, .h2-temps { --f0: #06251C; --f1: #0B3B2E; --f2: #145039; --sap: #4CD787; --cream: #F4F1EA; }
+
+/* ---------- Hero ---------- */
+.h2-hero { position: relative; overflow: hidden; isolation: isolate; color: var(--cream);
+  background: radial-gradient(120% 90% at 30% 0%, #1F6A48 0%, #0B3B2E 46%, #06251C 100%); }
+.h2-glow { position: absolute; inset: auto -10% -30% 40%; height: 70%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 176 32 / .14), transparent); filter: blur(40px); }
+.h2-hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 24px;
+  min-height: min(820px, calc(100svh - 60px)); padding-top: 48px; padding-bottom: 48px; max-width: 1280px; }
+.h2-copy h1 { font-size: clamp(2.6rem, 1.2rem + 5.2vw, 5.6rem); line-height: .98; letter-spacing: -0.045em; margin: 0 0 24px; color: var(--cream); }
+.h2-accent { display: block; color: var(--sap); }
+.h2-lead { font-size: clamp(1.05rem, .95rem + .4vw, 1.25rem); line-height: 1.5; color: rgb(244 241 234 / .78); max-width: 34ch; margin-bottom: 32px; }
+.h2-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.h2-btns .btn { min-height: 48px; }
+.h2-primary { background: var(--sap); color: #06251C; }
+.h2-primary:hover { background: #6BE29E; color: #06251C; text-decoration: none; }
+.h2-ghost { background: rgb(255 255 255 / .08); color: var(--cream); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
+.h2-ghost:hover { background: rgb(255 255 255 / .14); color: var(--cream); text-decoration: none; }
+.h2-sprite { width: 100%; aspect-ratio: 840 / 660; justify-self: end; max-width: 760px;
+  background: url(img/hero_sprite.webp) 0 0 / 400% 400% no-repeat; }
+
+/* ---------- La graine (épinglée, le défilement pilote la scène) ---------- */
+.h2-seed { position: relative; height: 260vh; background: #06251C; color: var(--cream); }
+.h2-seed-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(60% 60% at 70% 55%, rgb(76 215 135 / .12), transparent 70%); }
+.h2-seed-in { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 32px; max-width: 1280px; }
+.h2-seed-copy { position: relative; min-height: 240px; }
+.h2-step { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+.h2-step.on { opacity: 1; transform: none; pointer-events: auto; }
+.h2-step h2 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); color: var(--cream); }
+.h2-step p { color: rgb(244 241 234 / .74); font-size: 1.08rem; max-width: 34ch; }
+.h2-prog { position: absolute; left: 0; bottom: 0; display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.h2-prog li { width: 48px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .16); overflow: hidden; }
+.h2-prog i { display: block; height: 100%; background: var(--sap); transform: scaleX(0); transform-origin: left; }
+.h2-gl { position: relative; height: min(72vh, 640px); }
+.h2-gl canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.h2-poster { position: absolute; inset: 10% 15%; width: 70%; height: 80%; }
+.h2-gl.gl .h2-poster { display: none; }
+.h2-caps { position: absolute; left: 0; bottom: 6%; display: grid; gap: 8px; opacity: 0; transform: translateY(8px);
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+.h2-caps.on { opacity: 1; transform: none; }
+.h2-caps span { display: inline-flex; align-items: center; gap: 8px; width: max-content; padding: 7px 12px; border-radius: 999px; font-size: .88rem;
+  color: var(--cream); background: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .03)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); }
+.h2-caps i { width: 9px; height: 9px; border-radius: 50%; }
+.h2-caps [data-s="m"] i { background: #4CD787; } .h2-caps [data-s="f"] i { background: #E0A43A; } .h2-caps [data-s="d"] i { background: #CFE3D8; }
+
+/* ---------- Cernes ---------- */
+.h2-know { background: #F4F1EA; color: #13201A; padding: clamp(64px, 10vw, 128px) 0; }
+.h2-know-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "h img" "c img"; gap: 24px 56px; align-items: start; max-width: 1200px; }
+.h2-know-h { grid-area: h; }
+.h2-know-h h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem); }
+.h2-know-h p { color: #4A5A52; font-size: 1.08rem; max-width: 40ch; }
+.h2-states { grid-area: img; width: 100%; height: auto; }
+.h2-calls { grid-area: c; list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.h2-calls li { display: grid; gap: 4px; padding-left: 16px; border-left: 3px solid #4CD787; }
+.h2-calls li:nth-child(2) { border-color: #CDB894; }
+.h2-calls li.ember { border-color: #E8643A; }
+.h2-calls span { color: #4A5A52; }
+
+/* ---------- Six temps ---------- */
+.h2-temps { background: #06251C; color: var(--cream); padding: clamp(64px, 10vw, 128px) 0; }
+.h2-temps h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem); color: var(--cream); }
+.h2-temps-sub { color: rgb(244 241 234 / .72); max-width: 52ch; }
+.h2-stages-img { margin: 32px 0 8px; }
+.h2-stages-img img { width: 100%; height: auto; }
+.h2-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.h2-stages li { display: grid; gap: 6px; align-content: start; }
+.h2-stages b { color: var(--sap); font-size: .95rem; }
+.h2-stages span { color: rgb(244 241 234 / .72); font-size: .9rem; line-height: 1.45; }
+
+/* ---------- Mesure ---------- */
+.h2-mesure { background: #F4F1EA; color: #13201A; padding: clamp(56px, 8vw, 104px) 0; }
+.h2-mesure-in { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px 48px; max-width: 1200px; }
+.h2-mesure h2 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); }
+.h2-mesure b { display: block; margin-bottom: 8px; }
+.h2-mesure .ok { color: #17874D; } .h2-mesure .wip { color: #B5651D; }
+.h2-mesure p { color: #4A5A52; }
+
+/* ---------- Tablette et téléphone ---------- */
+@media (max-width: 900px) {
+  .h2-hero-in { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; padding-bottom: 8px; gap: 8px; }
+  .h2-sprite { justify-self: center; max-width: 520px; margin-top: -8px; }
+  .h2-seed { height: 240vh; }
+  .h2-seed-in { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: stretch; gap: 8px; padding-top: 76px; padding-bottom: 24px; }
+  .h2-seed-copy { min-height: 190px; }
+  .h2-gl { height: auto; min-height: 0; }
+  .h2-caps { left: 50%; transform: translate(-50%, 8px); bottom: 2%; }
+  .h2-caps.on { transform: translate(-50%, 0); }
+  .h2-know-in { grid-template-columns: 1fr; grid-template-areas: "h" "img" "c"; }
+  .h2-states { max-width: 520px; justify-self: center; }
+  .h2-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .h2-stages-img { overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .h2-stages-img img { width: 760px; max-width: none; }
+  .h2-mesure-in { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 480px) {
+  .h2-btns .btn { flex: 1 1 100%; justify-content: center; }
+  .h2-step p { font-size: 1rem; }
+}
+
+/* ---------- Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .h2-step, .h2-caps { transition: opacity 160ms linear; transform: none !important; }
+  .h2-caps { transform: none; }
+  @media (max-width: 900px) { .h2-caps, .h2-caps.on { transform: translateX(-50%) !important; } }
+}

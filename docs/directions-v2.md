@@ -28,10 +28,10 @@ Le reste du Design Lock ne change pas : logo, bande forêt et aurore, 3D mate sa
 - `prototypes/arbor-site/index.html` : séquence « La graine » (`buildSeed`, `initSeed`, `mountSeed`).
 - `tests/surfaces.js` : 27 vérifications.
 
-## Desktop « Graphite »
-- Application installée (Tauri) seulement, à partir de 1200 px, quand le thème résolu est sombre (« Sombre », ou
-  « Automatique » avec un système sombre). Choisir « Clair » garde l'apparence claire actuelle. Le site et Business
-  ne changent pas.
+## « Graphite » (grand écran)
+- Application installée (Tauri) et navigateur, à partir de 1200 px, quand le thème résolu est sombre (« Sombre », ou
+  « Automatique » avec un système sombre). Choisir « Clair » garde l'apparence claire actuelle. Business ne change pas.
+  (Étendu au navigateur le 6 décembre 2026, à la demande : il n'était d'abord visible que dans l'application installée.)
 - Fond graphite #16191B, trois halos fixes (sève derrière la barre, aurore, braise), aucune boucle.
 - Corrigé au passage : en sombre, le nom « Arbor », le niveau et les boutons du bas de la barre latérale étaient
   écrits en sombre sur sombre.
@@ -50,6 +50,15 @@ Ils existaient déjà presque tous dans l'app, ils n'ont pas été réécrits :
 Pas fait : le mode Focus en Flip (la grille qui se replie vers la carte de révision). Le bouton « Focus » actuel
 ouvre le minuteur ; changer son rôle est une décision produit à prendre d'abord. GSAP reste en 3.12.5 (pas de
 passage à 3.13 dans ce lot : aucun plugin 3.13 n'était nécessaire).
+
+## Site officiel (`site/index.html`) : nouvel accueil
+Depuis le 6 décembre 2026, l'accueil du site reprend le prototype en vraie page responsive (le prototype, dessiné pour
+1440 px puis rétréci, était illisible sur téléphone) : hero « Apprends n'importe quoi. Garde-le. » avec la pousse qui
+sort de la tranche (une fois, à l'arrivée), « La graine » en 3D pilotée par le défilement, « Ce qu'Arbor sait de toi,
+cerne par cerne », les six temps d'une notion, « Ce qu'on mesure, et ce qu'on ne prétend pas ». Les sections suivantes
+de l'ancien accueil (méthode, supports, étapes avec captures, arbre, sources, Business) restent. Fichiers :
+`site/src/index.html`, `site/home.css`, `site/home.js`, `site/seed3d.js`, `site/vendor/three.module.min.js`, images dans
+`site/img/`. Test : `tests/site-home.js` (débordement et lisibilité de 390 à 1920 px, défilement, liens, mouvement réduit).
 
 ## Site (prototype) : « La graine »
 Section épinglée juste après le hero (le hero validé ne bouge pas au défilement). Le défilement pilote la scène :

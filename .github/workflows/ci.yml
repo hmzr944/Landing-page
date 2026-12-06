@@ -56,7 +56,7 @@ jobs:
       matrix:
         include:
           - groupe: student
-            suites: intro maturite welcome onboarding student-path home-adaptive learning-flow foundations explore motion motion-system responsive fiche jeu-de-mesure parcours moteur actif mesure learn spaces universel partage site
+            suites: intro maturite welcome onboarding student-path home-adaptive learning-flow foundations explore motion motion-system responsive fiche jeu-de-mesure parcours moteur actif mesure learn spaces universel partage site site-home surfaces
           - groupe: import
             suites: pdf-structure pdf-mixed data-safety engines corpus-metier benchmark
           - groupe: business

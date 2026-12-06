@@ -1,21 +1,70 @@
 <!-- {"title": "Arbor · Il t’apprend n’importe quel sujet, pour de vrai", "desc": "Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage."} -->
-    <section class="band" data-anim="hero">
-      <div class="band-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="band-mesh" aria-hidden="true"></div>
-      <ul class="notes" aria-hidden="true">
-        <li class="n1"></li><li class="n2"></li><li class="n3"></li><li class="n4"></li><li class="n5"></li><li class="n6"></li><li class="n7"></li><li class="n8"></li>
-      </ul>
-      <div class="wrap band-in">
-        <h1>Arbor t’apprend n’importe quel sujet. Pour de vrai.</h1>
-        <p class="lead">Arbor part d’un exemple, pose la bonne question et te fait réviser juste avant que tu oublies.</p>
-        <div class="btns">
-          <a class="btn lg primary" href="{{app}}">Commencer sur le Web</a>
-          <a class="btn lg light" href="telecharger.html">Windows et macOS</a>
+    <link rel="stylesheet" href="home.css" />
+    <section class="h2-hero" data-nav="dark">
+      <div class="h2-glow" aria-hidden="true"></div>
+      <div class="wrap h2-hero-in">
+        <div class="h2-copy">
+          <h1>Apprends n’importe quoi. <span class="h2-accent">Garde-le.</span></h1>
+          <p class="h2-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier. Il te dit aussi quand tu crois savoir à tort.</p>
+          <div class="h2-btns">
+            <a class="btn lg h2-primary" href="{{app}}">Commencer sur le Web</a>
+            <a class="btn lg h2-ghost" href="telecharger.html">Windows et macOS</a>
+          </div>
+        </div>
+        <div class="h2-sprite" id="hSprite" role="img" aria-label="Une tranche de bois et ses cernes ; la pousse du logo Arbor sort du cœur"></div>
+      </div>
+    </section>
+
+    <section class="h2-seed" id="graine" aria-label="De la graine à l’arbre de savoir">
+      <div class="h2-seed-stage">
+        <div class="wrap h2-seed-in">
+          <div class="h2-seed-copy">
+            <div class="h2-step on"><h2>Tout commence par une graine.</h2><p>Un PDF, une photo de tes notes, une dictée : Arbor en tire les notions à apprendre.</p></div>
+            <div class="h2-step"><h2>Arbor la fait pousser.</h2><p>Il t’explique chaque notion, te fait pratiquer, puis revient au moment où tu allais oublier.</p></div>
+            <div class="h2-step"><h2>Chaque nervure est une notion.</h2><p>Ce que tu sais, ce qui est fragile, ce qui reste à découvrir : ton savoir se lit d’un coup d’œil.</p></div>
+            <ol class="h2-prog" aria-hidden="true"><li><i></i></li><li><i></i></li><li><i></i></li></ol>
+          </div>
+          <div class="h2-gl" role="img" aria-label="Une graine posée sur une tranche de bois s’ouvre ; une pousse en sort, ses deux feuilles se déplient, puis leurs nervures s’allument et se terminent par des notions.">
+            <svg class="h2-poster" viewBox="0 0 400 420" aria-hidden="true"><ellipse cx="200" cy="360" rx="170" ry="42" fill="#D9BC8C"/><ellipse cx="200" cy="360" rx="120" ry="28" fill="none" stroke="#9C6E43" stroke-opacity=".5"/><ellipse cx="200" cy="360" rx="70" ry="16" fill="none" stroke="#9C6E43" stroke-opacity=".5"/><path d="M200 352 C206 300 186 250 204 190" stroke="#3F8F5F" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M204 192 C250 150 300 160 318 120 C268 112 222 130 204 192Z" fill="#2BC795"/><path d="M204 192 C160 150 108 164 92 128 C142 118 186 136 204 192Z" fill="#1E7A57"/></svg>
+            <div class="h2-caps"><span data-s="m"><i></i>Maîtrisée</span><span data-s="f"><i></i>Fragile, elle revient bientôt</span><span data-s="d"><i></i>À découvrir</span></div>
+          </div>
         </div>
       </div>
-      <div class="wrap band-shot">
-        <div class="mac"><div class="mac-bar"><i></i><i></i><i></i><span class="url">Arbor</span></div><img src="img/desk-accueil.webp" width="1600" height="1000" alt="Arbor Desktop : l’espace du jour, avec une révision à faire, une notion fragile et la leçon suivante." /></div>
-        <div class="phone"><div class="scr"><img src="img/phone-situation.webp" width="600" height="1298" alt="Arbor sur téléphone : une notion commence par un exemple concret, Samir et la barre de fer." /></div></div>
+    </section>
+
+    <section class="h2-know" id="cernes">
+      <div class="wrap h2-know-in">
+        <div class="h2-know-h"><h2>Ce qu’Arbor sait de toi, cerne par cerne</h2><p>Pas de score ni de badge. Chaque notion a son état, mis à jour à chaque réponse, comme un cerne s’ajoute au bois.</p></div>
+        <img class="h2-states" src="img/states.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Une tranche de bois : cernes nets au cœur, cernes pâles au bord, et une braise là où une certitude était fausse." />
+        <ul class="h2-calls">
+          <li><b>Ce que tu as compris</b><span>Les cernes nets du cœur : des réponses réussies, pas du temps passé.</span></li>
+          <li><b>Ce que tu vas oublier</b><span>Les cernes pâles du bord. Arbor revient juste avant l’oubli, et l’intervalle suivant s’allonge.</span></li>
+          <li class="ember"><b>Ce que tu crois savoir à tort</b><span>Une réponse fausse donnée avec assurance s’allume en braise, avec l’extrait qui la corrige.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="h2-temps" id="temps" aria-labelledby="tempsT">
+      <div class="wrap">
+        <h2 id="tempsT">Comprendre, puis retenir</h2>
+        <p class="h2-temps-sub">Six temps pour chaque notion. Exemple : « Pourquoi le Japon a-t-il des volcans et pas la France ? »</p>
+        <div class="h2-stages-img"><img src="img/stages_c.webp" width="1536" height="285" loading="lazy" decoding="async" alt="Six tranches de bois ; la pousse grandit de l’une à l’autre" /></div>
+        <ol class="h2-stages">
+          <li><b>Situation</b><span>Le Japon compte plus d’une centaine de volcans actifs, la France métropolitaine aucun. Pourquoi ?</span></li>
+          <li><b>Explication</b><span>La plaque océanique, plus dense, plonge sous la plaque continentale. En profondeur, elle fond et le magma remonte.</span></li>
+          <li><b>Exemple qui s’efface</b><span>Arbor montre le raisonnement complet, puis en retire une étape à chaque passage.</span></li>
+          <li><b>Pratique guidée</b><span>Tu réponds et tu dis à quel point tu es sûr·e. La correction arrive tout de suite.</span></li>
+          <li><b>Transfert</b><span>La même idée ailleurs : pourquoi les Andes ont-elles des volcans ?</span></li>
+          <li><b>Bilan</b><span>Ce que tu sais vraiment, et la date de ta prochaine révision.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="h2-mesure">
+      <div class="wrap h2-mesure-in">
+        <h2>Ce qu’on mesure, et ce qu’on ne prétend pas</h2>
+        <div><b class="ok">Mesuré dans l’app</b><p>Ce que tu retiens à 7 et 30 jours, chaque réussite, chaque fausse certitude. Tes données restent à toi, et tu peux tout supprimer.</p></div>
+        <div><b class="wip">Pas encore prouvé</b><p>Aucun pourcentage de progrès n’est annoncé ici. Un premier pilote en entreprise est en préparation ; ses résultats seront publiés tels quels.</p></div>
       </div>
     </section>
 
@@ -187,3 +236,4 @@
         <div class="btns"><a class="btn lg primary" href="{{app}}">Commencer sur le Web</a><a class="btn lg ghost" href="docs/demarrer.html">Lire la prise en main</a></div>
       </div>
     </section>
+    <script type="module" src="home.js"></script>
