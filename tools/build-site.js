@@ -48,6 +48,7 @@ function shell({ title, desc, root, current, body }) {
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="${root}site.css" />
   <link rel="stylesheet" href="${root}site-v2.css" />
+  <link rel="stylesheet" href="${root}site-v3.css" />
   <link rel="icon" href="${root}../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="${root}../icons/apple-touch-icon.png" />
 </head>
@@ -75,6 +76,7 @@ ${body}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="${root}site.js" defer></script>
+  <script src="${root}site-v3.js" defer></script>
 </body>
 </html>
 `;
@@ -87,7 +89,9 @@ function docShell(id, inner) {
   const select = `<label class="docs-sel-l"><span class="skip">Aller à une page</span><select class="docs-sel">${DOCS.map(([g, items]) => `<optgroup label="${g}">${items.map(([x, , l]) => `<option value="${x}.html"${x === id ? ' selected' : ''}>${l}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
   const pager = `<nav class="doc-pager" aria-label="Pages voisines">${prev ? `<a href="${prev[0]}.html"><small>Précédent</small>${prev[2]}</a>` : ''}${next ? `<a class="next" href="${next[0]}.html"><small>Suivant</small>${next[2]}</a>` : ''}</nav>`;
   const group = (DOCS.find(([, items]) => items.some(([x]) => x === id)) || ['Documentation'])[0];
-  return `    <div class="doc-band"><div class="wrap"><p class="db-t">Documentation · ${group}</p><p>Tout ce qu’Arbor fait, et comment. Rien n’est annoncé ici qui n’existe pas dans l’app.</p></div></div>
+  const index = JSON.stringify(FLAT.map(([x, ic, l]) => [x, ic, l, (DOCS.find(([, it]) => it.some(([y]) => y === x)) || [''])[0]])).replace(/"/g, '&quot;');
+  return `    <div class="doc-band v3s-band" data-beam><div class="v3-beam" aria-hidden="true"></div><div class="wrap"><p class="v3-pill"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i>Documentation · ${group}</p><p class="db-t">Tout ce qu’Arbor fait, et comment.</p><p>Rien n’est annoncé ici qui n’existe pas dans l’app.</p>
+      <form class="v3s-find" role="search" data-index="${index}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><label class="v3-sr" for="docFind">Chercher une page de la documentation</label><input id="docFind" type="search" autocomplete="off" placeholder="Chercher une page…  ( / )" aria-controls="docFindList" aria-autocomplete="list" /><ul id="docFindList" role="listbox" hidden></ul></form></div></div>
     <div class="wrap docs"><nav class="docs-nav" aria-label="Documentation">${side}</nav><div>${select}<article class="doc">
 ${inner}
 ${pager}</article></div></div>`;

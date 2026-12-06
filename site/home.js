@@ -60,15 +60,7 @@ const webgl = () => { const c = document.createElement('canvas'); return !!(c.ge
 /* 1. Hero v3 : la lumière suit le pointeur (Grok), l'invite ouvre l'app sur ce sujet (Zaro), boutons aimantés */
 (function heroV3() {
   const hero = document.querySelector('.v3-hero'); if (!hero) return;
-  if (fine && !reduce) {
-    let q = false, mx = 70, my = 30;
-    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 100; my = (e.clientY - r.top) / r.height * 100;
-      if (!q) { q = true; requestAnimationFrame(() => { q = false; hero.style.setProperty('--mx', `${mx}%`); hero.style.setProperty('--my', `${my}%`); }); } });
-    document.querySelectorAll('[data-magnet]').forEach((b) => {
-      b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left) / r.width - 0.5) * 10}px, ${((e.clientY - r.top) / r.height - 0.5) * 8}px)`; });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
+  // la lumière et les boutons aimantés sont partagés par toutes les pages : site/site-v3.js
   const form = document.getElementById('v3Ask'), input = document.getElementById('v3Q');
   if (!form) return;
   const go = (v) => { const base = form.dataset.app || '../index.html#/'; location.href = v ? `${base}explorer/${encodeURIComponent(v)}` : base; };

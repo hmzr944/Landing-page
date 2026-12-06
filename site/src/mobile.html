@@ -1,36 +1,56 @@
 <!-- {"title": "Arbor sur téléphone", "desc": "Arbor Mobile : sessions courtes, révisions du jour, questions au compagnon, scénarios rapides. Installable dès maintenant depuis le navigateur ; l’application iPhone est en préparation."} -->
-    <section class="wrap m-hero">
+    <section class="wrap m-hero v3s-m" data-beam>
+      <div class="v3-beam" aria-hidden="true"></div>
       <div>
+        <p class="v3-pill"><i class="ph-fill ph-device-mobile" aria-hidden="true"></i>Installable aujourd’hui depuis le navigateur</p>
         <h1>Cinq minutes par jour, au bon moment.</h1>
         <p class="lead">Sur téléphone, Arbor va à l’essentiel : les notions à revoir aujourd’hui, une question au compagnon, un scénario rapide. Le même style et le même compte que sur ordinateur.</p>
         <div class="btns">
           <span class="store" aria-label="Application iPhone : en préparation"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Application iPhone</small><b>En préparation</b></span></span>
-          <a class="btn lg primary" href="#installer">L’installer maintenant</a>
+          <a class="btn lg primary" data-magnet href="#installer">L’installer maintenant</a>
         </div>
       </div>
-      <figure style="margin:0">
-        <div class="phone"><div class="scr"><img src="img/iphone-simulateur.webp" width="600" height="1304" alt="Écran d’accueil d’Arbor sur iPhone : « Tout peut devenir un point de départ pour apprendre », avec les entrées Une question, Ce que tu sais, Un document, Une photo, Un problème." /></div></div>
+      <figure class="v3s-p3" style="margin:0">
+        <div class="v3s-spin" tabindex="0" role="img" aria-label="Le téléphone, à faire tourner : glisse ou utilise les flèches.">
+          <div class="v3s-spin-in">
+            <div class="phone v3s-front"><div class="scr"><img src="img/iphone-simulateur.webp" width="600" height="1304" alt="Écran d’accueil d’Arbor sur iPhone : « Tout peut devenir un point de départ pour apprendre », avec les entrées Une question, Ce que tu sais, Un document, Une photo, Un problème." /></div></div>
+            <div class="v3s-back" aria-hidden="true"><span class="v3s-cam"></span><b translate="no">Arbor</b></div>
+          </div>
+        </div>
+        <p class="v3-hint v3s-hint"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Fais-le tourner</p>
         <figcaption>Capture réelle : Arbor compilé pour iOS, lancé sur le simulateur iPhone 17 Pro. Application pas encore publiée.</figcaption>
       </figure>
     </section>
-    <section class="sec forest" style="overflow:hidden">
+    <section class="sec forest v3s-arc-sec" style="overflow:hidden">
       <div class="wrap">
-        <div class="sec-h"><h2>Pensé pour le quotidien.</h2><p>Le téléphone ne remplace pas l’ordinateur pour construire un parcours : il entretient ce que tu as appris, partout. Fais défiler.</p></div>
-        <div class="shelf" tabindex="0" aria-label="Écrans d’Arbor sur téléphone">
-          <figure><div class="phone"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Accueil : une révision t’attend, une notion fragile." loading="lazy" /></div></div><figcaption>Ton défi du jour<span>Une seule action principale.</span></figcaption></figure>
-          <figure><div class="phone"><div class="scr"><img src="img/phone-revision.webp" width="600" height="1298" alt="Révision du jour à réciter." loading="lazy" /></div></div><figcaption>Réviser<span>Se rappeler avant de regarder.</span></figcaption></figure>
-          <figure><div class="phone"><div class="scr"><img src="img/phone-compagnon.webp" width="600" height="1298" alt="Compagnon : recherche dans tes cours." loading="lazy" /></div></div><figcaption>Demander<span>Réponses tirées de tes cours.</span></figcaption></figure>
-          <figure><div class="phone"><div class="scr"><img src="img/phone-connaissance.webp" width="600" height="1298" alt="Ton arbre de savoir." loading="lazy" /></div></div><figcaption>Voir où tu en es<span>Ton arbre de savoir.</span></figcaption></figure>
-          <figure><div class="phone"><div class="scr"><img src="img/phone-situation.webp" width="600" height="1298" alt="Un exemple concret pour commencer une notion." loading="lazy" /></div></div><figcaption>Apprendre<span>Une situation d’abord.</span></figcaption></figure>
+        <div class="sec-h"><h2>Pensé pour le quotidien.</h2><p>Le téléphone ne remplace pas l’ordinateur pour construire un parcours : il entretient ce que tu as appris, partout. Glisse, ou touche un écran.</p></div>
+        <div class="v3s-arc" id="arc" tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Écrans d’Arbor sur téléphone">
+          <figure class="v3s-slide" data-i="0"><div class="phone"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Accueil : une révision t’attend, une notion fragile." loading="lazy" /></div></div><figcaption>Ton défi du jour<span>Une seule action principale.</span></figcaption></figure>
+          <figure class="v3s-slide" data-i="1"><div class="phone"><div class="scr"><img src="img/phone-revision.webp" width="600" height="1298" alt="Révision du jour à réciter." loading="lazy" /></div></div><figcaption>Réviser<span>Se rappeler avant de regarder.</span></figcaption></figure>
+          <figure class="v3s-slide" data-i="2"><div class="phone"><div class="scr"><img src="img/phone-compagnon.webp" width="600" height="1298" alt="Compagnon : recherche dans tes cours." loading="lazy" /></div></div><figcaption>Demander<span>Réponses tirées de tes cours.</span></figcaption></figure>
+          <figure class="v3s-slide" data-i="3"><div class="phone"><div class="scr"><img src="img/phone-connaissance.webp" width="600" height="1298" alt="Ton arbre de savoir." loading="lazy" /></div></div><figcaption>Voir où tu en es<span>Ton arbre de savoir.</span></figcaption></figure>
+          <figure class="v3s-slide" data-i="4"><div class="phone"><div class="scr"><img src="img/phone-situation.webp" width="600" height="1298" alt="Un exemple concret pour commencer une notion." loading="lazy" /></div></div><figcaption>Apprendre<span>Une situation d’abord.</span></figcaption></figure>
+        </div>
+        <div class="v3s-arc-nav">
+          <button type="button" class="v3s-arc-b" data-d="-1" aria-label="Écran précédent"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
+          <div class="v3s-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <button type="button" class="v3s-arc-b" data-d="1" aria-label="Écran suivant"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
         </div>
       </div>
     </section>
     <section class="sec" id="installer">
       <div class="wrap">
         <div class="sec-h"><h2>L’installer sur ton téléphone.</h2><p>Arbor Web s’installe comme une application : icône sur l’écran d’accueil, plein écran, révisions même hors ligne.</p></div>
-        <div class="proof">
-          <div class="grouped"><h3><i class="ph-fill ph-apple-logo" aria-hidden="true"></i>iPhone et iPad</h3><ol><li><span>Ouvre <a href="{{app}}">Arbor Web</a> dans Safari.</span></li><li><span>Touche <b>Partager</b>.</span></li><li><span>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</span></li></ol></div>
-          <div class="grouped"><h3><i class="ph-fill ph-android-logo" aria-hidden="true"></i>Android</h3><ol><li><span>Ouvre <a href="{{app}}">Arbor Web</a> dans Chrome.</span></li><li><span>Touche le menu.</span></li><li><span>Choisis <b>Installer l’application</b>.</span></li></ol></div>
+        <div class="v3s-os" data-os-root>
+          <div class="v3s-switch light" role="group" aria-label="Ton téléphone">
+            <span class="v3s-thumb" aria-hidden="true"></span>
+            <button type="button" data-os-tab="ios" aria-pressed="true"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i>iPhone et iPad</button>
+            <button type="button" data-os-tab="android" aria-pressed="false"><i class="ph-fill ph-android-logo" aria-hidden="true"></i>Android</button>
+          </div>
+          <div class="proof">
+            <div class="grouped" data-os-pane="ios"><h3><i class="ph-fill ph-apple-logo" aria-hidden="true"></i>iPhone et iPad</h3><ol><li><span>Ouvre <a href="{{app}}">Arbor Web</a> dans Safari.</span></li><li><span>Touche <b>Partager</b>.</span></li><li><span>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</span></li></ol></div>
+            <div class="grouped" data-os-pane="android"><h3><i class="ph-fill ph-android-logo" aria-hidden="true"></i>Android</h3><ol><li><span>Ouvre <a href="{{app}}">Arbor Web</a> dans Chrome.</span></li><li><span>Touche le menu.</span></li><li><span>Choisis <b>Installer l’application</b>.</span></li></ol></div>
+          </div>
         </div>
         <div class="callout wip" style="margin-top:20px"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p><b>Application iPhone sur l’App Store : en préparation.</b> Elle reprendra le style d’Arbor et ajoutera les rappels de révision natifs. Elle sera annoncée ici le jour où elle sera réellement disponible.</p></div>
       </div>

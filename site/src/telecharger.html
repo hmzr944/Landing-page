@@ -1,14 +1,23 @@
 <!-- {"title": "Télécharger Arbor pour Windows et macOS", "desc": "Arbor Desktop, l’expérience complète d’Arbor sur ordinateur : installateurs Windows et macOS, configuration requise, installation pas à pas."} -->
-    <section class="hero" style="padding-bottom:0">
-      <div class="wrap">
-        <h1>Arbor, dans sa propre fenêtre.</h1>
-        <p class="lead">L’expérience complète sur ordinateur : raccourcis clavier, rappels de révision natifs, et le même compte que sur le Web. Tes cours personnels restent sur chaque appareil : une sauvegarde les fait passer de l’un à l’autre.</p>
-      </div>
-      <div class="stage" style="max-width:920px">
-        <div class="mac"><div class="mac-bar"><i></i><i></i><i></i><span class="url">Arbor</span></div><img src="img/desk-apprendre.webp" width="1600" height="1000" alt="Arbor Desktop : une notion en cours, l’exemple du levier, avec les six étapes du parcours." /></div>
+    <section class="hero v3s v3s-split" data-beam>
+      <div class="v3-beam" aria-hidden="true"></div><div class="v3-horizon" aria-hidden="true"></div>
+      <div class="wrap v3s-in">
+        <div class="v3s-copy">
+          <p class="v3-pill"><i class="ph-fill ph-app-window" aria-hidden="true"></i>Windows 10 et 11 · macOS 11 ou plus</p>
+          <h1>Arbor, dans sa propre fenêtre.</h1>
+          <p class="lead">L’expérience complète sur ordinateur : raccourcis clavier, rappels de révision natifs, et le même compte que sur le Web. Tes cours personnels restent sur chaque appareil : une sauvegarde les fait passer de l’un à l’autre.</p>
+          <div class="btns v3-btns"><a class="btn lg primary" data-magnet href="#dl">Choisir mon installateur</a><a class="btn lg ghost" data-magnet href="{{app}}">Ouvrir Arbor Web</a></div>
+        </div>
+        <div class="v3s-win" tabindex="0" role="img" aria-label="Arbor Desktop, à faire pivoter : glisse ou utilise les flèches.">
+          <div class="v3s-win-in">
+            <div class="mac"><div class="mac-bar"><i></i><i></i><i></i><span class="url">Arbor</span></div><img src="img/desk-apprendre.webp" width="1600" height="1000" alt="Arbor Desktop : une notion en cours, l’exemple du levier, avec les six étapes du parcours." /></div>
+            <span class="v3s-glare" aria-hidden="true"></span>
+          </div>
+          <p class="v3-hint v3s-hint"><i class="ph ph-hand-grabbing" aria-hidden="true"></i>Fais-la pivoter</p>
+        </div>
       </div>
     </section>
-    <section class="sec" style="padding-top:72px">
+    <section class="sec v3s-dl" style="padding-top:72px">
       <div class="wrap" id="dl" data-repo="{{repo}}">
         <div id="dlState" class="dl-state" aria-live="polite"><div class="callout"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p>Recherche de la dernière version…</p></div></div>
         <div class="dl">
@@ -28,12 +37,31 @@
         <div class="callout" id="dlMobile" hidden style="margin-top:16px"><i class="ph ph-device-mobile" aria-hidden="true"></i><p>Tu es sur un téléphone. Arbor Desktop s’installe sur un ordinateur ; sur téléphone, <a href="mobile.html">installe Arbor depuis ton navigateur</a>.</p></div>
       </div>
     </section>
-    <section class="sec" style="padding-top:0">
-      <div class="wrap">
-        <div class="feat">
-          <article class="card"><i class="ph ph-keyboard" aria-hidden="true"></i><h3>Raccourcis</h3><p><kbd>Ctrl</kbd> ou <kbd>⌘</kbd> avec <kbd>1</kbd> à <kbd>8</kbd> ouvrent les huit espaces ; avec <kbd>K</kbd>, le compagnon.</p></article>
-          <article class="card"><i class="ph ph-bell" aria-hidden="true"></i><h3>Rappels natifs</h3><p>Un rappel par jour au plus, seulement s’il y a des notions à revoir.</p></article>
-          <article class="card"><i class="ph ph-app-window" aria-hidden="true"></i><h3>Sa propre fenêtre</h3><p>Une seule instance, taille et position retenues, liens externes dans ton navigateur.</p></article>
+    <section class="sec v3s-keys-sec">
+      <div class="wrap v3s-kb-in">
+        <div class="v3s-kb-copy">
+          <p class="v3-kicker">Raccourcis</p>
+          <h2>Huit espaces, huit touches.</h2>
+          <p>Dans l’application, <kbd>Ctrl</kbd> ou <kbd>⌘</kbd> avec <kbd>1</kbd> à <kbd>8</kbd> ouvre un espace ; avec <kbd>K</kbd>, le compagnon. Essaie ici : touche une case, ou place-toi sur le clavier et tape un chiffre.</p>
+          <ul class="v3s-perks">
+            <li><i class="ph ph-bell" aria-hidden="true"></i><span><b>Rappels natifs</b> Un par jour au plus, seulement s’il y a des notions à revoir.</span></li>
+            <li><i class="ph ph-app-window" aria-hidden="true"></i><span><b>Sa propre fenêtre</b> Une seule instance, taille et position retenues, liens externes dans ton navigateur.</span></li>
+          </ul>
+        </div>
+        <div class="v3s-kb" id="kb" tabindex="0" aria-label="Clavier d’essai : tape 1 à 8 ou K">
+          <div class="v3s-screen" aria-live="polite"><i class="ph ph-house-simple" aria-hidden="true"></i><div><b>Mon espace</b><span>L’action du jour, une seule action principale.</span></div><kbd class="v3s-combo">Ctrl 1</kbd></div>
+          <div class="v3s-keys" role="group" aria-label="Touches">
+            <button type="button" class="v3s-mod" data-k="mod" tabindex="-1" aria-hidden="true">Ctrl / ⌘</button>
+            <button type="button" data-k="1" data-i="house-simple" data-t="Mon espace" data-d="L’action du jour, une seule action principale.">1</button>
+            <button type="button" data-k="2" data-i="compass" data-t="Explorer" data-d="Démarrer un sujet, une question, un objectif, un document.">2</button>
+            <button type="button" data-k="3" data-i="books" data-t="Mon apprentissage" data-d="Tes cours, leur arbre de notions, leurs fiches.">3</button>
+            <button type="button" data-k="4" data-i="pencil-ruler" data-t="Studio pédagogique" data-d="Construire tes propres parcours.">4</button>
+            <button type="button" data-k="5" data-i="barbell" data-t="Pratiquer" data-d="Révisions dues, notions fragiles, mises en situation.">5</button>
+            <button type="button" data-k="6" data-i="tree-structure" data-t="Ma connaissance" data-d="L’arbre de savoir, coloré par l’état prouvé de chaque notion.">6</button>
+            <button type="button" data-k="7" data-i="chats-circle" data-t="Compagnon Arbor" data-d="Poser une question ; réponse sourcée dans tes cours.">7</button>
+            <button type="button" data-k="8" data-i="chart-line-up" data-t="Progression" data-d="États de maîtrise et courbe d’oubli estimée.">8</button>
+            <button type="button" data-k="k" data-i="chats-circle" data-t="Compagnon Arbor" data-d="Ctrl ou ⌘ avec K, depuis n’importe quel espace.">K</button>
+          </div>
         </div>
       </div>
     </section>
