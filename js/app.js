@@ -501,6 +501,11 @@
           </section>
         </div>
 
+        ${window.Cernes && sum.per.some((p) => p.c.total) ? `<section class="pg-card glass pg-cernes">
+          <h2>${ic('tree', true)}Tes cernes</h2>
+          <p class="hint">Un cerne par notion. Au cœur, ce qui est maîtrisé, en traits épais ; vers l’écorce, ce qui reste fragile ou à découvrir.</p>
+          <ul class="cn-list">${sum.per.filter((p) => p.c.total).map((p) => `<li><a href="${link(p.s.id, p.s.root.id)}">${Cernes.svg(p.list, { size: 96, seed: p.s.id, label: `${esc(p.s.title)} : ${Cernes.caption(p.c)}` })}<b>${esc(p.s.title)}</b><small>${Cernes.caption(p.c)}</small></a></li>`).join('')}</ul>
+        </section>` : ''}
         <section class="pg-card glass">
           <h2>${ic('books', true)}Par matière</h2>
           <ul class="pg-subjects">${sum.per.map(({ s: sj, c: sc }) => `<li><a href="${link(sj.id, sj.root.id)}"><span class="tile sm" style="--c:${sj.color}">${ic(sj.icon, true)}</span><span class="pg-t">${esc(sj.title)}</span><span class="num muted">${sc.pct} %</span></a>${stateBar(sc)}</li>`).join('')}</ul>
@@ -2150,7 +2155,7 @@
           </div>
           <p class="tile-cap"><b class="num">${wk}</b> cette semaine${td.focusMin ? ` · ${td.focusMin} min focus` : ''}</p>
         </div>`}
-      </section>`;
+      </section>${window.Cernes && plan.sum ? Cernes.stack(plan.sum.per, link, esc) : ''}`;
   }
 
   // Études récentes (2023 à 2026) sur l'attention, la mise en route et l'IA

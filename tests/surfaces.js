@@ -33,7 +33,10 @@ function state(theme) {
     module: { pretest: '', learned: true, generated: true, sources: [], date: '2026-01-01', lessonDone: { at: now - 2 * D, good: 4, asked: 5 } },
     children: [leaf('nsurf000001', 'Osmose', { s: 3, d: 6, last: now - 5 * D, due: now - D, reps: 2, lapses: 0, lastG: 3 }), leaf('nsurf000002', 'Mitose', { s: 30, d: 4, last: now - 2 * D, due: now + 25 * D, reps: 5, lapses: 0, lastG: 3 })] };
   const root = { id: 'rootsurf001', title: 'Biologie', notes: '', explain: '', keyPoints: [], exercises: [], srs: null, status: 'todo', collapsed: false, children: [m] };
-  return { subjects: [{ id: 'subjsurf001', title: 'Biologie', color: '#1E7A57', icon: 'leaf', createdAt: 1, updatedAt: now, program: true, root }],
+  const m2 = { ...m, id: 'modsurf0002', title: 'Réseaux', children: [leaf('nsurf000003', 'DNS', { s: 30, d: 4, last: now - 2 * D, due: now + 25 * D, reps: 5, lapses: 0, lastG: 3 })] };
+  const root2 = { ...root, id: 'rootsurf002', title: 'Réseaux', children: [m2] };
+  return { subjects: [{ id: 'subjsurf001', title: 'Biologie', color: '#1E7A57', icon: 'leaf', createdAt: 1, updatedAt: now, program: true, root },
+    { id: 'subjsurf002', title: 'Réseaux', color: '#3451D1', icon: 'code', createdAt: 1, updatedAt: now - 1000, program: true, root: root2 }],
     settings: { theme, mascot: false, newPerDay: 0, dailyGoal: 20 }, stats: { days, calib: {} }, trophies: {}, xp: 0 };
 }
 
@@ -42,8 +45,8 @@ function state(theme) {
   const URL0 = `http://localhost:${server.address().port}/index.html`;
   const browser = await chromium.launch();
   const errors = [];
-  async function open({ theme = 'dark', desk = true, scheme = 'dark', reducedMotion = 'no-preference', contrast = 'no-preference', width = 1440 } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', colorScheme: scheme, reducedMotion, contrast });
+  async function open({ theme = 'dark', desk = true, scheme = 'dark', reducedMotion = 'no-preference', contrast = 'no-preference', width = 1440, height = 900 } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', colorScheme: scheme, reducedMotion, contrast });
     await ctx.addInitScript(([d, dk]) => {
       if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); localStorage.setItem('arbor:v1', d); localStorage.setItem('arbor:journey', JSON.stringify({ workspace: 'student', done: true, studentDone: true })); localStorage.setItem('arbor:welcome', '{"how":"test"}'); localStorage.setItem('arbor:intro', '1'); }
       if (dk) window.__TAURI_INTERNALS__ = { invoke: () => Promise.resolve(null), transformCallback: () => 0 };
@@ -137,6 +140,31 @@ function state(theme) {
     const { ctx, page } = await open({ theme: 'dark', width });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     check(`Pas de débordement horizontal à ${width} px`, sw <= width, `${sw}`);
+    await ctx.close();
+  }
+
+  /* F. Téléphone : la semaine en frise tout en haut, la pile « Mes matières » (la plus urgente devant), opaque */
+  {
+    const { ctx, page } = await open({ theme: 'light', desk: false, scheme: 'light', width: 390, height: 844 });
+    const r = await page.evaluate(() => {
+      const st = document.querySelector('.m-stack'); const lis = [...document.querySelectorAll('.ms-list > li')];
+      const wk = document.querySelector('.today .b-week').getBoundingClientRect().top, hero = document.querySelector('.today .b-hero').getBoundingClientRect().top;
+      return { shown: !!st && getComputedStyle(st).display !== 'none', n: lis.length, last: lis.length ? lis[lis.length - 1].querySelector('b').textContent : '',
+        href: lis.length ? lis[0].querySelector('a').getAttribute('href') : '', bg: lis.length ? getComputedStyle(lis[0].querySelector('.ms-card')).backgroundColor : '', weekFirst: wk < hero };
+    });
+    check('Téléphone : la semaine passe au-dessus du défi du jour', r.weekFirst);
+    check('Téléphone : pile de 2 matières, la plus urgente devant (Biologie)', r.shown && r.n === 2 && r.last === 'Biologie', JSON.stringify(r));
+    check('Chaque carte de la pile ouvre sa matière', /^#\/s\/subjsurf00\d\//.test(r.href), r.href);
+    check('Cartes de la pile opaques', /^rgb\(/.test(r.bg), r.bg);
+    await page.evaluate(() => { location.hash = '#/progression'; }); await page.waitForTimeout(600);
+    const c = await page.evaluate(() => [...document.querySelectorAll('.cn-list svg.cernes')].map((s) => ({ label: s.getAttribute('aria-label'), rings: s.querySelectorAll('path').length })));
+    check('Progression : un cerne par matière, décrit en clair', c.length === 2 && /Biologie : 0 maîtrisée sur 2, 1 à revoir/.test(c.map((x) => x.label).join('|')), JSON.stringify(c));
+    check('Un anneau par notion', c.map((x) => x.rings).join(',') === '2,1', c.map((x) => x.rings).join(','));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ theme: 'dark' });
+    check('Ordinateur : pas de pile (réservée au téléphone)', await page.evaluate(() => { const s = document.querySelector('.m-stack'); return !s || getComputedStyle(s).display === 'none'; }));
     await ctx.close();
   }
 
