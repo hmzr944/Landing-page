@@ -164,7 +164,7 @@
     if (r.status === 401) { write(null); const e = new Error('auth'); e.kind = 'auth'; throw e; }
     if (r.status === 429) { const e = new Error('quota'); e.kind = 'quota'; e.limit = r.data && r.data.limit; throw e; }
     if (r.status === 503) { const e = new Error('busy'); e.kind = 'busy'; throw e; }
-    if (!r.ok) { const e = new Error((r.data && r.data.error) || 'Le tuteur ne répond pas.'); e.kind = 'server'; throw e; }
+    if (!r.ok) { const e = new Error((r.data && r.data.error) || 'Le tuteur ne répond pas.'); e.kind = 'server'; e.status = r.status; e.detail = String((r.data && r.data.detail) || '').slice(0, 200); throw e; }
     return r.data;
   }
   /* Suppression du compte (docs/audit-maturite.md D-01) : le serveur refuse si la personne est seule propriétaire d'une organisation.

@@ -61,7 +61,7 @@ const ficheServeur = (passages, casse) => {
     await page.selectOption('#exStart select[name="intention"]', 'examen');
     await page.click('#exStart button'); await page.waitForTimeout(800);
     check('U01 Explorer : une question devient un domaine et mène à la construction de son parcours', /#\/apprendre\//.test(page.url()) && !!(await page.$('#buildForm')));
-    check('U02 le niveau et l’intention choisis sont repris', (await page.inputValue('#buildForm select[name="niveau"]')) === 'intermediaire' && (await page.inputValue('#buildForm select[name="intention"]')) === 'examen');
+    check('U02 le niveau et l’intention choisis sont repris', (await page.inputValue('#buildForm input[name="niveau"]:checked')) === 'intermediaire' && (await page.inputValue('#buildForm input[name="intention"]:checked')) === 'examen');
     await page.click('#buildForm button'); await page.waitForSelector('.learn-stage', { timeout: 15000 }).catch(() => {});
     const b = calls.find((c) => c.task === 'fiche_rediger') || {};
     check('U03 sans document : une source ouverte réelle est envoyée avec son adresse (aucune source inventée)', (b.passages || []).length > 0 && b.passages.every((p) => p.url === 'https://fr.wikipedia.org/wiki/Levier' && /CC BY-SA/.test(p.licence)), JSON.stringify((b.passages || [])[0] || {}).slice(0, 160));

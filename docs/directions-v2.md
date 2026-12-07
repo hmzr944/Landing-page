@@ -156,3 +156,26 @@ Craft, TIDAL et hilos (choix de plateforme), Wabi (écrans en arc), Slush et San
 Fichiers : `site/site-v3.css`, `site/site-v3.js` (toutes les pages), `js/v3-app.js` et la fin de `styles-v2.css` (app).
 L'aurore du fond du site (`site.css`) tournait en boucle infinie : elle reste désormais posée.
 Tests : `tests/site-v3.js` (22 contrôles), `tests/app-v3.js` (14 contrôles), ajoutés aux suites CI.
+
+## App fonctionnelle, écrans et barre latérale (décembre 2026)
+
+Retours : le thème « Nuit » ne s'appliquait pas, le parcours guidé affichait « erreur interne », l'interface restait trop plate.
+
+| Sujet | Changement | Limite connue |
+| --- | --- | --- |
+| Thème | s'applique dès qu'on le choisit dans Réglages | — |
+| Échec de génération | un 500 du serveur devient un message clair, avec le détail technique à part, « Réessayer » et le mode actif (sans serveur) | la cause côté serveur reste à lire dans les journaux Supabase ; le serveur n'est pas modifié |
+| Parcours guidé | une seule colonne centrée (référence Mobbin : invites centrées Intercom, Contra), niveau et intention en pastilles (boutons radio natifs) | — |
+| Écrans | grands titres, invites Explorer et Compagnon mises en avant, carte de révision agrandie ; entrée du titre à la première visite seulement | — |
+| Barre latérale (≥ 1200 px) | panneau flottant, sections « Apprendre » et « S'exercer », pastille active qui glisse, voile de survol, bouton ‹ › qui la réduit en rail d'icônes avec bulles (choix gardé sur l'appareil) | sous 1200 px, la barre du haut et la barre du bas restent inchangées |
+
+Fichiers : `styles-v3.css`, `js/v3-app.js`, `js/spaces.js` (sections), `js/learn.js`, `js/ai.js`, `js/tutor.js`, `js/app.js`.
+Tests : `tests/app-fonction.js` (24 contrôles, serveur simulé), ajouté à la CI.
+
+## Icônes embarquées, écrans ordinateur et téléphone réimaginés (décembre 2026)
+
+- **Icônes** : Phosphor 2.1.1 (licence MIT) est servie par l'app (`assets/phosphor`, woff2 seulement, 456 Ko) au lieu d'unpkg. Les icônes s'affichent hors ligne, dans l'app installée et derrière un réseau qui bloque les CDN ; le service worker les met en cache. Le site utilise les mêmes fichiers.
+- **Ordinateur** (références Mobbin : Remote, Stripe, Braintrust) : chaque espace a une icône d'espace, une colonne principale et un panneau « À côté » : à faire maintenant (révisions dues, notions fragiles, parcours à construire), la semaine de révisions, les autres espaces. Tout vient des données de l'appareil. Les états vides proposent une action : Studio et Pratiquer listent de vraies notions dont on peut construire le parcours.
+- **Téléphone** (références Mobbin : Brainly, Atoms, Venmo, stoic.) : barre d'onglets forêt flottante à cinq entrées (Aujourd'hui, Mes cours, Apprendre au centre, Progression, Plus). « Plus » ouvre une feuille avec les huit espaces, Mode Focus et Réglages : avant, cinq espaces n'étaient pas accessibles depuis la barre du bas. La feuille se ferme avec Échap, le fond, la croix ou un glissé vers le bas, et rend le focus au bouton. Les cartes d'action passent en grille de deux.
+
+Tests : `tests/app-ecrans.js` (18 contrôles), ajouté à la CI.

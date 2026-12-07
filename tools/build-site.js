@@ -44,8 +44,8 @@ function shell({ title, desc, root, current, body }) {
   <!-- SF Pro sur les appareils Apple (police système) ; Inter, très proche, ailleurs -->
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="${root}../assets/phosphor/regular/style.css" />
+  <link rel="stylesheet" href="${root}../assets/phosphor/fill/style.css" />
   <link rel="stylesheet" href="${root}site.css" />
   <link rel="stylesheet" href="${root}site-v2.css" />
   <link rel="stylesheet" href="${root}site-v3.css" />

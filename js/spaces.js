@@ -27,7 +27,9 @@
 
   /* Barre latérale Learning (ordinateur) : huit espaces, puis les espaces professionnels si le compte en a */
   function sideNav(active) {
-    return `<nav class="sp-nav" aria-label="Espaces Arbor">${NAV.map(([k, h, i, l]) => `<a href="${h}" data-sp="${k}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`).join('')}</nav>`;
+    const link = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`;
+    // Deux sections nommées (Apprendre, S'exercer) : mêmes huit espaces, mêmes liens, même ordre (raccourcis 1 à 8 inchangés)
+    return `<nav class="sp-nav" aria-label="Espaces Arbor"><p class="sp-sec" aria-hidden="true">Apprendre</p>${NAV.slice(0, 4).map(link).join('')}<div class="sp-rule" aria-hidden="true"></div><p class="sp-sec" aria-hidden="true">S’exercer</p>${NAV.slice(4).map(link).join('')}</nav>`;
   }
   function paintNav(active) {
     const box = document.getElementById('spNav');
@@ -36,6 +38,56 @@
   }
 
   const allNotions = (state) => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => ({ ...x, s })));
+
+  /* ---------- Cadre des espaces (v3) : colonne principale + panneau « À côté » ----------
+     Le panneau ne montre que des données réelles de l'appareil (révisions dues, notions fragiles, semaine de révisions)
+     et des liens vers les vrais espaces ; rien d'inventé, rien de décoratif. Sous 1200 px, il passe sous le contenu. */
+  const SP_ICON = { home: 'house-simple', explorer: 'compass', courses: 'books', studio: 'pencil-ruler', pratiquer: 'barbell', connaissance: 'tree-structure', compagnon: 'chats-circle', progress: 'chart-line-up' };
+  function sansFiche(state, n = 4) {
+    return allNotions(state).filter((x) => !x.n.fiche).slice(0, n);
+  }
+  function rail(state, sp) {
+    const ns = allNotions(state);
+    const due = ns.filter((x) => x.n.srs && x.n.srs.last != null && SRS.isDue(x.n.srs)).length;
+    const fragile = ns.filter((x) => x.state === 'fragile').length;
+    const c = Mastery.counts(ns), done = (c.mastered || 0) + (c.exercised || 0);
+    const week = SRS.last7(state.stats || {}), total = week.reduce((a, w) => a + w.reviews, 0), max = Math.max(1, ...week.map((w) => w.reviews));
+    const todo = [];
+    if (due) todo.push(`<button type="button" class="sr-todo" data-act="session-start">${d.ic('play', true)}<span><b>${plural(due, 'révision')} à faire</b><small>Au bon moment, pour retenir</small></span>${d.ic('caret-right')}</button>`);
+    if (fragile) todo.push(`<a class="sr-todo" href="#/pratiquer">${d.ic('warning-circle', true)}<span><b>${plural(fragile, 'notion fragile', 'notions fragiles')}</b><small>À reprendre dans Pratiquer</small></span>${d.ic('caret-right')}</a>`);
+    const nf = sansFiche(state, 1)[0];
+    if (nf) todo.push(`<a class="sr-todo" href="#/apprendre/${nf.s.id}/${nf.n.id}">${d.ic('path', true)}<span><b>Parcours guidé : ${d.esc(nf.n.title).slice(0, 34)}</b><small>Situation, explication, exercices</small></span>${d.ic('caret-right')}</a>`);
+    if (!state.subjects.length) todo.push(`<a class="sr-todo" href="#/explorer">${d.ic('compass', true)}<span><b>Commencer un premier sujet</b><small>Un thème, une question ou un document</small></span>${d.ic('caret-right')}</a>`);
+    if (!todo.length) todo.push(`<button type="button" class="sr-todo" data-act="quick-start">${d.ic('lightning', true)}<span><b>5 minutes d’entraînement libre</b><small>Rien n’est dû : on garde la main</small></span>${d.ic('caret-right')}</button>`);
+    const go = NAV.filter(([k]) => k !== sp).map(([k, h, i, l]) => `<a href="${h}">${d.ic(i)}<span>${l}</span></a>`).join('');
+    return `<aside class="sp-rail" aria-label="À côté">
+      <section class="sr-card"><h2 class="sr-h">À faire maintenant</h2><div class="sr-todos">${todo.join('')}</div></section>
+      <section class="sr-card"><h2 class="sr-h">Ta semaine</h2>
+        <div class="sr-week" role="img" aria-label="${plural(total, 'révision')} ces 7 derniers jours">${week.map((w) => `<span style="--h:${Math.round((w.reviews / max) * 100)}%"><i></i><small>${d.esc(w.label)}</small></span>`).join('')}</div>
+        <dl class="sr-kv"><div><dt>Révisions</dt><dd class="num">${total}</dd></div><div><dt>Notions</dt><dd class="num">${c.total}</dd></div><div><dt>Maîtrisées</dt><dd class="num">${done}</dd></div></dl></section>
+      <section class="sr-card sr-go"><h2 class="sr-h">Aller vite</h2><nav class="sr-links" aria-label="Autres espaces">${go}</nav></section>
+    </aside>`;
+  }
+  // Pose le cadre après le rendu : les écouteurs déjà branchés suivent les éléments déplacés
+  function frame(app, state, sp) {
+    const root = app.querySelector(':scope > .d2.sp');
+    if (!root || root.querySelector(':scope > .sp-main')) return;
+    const main = document.createElement('div'); main.className = 'sp-main';
+    [...root.children].filter((e) => !e.matches('.d2-head')).forEach((e) => main.appendChild(e));
+    root.appendChild(main);
+    root.insertAdjacentHTML('beforeend', rail(state, sp));
+    root.classList.add('sp-framed');
+    // L'arbre a besoin de toute la largeur : le panneau passe dessous
+    if (sp === 'connaissance') root.classList.add('sp-wide');
+    const h = root.querySelector('.d2-head');
+    if (h && !h.querySelector('.d2-ico') && SP_ICON[sp]) h.insertAdjacentHTML('afterbegin', `<span class="d2-ico" aria-hidden="true">${d.ic(SP_ICON[sp], true)}</span>`);
+  }
+  const framed = (fn, sp) => function (app, state, ...rest) { const r = fn(app, state, ...rest); try { frame(app, state, sp); } catch (e) { /* le cadre est un plus : jamais une panne */ } return r; };
+  // Liste « construire un parcours pour… » : de vraies notions de l'appareil, qui mènent à l'écran de construction
+  const aConstruire = (state) => {
+    const xs = sansFiche(state, 4);
+    return xs.length ? `<ul class="sp-list sp-build">${xs.map((x) => `<li><a href="#/apprendre/${x.s.id}/${x.n.id}">${d.ic('sparkle')}<b>${d.esc(x.n.title)}</b><small>${d.esc(x.s.title)} · construire le parcours</small></a></li>`).join('')}</ul>` : '';
+  };
 
   /* ---------- Explorer : commencer un nouveau domaine ---------- */
   function explorer(app, state, prefill = '') {
@@ -84,7 +136,8 @@
         ${tile('data-act="door" data-entry="dicter"', 'microphone', 'Depuis ce que je sais', 'Dicte ou écris : Arbor structure, tu valides')}
       </div>
       <section class="b-card" style="--i:3"><header class="b-h"><h2>Parcours guidés disponibles</h2></header>
-        ${withFiche ? `<p class="b-note">${plural(withFiche, 'notion')} avec une fiche vérifiée : situation, confusions, exercices et transfert.</p>` : empty('seal-check', 'Aucune notion n’a encore de fiche vérifiée. Les fiches de référence et la génération contrôlée les ajoutent notion par notion.')}</section>
+        ${withFiche ? `<p class="b-note">${plural(withFiche, 'notion')} avec une fiche vérifiée : situation, confusions, exercices et transfert.</p>` : `<div class="sp-empty">${d.ic('seal-check', true)}<div><b>Aucun parcours pour l’instant</b><p>Un parcours se construit notion par notion, à partir d’une fiche vérifiée. Essaie l’exemple, ou lance-en un sur une de tes notions.</p><div class="row-btns"><a class="btn sm" href="#/apprendre/demo">${d.ic('play', true)}Essayer l’exemple</a><button type="button" class="btn sm ghost" data-act="import-pdf">${d.ic('file-arrow-up')}Importer un document</button></div></div></div>`}
+        ${aConstruire(state)}</section>
     </div>`;
   }
 
@@ -99,8 +152,8 @@
       <div class="dbento">
         ${card('b-w5', 0, 'Révisions du jour', `<div class="b-big"><b class="num">${due}</b><span>${due ? `carte${due > 1 ? 's' : ''} à retrouver de mémoire, au bon moment` : 'rien à réviser maintenant'}</span></div>
           ${due ? '<button type="button" class="btn" data-act="session-start">Commencer</button>' : '<button type="button" class="btn ghost" data-act="quick-start">5 minutes d’entraînement libre</button>'}`)}
-        ${card('b-w7', 1, 'Notions fragiles', fragile.length ? `<ul class="sp-list">${fragile.map((x) => `<li><a href="#/s/${x.s.id}/${x.n.id}"><span class="st-dot" style="--sc:${Mastery.STATES[x.state].c}"></span><b>${d.esc(x.n.title)}</b><small>${d.esc(Mastery.reasonOf(x.n, x.state))}</small></a></li>`).join('')}</ul>` : empty('check-circle', 'Aucune notion fragile.'))}
-        ${card('b-w6', 2, 'Parcours guidés', parcours.length ? `<ul class="sp-list">${parcours.map((x) => `<li><a href="#/apprendre/${x.s.id}/${x.n.id}">${d.ic('path')}<b>${d.esc(x.n.title)}</b><small>${d.esc(x.s.title)}</small></a></li>`).join('')}</ul>` : `${empty('path', 'Pas encore de parcours sur tes notions.')}<a class="b-more" href="#/apprendre/demo">Essayer la démonstration ${d.ic('arrow-right')}</a>`)}
+        ${card('b-w7', 1, 'Notions fragiles', fragile.length ? `<ul class="sp-list">${fragile.map((x) => `<li><a href="#/s/${x.s.id}/${x.n.id}"><span class="st-dot" style="--sc:${Mastery.STATES[x.state].c}"></span><b>${d.esc(x.n.title)}</b><small>${d.esc(Mastery.reasonOf(x.n, x.state))}</small></a></li>`).join('')}</ul>` : `<div class="sp-empty ok">${d.ic('check-circle', true)}<div><b>Rien de fragile</b><p>Ta mémoire tient sur tout ce que tu as révisé. Garde le rythme avec quelques minutes libres.</p><button type="button" class="btn sm ghost" data-act="quick-start">${d.ic('lightning', true)}5 minutes libres</button></div></div>`)}
+        ${card('b-w6', 2, 'Parcours guidés', parcours.length ? `<ul class="sp-list">${parcours.map((x) => `<li><a href="#/apprendre/${x.s.id}/${x.n.id}">${d.ic('path')}<b>${d.esc(x.n.title)}</b><small>${d.esc(x.s.title)}</small></a></li>`).join('')}</ul>` : `${aConstruire(state) || empty('path', 'Pas encore de parcours sur tes notions.')}<a class="b-more" href="#/apprendre/demo">Essayer la démonstration ${d.ic('arrow-right')}</a>`)}
         ${card('b-w6', 3, 'Mises en situation avec Pousse', `<p class="b-note">${window.Tutor && Tutor.signedIn() ? 'Depuis une notion : dialogue socratique, « Enseigne-moi » ou mise en situation, toujours fondés sur tes passages.' : 'Avec un compte : Pousse te met en situation et diagnostique tes confusions, à partir de tes propres cours.'}</p>`)}
       </div></div>`;
   }
@@ -273,5 +326,5 @@
         <p class="b-note">Si tu ne révises plus rien. Chaque révision au bon moment remonte la courbe et l’aplatit : c’est ce que planifient tes séances.</p>` : empty('brain', 'La courbe apparaîtra après tes premières révisions.')}</section>`;
   }
 
-  window.Spaces = { NAV, ROUTES, sideNav, paintNav, explorer, studio, pratiquer, connaissance, compagnon, memoryBlock, tree, chercher, use: (deps) => { d = deps; } };
+  window.Spaces = { NAV, ROUTES, sideNav, paintNav, explorer: framed(explorer, 'explorer'), studio: framed(studio, 'studio'), pratiquer: framed(pratiquer, 'pratiquer'), connaissance: framed(connaissance, 'connaissance'), compagnon: framed(compagnon, 'compagnon'), memoryBlock, tree, chercher, rail, use: (deps) => { d = deps; } };
 })();

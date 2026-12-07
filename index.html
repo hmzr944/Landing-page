@@ -9,7 +9,6 @@
   <meta name="theme-color" content="#0A1211" media="(prefers-color-scheme: dark)" />
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <!-- Polices : Satoshi (titres, Fontshare) et Urbanist Regular (textes, Google Fonts) -->
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,12 +16,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Arbor 2 : Outfit (titres, chiffres), Inter (texte, interface), JetBrains Mono (versions, horodatages, identifiants) -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="assets/phosphor/regular/style.css" />
+  <link rel="stylesheet" href="assets/phosphor/fill/style.css" />
   <!-- Arbor 4 · Nature : Geist pour le texte, Satoshi pour les titres -->
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="styles-v2.css" />
+  <link rel="stylesheet" href="styles-v3.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -56,6 +56,7 @@
       </svg>
       <span class="brand-name" translate="no">Arbor</span>
     </a>
+    <button class="side-toggle" id="sideToggle" type="button" aria-controls="spNav" aria-expanded="true" aria-label="Réduire la barre latérale"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 8 6 12M10 4l3.5 4L10 12"/></svg></button>
     <div class="topbar-actions">
       <button class="space-chip" id="spaceBtn" type="button" hidden aria-label="Changer d’espace"><i class="ph-fill ph-user-circle" aria-hidden="true"></i><span id="spaceName">Perso</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <a class="xp" id="xp" href="#/progression" title="Ma progression">
@@ -92,8 +93,21 @@
   <nav class="bottom-nav" aria-label="Navigation principale">
     <a href="#/" data-nav="home"><i class="ph ph-sun-horizon" aria-hidden="true"></i><span>Aujourd’hui</span><b class="nav-badge due-count" hidden></b></a>
     <a href="#/cours" data-nav="courses"><i class="ph ph-books" aria-hidden="true"></i><span>Mes cours</span></a>
+    <a class="bn-fab" href="#/explorer" aria-label="Apprendre un sujet"><i class="ph-fill ph-plus-circle" aria-hidden="true"></i><span>Apprendre</span></a>
     <a href="#/progression" data-nav="progress"><i class="ph ph-plant" aria-hidden="true"></i><span>Progression</span></a>
+    <button type="button" class="bn-more" id="bnMore" aria-haspopup="dialog" aria-expanded="false" aria-controls="mSheet"><i class="ph ph-squares-four" aria-hidden="true"></i><span>Plus</span></button>
   </nav>
+
+  <!-- Téléphone : tous les espaces dans une feuille du bas (barre d'onglets « Plus ») -->
+  <div class="m-sheet" id="mSheet" hidden>
+    <div class="m-sheet-bg" data-sheet-close></div>
+    <section class="m-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mSheetT" tabindex="-1">
+      <span class="m-grab" aria-hidden="true"></span>
+      <header class="m-sheet-h"><h2 id="mSheetT">Tous tes espaces</h2><button type="button" class="icon-btn" data-sheet-close aria-label="Fermer"><i class="ph ph-x" aria-hidden="true"></i></button></header>
+      <nav class="m-grid" id="mGrid" aria-label="Espaces Arbor"></nav>
+      <div class="m-sheet-row"><button type="button" class="m-row-btn" data-act="focus-open" data-sheet-close><i class="ph ph-timer" aria-hidden="true"></i>Mode Focus</button><button type="button" class="m-row-btn" id="mSettings" data-sheet-close><i class="ph ph-gear" aria-hidden="true"></i>Réglages</button></div>
+    </section>
+  </div>
 
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
