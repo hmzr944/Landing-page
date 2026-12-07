@@ -77,6 +77,7 @@ ${body}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="${root}site.js" defer></script>
   <script src="${root}site-v3.js" defer></script>
+  <script src="${root}site-motion.js" defer></script>
 </body>
 </html>
 `;

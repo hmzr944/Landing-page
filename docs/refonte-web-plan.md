@@ -32,6 +32,7 @@ Persistance : `localStorage` (state `arbor:v1`) + synchronisation Supabase pour 
 ## 3. Plan en lots (chacun testé, poussé, sans casser l'existant)
 
 - **Lot 1 (fait dans cette passe)** : entrées `#/connexion` et `#/inscription` reliées au site ; Apprendre : tige de progression, plein écran, Compagnon contextuel (panneau latéral sur la notion en cours, sources numérotées) ; page Compagnon avec identité propre ; erreur « clé d'IA refusée » expliquée.
+- **Passe Tarifs, connexion et mouvement (faite)** : Tarifs refaits (cartes sous le bandeau, 4 / 2 / 1 colonnes, boutons alignés, coches, bordure animée sur l'offre mise en avant) ; écrans de compte en écran partagé sur grand écran (formulaire à gauche, méthode Arbor animée à droite), inspirés de références Mobbin (SchoolAI, Clay, Motion pour la connexion ; Searchable, Relume, Coda pour les tarifs) ; halos, reflets et apparitions au défilement sur le site, tous coupés en mouvement réduit. Tests T01–T04 et A01–A02 dans `tests/web-lot1.js`.
 - **Lot 2** : écrans de compte et onboarding (rythme et objectif, principes Arbor en 3 écrans courts) ; « Mon espace » recomposé autour de la prochaine action.
 - **Lot 3** : site vitrine (démonstration interactive du parcours en 6 étapes, FAQ, sections Web et Mobile, CTA cohérents).
 - **Lot 4** : Pratiquer / Réviser en plein écran, Paramètres et page « Mon offre » (quotas réels).

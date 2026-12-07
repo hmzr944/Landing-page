@@ -140,7 +140,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (p) t.from(p, { y: 14, autoAlpha: 0, duration: 0.55, ease: 'power3.out' }, '-=0.45');
       });
       // blocs : par lots, une fois
-      const blocs = g.utils.toArray('[data-reveal], .sec .card, .tint, .price-grid > *, .dl .card, .docs-nav .grp, .doc > *:not(h1), .h2-calls li, .h2-stages li, .h2-mesure-in > div, .facts-row p, .shelf figure, .legend li, .v3-flips > *, .v3-deck');
+      const blocs = g.utils.toArray('[data-reveal], .sec .card, .tint, .dl .card, .docs-nav .grp, .doc > *:not(h1), .h2-calls li, .h2-stages li, .h2-mesure-in > div, .facts-row p, .shelf figure, .legend li, .v3-flips > *, .v3-deck');
       blocs.forEach((b) => b.setAttribute('data-push', ''));
       root.classList.add('push-ready');
       ST.batch('[data-push]', { start: 'top 92%', once: true, onEnter: (els) => g.to(els, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true }) });

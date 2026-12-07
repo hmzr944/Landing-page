@@ -112,6 +112,38 @@ async function open(browser, { w = 1440, h = 900, signed = false, fresh = false,
     check('W20 aucune erreur JavaScript (Compagnon, téléphone)', !errs.length, errs.join(' | '));
     await ctx.close();
   }
+  { // Tarifs : les cartes sous le bandeau, colonnes selon la largeur, boutons alignés, « Se connecter » lisible
+    for (const [w, cols] of [[1440, 4], [1024, 2], [390, 1]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+      await ctx.route(/fontshare|fonts\.(googleapis|gstatic)|cdnjs|jsdelivr/, (r) => r.fulfill({ status: 404, body: '' }));
+      const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+      await page.goto(`http://localhost:${server.address().port}/site/tarifs.html`); await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const hero = document.querySelector('.hero').getBoundingClientRect(), cards = [...document.querySelectorAll('.v3s-prices .price')];
+        const tops = new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top + scrollY)));
+        const firstRow = cards.filter((c) => Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 20 || c.classList.contains('featured-price') && Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 20).length;
+        const btn = cards.map((c) => c.querySelector('.btn')).filter(Boolean);
+        const login = document.querySelector('.s-cta .s-login'); const lc = login ? getComputedStyle(login).color : '';
+        return { gap: Math.round(Math.min(...cards.map((c) => c.getBoundingClientRect().top)) - hero.bottom), cols: firstRow, btns: btn.length, over: btn.some((b) => b.scrollWidth > b.clientWidth + 1), sw: document.documentElement.scrollWidth, lc, vis: cards.every((c) => getComputedStyle(c).opacity === '1') };
+      });
+      check(`T01 Tarifs ${w}px : les cartes commencent sous le bandeau, jamais sur son fond`, r.gap >= 0, JSON.stringify(r));
+      check(`T02 Tarifs ${w}px : ${cols} colonne(s), quatre boutons sans débordement, aucune largeur en trop`, r.cols === cols && r.btns === 4 && !r.over && r.sw <= w && r.vis, JSON.stringify(r));
+      if (w > 900) check(`T03 « Se connecter » est clair sur la barre sombre`, /rgba?\(244, 241, 234/.test(r.lc), r.lc);
+      check(`T04 Tarifs ${w}px sans erreur JavaScript`, !errs.length, errs.join(' | '));
+      await ctx.close();
+    }
+  }
+  { // Écrans de compte : écran partagé sur grand écran, formulaire seul sur téléphone
+    for (const [w, h, split] of [[1440, 900, true], [390, 844, false]]) {
+      const { ctx, page, errs } = await open(browser, { fresh: true, hash: '#/connexion', w, h, mobile: w < 500 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => { const side = document.querySelector('.wel .wel-side'), form = document.querySelector('.wel form'); const sr = side.getBoundingClientRect(), fr = form.getBoundingClientRect();
+        return { auth: document.querySelector('.wel').classList.contains('is-auth'), side: getComputedStyle(side).display !== 'none' && sr.width > 300, left: fr.right <= sr.left || getComputedStyle(side).display === 'none', steps: side.querySelectorAll('.ws-steps li').length, sw: document.documentElement.scrollWidth }; });
+      check(`A01 connexion ${w}px : ${split ? 'formulaire à gauche, méthode Arbor à droite (6 étapes)' : 'formulaire seul, sans panneau'}`, r.auth && r.side === split && r.left && r.steps === 6 && r.sw <= w, JSON.stringify(r));
+      check(`A02 connexion ${w}px sans erreur JavaScript`, !errs.length, errs.join(' | '));
+      await ctx.close();
+    }
+  }
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} échec(s)` : '\nTout est vert.');
   process.exit(failed ? 1 : 0);

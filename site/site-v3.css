@@ -58,8 +58,8 @@ body::before { animation: none !important; }
 .v3s-switch.light .v3s-thumb { background: #0F5A3A; box-shadow: 0 8px 20px -10px rgb(6 37 28 / .6); }
 @media (max-width: 520px) { .v3s-switch button { padding: 0 14px; font-size: .88rem; } }
 
-/* ---------- Tarifs : cartes en verre posées à cheval sur le bandeau (OpenTable), lumière sous le pointeur ---------- */
-.v3s-prices { padding-top: 0 !important; margin-top: -56px; position: relative; z-index: 2; }
+/* ---------- Tarifs : cartes sous le bandeau (plus de chevauchement), lumière sous le pointeur ---------- */
+.v3s-prices { padding-top: clamp(56px, 6vw, 88px) !important; margin-top: 0; position: relative; z-index: 2; }
 .v3s-prices .price-grid { gap: 20px; align-items: stretch; }
 .v3s-spot { position: relative; overflow: hidden; isolation: isolate; --px: 50%; --py: -20%; }
 .v3s-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 260ms var(--ease-out);
@@ -257,6 +257,75 @@ section.v3s-m { overflow-x: clip; }
 
 /* Entrée « Se connecter » : un lien discret à côté du bouton principal, mène à #/connexion dans l'app */
 .s-cta { align-items: center; }
-.s-cta .s-login { color: inherit; opacity: .86; font-weight: 600; font-size: .92rem; padding: 8px 12px; border-radius: 999px; text-decoration: none; transition: background-color var(--d-ui, 200ms) ease, opacity var(--d-ui, 200ms) ease; }
-@media (hover: hover) and (pointer: fine) { .s-cta .s-login:hover { opacity: 1; background: rgba(255, 255, 255, .08); } }
+.s-cta .s-login { color: rgb(244 241 234 / .86); opacity: 1; font-weight: 600; font-size: .92rem; padding: 8px 12px; border-radius: 999px; text-decoration: none; transition: background-color var(--d-ui, 200ms) ease, opacity var(--d-ui, 200ms) ease; }
+@media (hover: hover) and (pointer: fine) { .s-cta .s-login:hover { color: var(--forest-ink, #F4F1EA); background: rgba(255, 255, 255, .08); } }
 .s-cta .s-login:focus-visible { outline: 2px solid var(--sap, #4ADE80); outline-offset: 2px; opacity: 1; }
+
+/* =====================================================================
+   Tarifs, refonte (références Mobbin : Searchable, Relume, Coda)
+   - les cartes vivent sous le bandeau, jamais à cheval sur son fond ;
+   - 4 colonnes au-delà de 1180 px, 2 colonnes entre 640 et 1180, 1 en dessous ;
+   - boutons pleine largeur alignés en bas, coches au lieu des puces, offre équipe mise en avant par un liseré vivant.
+   ===================================================================== */
+.v3s-prices .price-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+@media (max-width: 1240px) { .v3s-prices .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin-inline: auto; } }
+@media (max-width: 640px) { .v3s-prices .price-grid { grid-template-columns: 1fr; } }
+.v3s-prices .price { gap: 0; padding: 28px 24px 24px; min-width: 0; }
+.v3s-prices .price h2 { font-size: 1.05rem; letter-spacing: -0.01em; margin: 0 0 14px; }
+.v3s-prices .price-tag { min-height: 0; margin: 0 0 6px; }
+.v3s-prices .price-for { margin: 10px 0 18px; padding-bottom: 18px; border-bottom: 1px solid rgb(19 32 26 / .08); font-size: .94rem; }
+.v3s-prices .featured-price .price-for { border-color: rgb(255 255 255 / .12); }
+.v3s-prices .price ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; align-content: start; font-size: .92rem; }
+.v3s-prices .price li { position: relative; margin: 0; padding-left: 28px; line-height: 1.45; }
+.v3s-prices .price li::before { content: ""; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%;
+  background: rgb(76 215 135 / .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.4 2.4L12 5.2' fill='none' stroke='%231E7A57' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.v3s-prices .featured-price li::before { background-color: rgb(76 215 135 / .22); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.4 2.4L12 5.2' fill='none' stroke='%234CD787' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.v3s-prices .price .btn { align-self: stretch; justify-content: center; text-align: center; white-space: normal; text-wrap: balance; padding-inline: 14px; min-height: 46px; margin-top: auto; }
+.v3s-prices .price .btn.ghost { background: #13201A; color: #F4F1EA; border-color: transparent; }
+.v3s-prices .price:first-child .btn.ghost { background: transparent; color: #13201A; box-shadow: inset 0 0 0 1px rgb(19 32 26 / .18); }
+.v3s-prices .price-note { margin-top: auto; font-size: .86rem; color: var(--ink-3); }
+.v3s-badge { margin: -6px 0 12px; background: #4CD787; color: #06251C; font-weight: 700; letter-spacing: .01em; }
+
+/* liseré vivant sur l'offre mise en avant : une lumière fait le tour de la carte, lentement */
+@property --v3s-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.v3s-prices .featured-price::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--v3s-turn), transparent 0 70%, #4CD787 82%, #B8F5C9 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: v3s-turn 6s linear infinite; }
+@keyframes v3s-turn { to { --v3s-turn: 360deg; } }
+
+/* entrée des cartes : elles montent l'une après l'autre, puis leurs coches s'allument */
+.js .v3s-prices .price.v3-in-wait { opacity: 0; transform: translateY(28px) scale(.98); }
+.v3s-prices .price.v3-in { animation: v3s-card-in 640ms var(--ease-out, cubic-bezier(.23,1,.32,1)) both; animation-delay: calc(var(--i, 0) * 90ms); }
+.v3s-prices .price.v3-in li::before { animation: v3s-check 420ms var(--ease-out, cubic-bezier(.23,1,.32,1)) both; animation-delay: calc(var(--i, 0) * 90ms + 260ms + var(--j, 0) * 60ms); }
+@keyframes v3s-card-in { from { opacity: 0; transform: translateY(28px) scale(.98); } }
+@keyframes v3s-check { from { opacity: 0; transform: scale(.4); } }
+.v3s-prices .featured-price.v3-in { animation-name: v3s-card-in-lift; }
+@keyframes v3s-card-in-lift { from { opacity: 0; transform: translateY(16px) scale(.98); } to { transform: translateY(-12px); } }
+@media (max-width: 1240px) { .v3s-prices .featured-price.v3-in { animation-name: v3s-card-in; } .v3s-prices .featured-price { transform: none; } }
+
+/* =====================================================================
+   Site : une touche de mouvement en plus, sans dépendre du CDN de GSAP
+   - halos organiques qui dérivent lentement dans les bandeaux sombres ;
+   - reflet qui traverse le bouton principal au survol ;
+   - blocs marqués data-rise : montée douce à l'entrée dans l'écran.
+   ===================================================================== */
+.hero.v3s::before, .sec.forest::after { content: ""; position: absolute; pointer-events: none; z-index: 0; width: 52vmax; height: 52vmax; border-radius: 50%;
+  background: radial-gradient(circle, rgb(76 215 135 / .20), transparent 62%); filter: blur(10px); top: -18vmax; right: -12vmax; animation: v3-drift 22s ease-in-out infinite alternate; }
+.sec.forest { position: relative; overflow: hidden; }
+.sec.forest::after { top: auto; bottom: -24vmax; right: auto; left: -16vmax; background: radial-gradient(circle, rgb(156 215 200 / .14), transparent 62%); animation-duration: 28s; }
+.hero.v3s > .wrap, .sec.forest > .wrap { position: relative; z-index: 1; }
+@keyframes v3-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-6vmax, 4vmax, 0) scale(1.08); } 100% { transform: translate3d(3vmax, 8vmax, 0) scale(.96); } }
+.btn.primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn.primary::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover::after { transform: translateX(120%) skewX(-18deg); transition: transform 700ms var(--ease-out, cubic-bezier(.23,1,.32,1)); } }
+.js [data-rise].v3-in-wait { opacity: 0; transform: translateY(22px); }
+[data-rise].v3-in { animation: v3s-card-in 620ms var(--ease-out, cubic-bezier(.23,1,.32,1)) both; animation-delay: calc(var(--i, 0) * 80ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v3s-prices .featured-price::after, .hero.v3s::before, .sec.forest::after { animation: none; }
+  .js .v3s-prices .price.v3-in-wait, .js [data-rise].v3-in-wait { opacity: 1; transform: none; }
+  .v3s-prices .price.v3-in, .v3s-prices .price.v3-in li::before, [data-rise].v3-in { animation: none; }
+  .btn.primary::after { display: none; }
+}
