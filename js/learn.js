@@ -108,7 +108,7 @@
       <p class="learn-eyebrow">${S.demo ? 'Démonstration' : 'Apprendre'}</p>
       <h1 class="learn-title">${d.esc(f.meta.notion)}</h1>
       <p class="prov-chip">${d.ic(icn)} ${S.demo ? 'Fiche d’essai fabriquée' : lab}</p>
-      <ol class="learn-steps">${ETAPES.map(([k, l], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}" ${i === idx ? 'aria-current="step"' : ''}><span class="ls-dot">${i < idx ? d.ic('check') : i + 1}</span>${l}</li>`).join('')}</ol>
+      <ol class="learn-steps" style="--grow:${(Math.max(0, idx) / (ETAPES.length - 1)).toFixed(3)}">${ETAPES.map(([k, l], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}" ${i === idx ? 'aria-current="step"' : ''}><span class="ls-dot">${i < idx ? d.ic('check') : i + 1}</span>${l}</li>`).join('')}</ol>
       <dl class="learn-meta">
         <div><dt>Explication</dt><dd>${S.st.niveau === 'simple' ? 'simple' : 'standard'}</dd></div>
         <div><dt>Remèdes</dt><dd class="num">${b.remedes}</dd></div>
@@ -116,6 +116,10 @@
         ${b.p != null ? `<div title="Traçage bayésien : une estimation, pas une preuve"><dt>Maîtrise estimée</dt><dd class="num">${Math.round(b.p * 100)} %</dd></div>` : ''}
       </dl>
       ${S.demo ? '<p class="learn-note">Rien n’est enregistré pendant la démonstration.</p>' : ''}
+      <div class="learn-tools">
+        <button type="button" class="btn sm" data-learn-tool="cp" aria-haspopup="dialog">${d.ic('chats-circle')}Demander au compagnon</button>
+        <button type="button" class="btn sm ghost" data-learn-tool="focus" aria-pressed="${focusOn()}">${d.ic(focusOn() ? 'corners-in' : 'corners-out')}${focusOn() ? 'Quitter le plein écran' : 'Plein écran'}</button>
+      </div>
     </aside>`;
   }
 
@@ -213,6 +217,7 @@
   }
 
   function paint(app, d) {
+    try { if (localStorage.getItem('arbor:learn-focus') === '1' && !focusOn()) document.documentElement.classList.add('learn-focus'); } catch (x) { /* rien */ }
     const e = Parcours.courant(S.st);
     if (e.type === 'item') S.lastEns = e.ens;
     const idx = Math.max(0, ETAPES.findIndex(([k]) => k === etapeCourante(e)));
@@ -220,6 +225,83 @@
     const f = app.querySelector('[autofocus]'); if (f) f.focus({ preventScroll: cleDe(e) !== vu.cle });
     enchainer(app, S.key + '|' + cleDe(e), idx / (ETAPES.length - 1));
     bind(app, d);
+    const tf = app.querySelector('[data-learn-tool="focus"]'); if (tf) tf.onclick = () => { setFocus(!focusOn()); paint(app, d); };
+    const tc = app.querySelector('[data-learn-tool="cp"]'); if (tc) tc.onclick = () => cpOpen(d, tc);
+  }
+
+  /* ---------- Mode focus : l'écran ne garde que la notion (barre latérale et barre du haut masquées) ---------- */
+  const focusOn = () => document.documentElement.classList.contains('learn-focus');
+  function setFocus(on) {
+    document.documentElement.classList.toggle('learn-focus', on);
+    try { localStorage.setItem('arbor:learn-focus', on ? '1' : ''); } catch (e) { /* rien */ }
+  }
+  addEventListener('hashchange', () => { if (!/^#\/apprendre\//.test(location.hash)) { document.documentElement.classList.remove('learn-focus'); cpClose(); } });
+  addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    if (document.getElementById('learnCp') && !document.getElementById('learnCp').hidden) { cpClose(true); return; }
+    if (focusOn() && !document.querySelector('.modal-bg.show, dialog[open]')) { setFocus(false); const b = document.querySelector('[data-learn-tool="focus"]'); if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = b.innerHTML.replace('Quitter le plein écran', 'Plein écran'); } }
+  });
+
+  /* ---------- Compagnon contextuel : un panneau à côté de la notion en cours ----------
+     Il cherche d'abord dans le sujet de la notion, puis dans les autres cours, numérote ses sources,
+     et (avec un compte) demande une explication fondée sur ces seuls passages. Sans source : il le dit. */
+  let cpFrom = null;
+  function cpClose(restore) {
+    const el = document.getElementById('learnCp'); if (!el || el.hidden) return;
+    el.classList.remove('open'); el.hidden = true;
+    if (restore && cpFrom && document.contains(cpFrom)) cpFrom.focus();
+  }
+  function cpOpen(d, from) {
+    cpFrom = from || null;
+    let el = document.getElementById('learnCp');
+    if (!el) {
+      el = document.createElement('aside'); el.id = 'learnCp'; el.className = 'learn-cp';
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'learnCpH');
+      document.body.appendChild(el);
+    }
+    const notion = S.fiche.meta.notion;
+    el.innerHTML = `<header class="lcp-h"><span class="lcp-seed" aria-hidden="true">${d.ic('plant', true)}</span>
+        <div><h2 id="learnCpH">Compagnon Arbor</h2><p>Sur « ${d.esc(notion)} »</p></div>
+        <button type="button" class="icon-btn" data-lcp="close" aria-label="Fermer le compagnon">${d.ic('x')}</button></header>
+      <form class="lcp-ask"><label class="sr-only" for="lcpQ">Ta question</label>
+        <textarea id="lcpQ" class="input" name="q" rows="2">Explique-moi ${d.esc(notion)} avec un exemple</textarea>
+        <button class="btn">${d.ic('paper-plane-tilt')}Demander</button></form>
+      <div class="lcp-chips">${['Pourquoi est-ce important ?', 'Quelle erreur fait-on souvent ?', 'Donne-moi un autre exemple'].map((x) => `<button type="button" class="lcp-chip" data-lcp-q="${d.esc(x)}">${d.esc(x)}</button>`).join('')}</div>
+      <div class="lcp-out" aria-live="polite"><p class="lcp-hint">${d.ic('book-open')} Le compagnon répond seulement à partir de tes cours et cite ses sources.</p></div>`;
+    el.hidden = false; requestAnimationFrame(() => el.classList.add('open'));
+    const f = el.querySelector('form'), ta = el.querySelector('textarea');
+    el.querySelector('[data-lcp="close"]').onclick = () => cpClose(true);
+    el.querySelectorAll('[data-lcp-q]').forEach((b) => { b.onclick = () => { ta.value = `${b.dataset.lcpQ} (${notion})`; f.requestSubmit(); }; });
+    f.onsubmit = (ev) => { ev.preventDefault(); cpAsk(d, el, ta.value.trim(), notion); };
+    ta.focus(); ta.select();
+  }
+  async function cpAsk(d, el, q, notion) {
+    const out = el.querySelector('.lcp-out');
+    if (!q) return;
+    const st = d.state ? d.state() : null;
+    let res = st && window.Spaces ? Spaces.chercher(st, `${q} ${notion}`) : [];
+    // sources du sujet en cours d'abord
+    if (S.view && S.view.sid) res = [...res.filter((r) => r.s.id === S.view.sid), ...res.filter((r) => r.s.id !== S.view.sid)];
+    res = res.slice(0, 5);
+    const srcs = res.map((r, i) => `<li><span class="lcp-n">${i + 1}</span><a href="#/s/${r.s.id}/${r.n.id}">${d.esc(r.s.title)} › <b>${d.esc(r.n.title)}</b></a>${r.extrait ? `<q>${d.esc(r.extrait)}</q>` : ''}</li>`).join('');
+    if (!res.length) {
+      out.innerHTML = `<div class="lcp-card"><p><b>${d.ic('info')} Rien dans tes cours sur cette question.</b></p><p>Le compagnon ne répond qu’à partir de sources. ${S.demo ? 'Cette démonstration n’a pas de cours derrière elle : l’explication à l’écran est sa seule source.' : 'Ajoute un document dans Explorer pour l’alimenter.'}</p>${S.demo ? '' : `<a class="btn sm ghost" href="#/explorer">${d.ic('compass')}Ajouter une source</a>`}</div>`;
+      return;
+    }
+    out.innerHTML = `<p class="lcp-label">${res.length} source${res.length > 1 ? 's' : ''} dans tes cours</p><ol class="lcp-srcs">${srcs}</ol>${d.compte ? `<p class="lcp-wait">${d.ic('hourglass')} Le compagnon lit ces passages…</p>` : `<p class="lcp-hint">${d.ic('info')} Avec un compte, le compagnon rédige aussi une explication à partir de ces passages.</p>`}`;
+    if (!d.compte || !window.Universel) return;
+    try {
+      const r = await Universel.compagnon(q, res, `Parcours en cours sur « ${notion} »`);
+      const w = out.querySelector('.lcp-wait'); if (w) w.remove();
+      const num = (c) => { const i = c.ref ? res.findIndex((x) => x.s.id === c.ref.sid && x.n.id === c.ref.nid) : -1; return i >= 0 ? i + 1 : null; };
+      out.insertAdjacentHTML('afterbegin', r.repond
+        ? `<article class="lcp-card lcp-ai"><p class="lcp-label">${d.ic('sparkle')} Réponse fondée sur tes cours</p><p>${d.esc(r.reponse)}</p>
+            ${(r.citations || []).map((c) => `<blockquote>${d.esc(c.extrait)}${num(c) ? ` <sup class="lcp-n">${num(c)}</sup>` : ''}</blockquote>`).join('')}
+            ${r.exercice ? `<div class="lcp-ex"><b>${d.ic('barbell')} À toi</b><p>${d.esc(r.exercice)}</p>${r.attendu ? `<details><summary>Réponse attendue</summary><p>${d.esc(r.attendu)}</p></details>` : ''}</div>` : ''}</article>`
+        : `<article class="lcp-card"><p><b>${d.ic('info')} Information absente de tes sources</b></p><p>${d.esc(r.absent || '')}</p></article>`);
+    } catch (x) {
+      const w = out.querySelector('.lcp-wait'); if (w) w.outerHTML = `<p class="lcp-err">${d.ic('warning-circle')} ${d.esc(x.message)}</p>`;
+    }
   }
 
   /* ---------- Motion pédagogique (docs/motion-design-system.md, § 4) ----------

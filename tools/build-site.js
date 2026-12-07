@@ -58,7 +58,7 @@ function shell({ title, desc, root, current, body }) {
     <div class="wrap">
       <a class="s-brand" href="${root}index.html" aria-label="Arbor, accueil du site">${LOGO}<span translate="no">Arbor</span></a>
       <nav class="s-nav" aria-label="Site">${nav.map(([h, l, id]) => `<a href="${h}"${id === current ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-      <div class="s-cta"><a class="btn sm primary" href="${app}">Ouvrir Arbor Web</a></div>
+      <div class="s-cta"><a class="s-login" href="${app}connexion">Se connecter</a><a class="btn sm primary" href="${app}">Ouvrir Arbor Web</a></div>
       <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false"><i class="ph ph-list" aria-hidden="true"></i></button>
     </div>
   </header>
@@ -77,6 +77,7 @@ ${body}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="${root}site.js" defer></script>
   <script src="${root}site-v3.js" defer></script>
+  <script src="${root}site-motion.js" defer></script>
 </body>
 </html>
 `;

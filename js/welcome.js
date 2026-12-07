@@ -63,7 +63,22 @@
           <button type="button" class="wel-login-chip" data-wel="to-login">Connexion</button>
         </div>
       </header>
-      <main class="wel-stage"></main>`;
+      <main class="wel-stage"></main>
+      <aside class="wel-side" aria-hidden="true">
+        <div class="ws-halo"></div><div class="ws-halo b"></div>
+        <svg class="ws-tree" viewBox="0 0 240 260" fill="none">
+          <path class="ws-trunk" d="M120 252 C120 210 118 180 120 140 C122 110 120 92 120 70" />
+          <path class="ws-br" style="--d:.5s" d="M120 168 C100 156 84 146 66 126" /><path class="ws-br" style="--d:.65s" d="M120 150 C140 138 158 126 176 104" />
+          <path class="ws-br" style="--d:.8s" d="M120 118 C104 106 94 94 88 76" /><path class="ws-br" style="--d:.95s" d="M120 104 C136 94 146 82 152 62" />
+          <g class="ws-leaves">${[[62, 122, 0], [74, 130, 1], [180, 100, 2], [170, 110, 3], [84, 70, 4], [96, 80, 5], [156, 56, 6], [146, 66, 7], [120, 62, 8], [110, 70, 9], [130, 70, 10]].map(([x, y, i]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="7" style="--i:${i}" transform="rotate(${(i % 2 ? 1 : -1) * 32} ${x} ${y})" />`).join('')}</g>
+        </svg>
+        <div class="ws-copy">
+          <p class="ws-kicker">La méthode Arbor</p>
+          <h2>Ce que tu apprends prend racine.</h2>
+          <ol class="ws-steps">${['Une situation concrète', 'Une explication à ton niveau', 'Un exemple résolu', 'Une pratique guidée', 'Un transfert à un cas nouveau', 'Un bilan, puis des révisions espacées'].map((t, i) => `<li style="--i:${i}"><span>${i + 1}</span>${t}</li>`).join('')}</ol>
+          <ul class="ws-promise"><li>${ic('quotes', true)}Sources citées</li><li>${ic('arrows-clockwise', true)}Révisions au bon moment</li><li>${ic('lock-simple', true)}Tes cours restent à toi</li></ul>
+        </div>
+      </aside>`;
     document.body.appendChild(el);
     document.documentElement.classList.add('in-onboarding', 'in-welcome');
     requestAnimationFrame(() => el.classList.add('show'));
@@ -82,6 +97,8 @@
     s.scrollTop = 0; el.scrollTop = 0;
     const land = screen === 'landing';
     el.classList.toggle('is-landing', land);
+    // Écrans de compte : formulaire à gauche, panneau de la méthode à droite sur grand écran (références Mobbin : SchoolAI, Clay, Motion)
+    el.classList.toggle('is-auth', ['signup', 'login', 'forgot', 'check', 'code', 'reset', 'linkerr'].includes(screen));
     el.querySelector('[data-wel="to-login"]').hidden = !land;
     el.querySelector('[data-wel="back"]').hidden = land || !history.length;
     el.querySelector('.wel-title').textContent = TITLES[screen] || '';

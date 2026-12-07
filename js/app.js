@@ -102,8 +102,21 @@
 
   /* ---------- Navigation (hash) ---------- */
   function go(hash) { if (location.hash !== hash) location.hash = hash; else route(); }
+  // Entrées directes depuis le site : #/connexion et #/inscription ouvrent l'écran de compte (Supabase Auth), puis l'accueil
+  let pendingAuth = '';
+  function openPendingAuth() {
+    const m = pendingAuth; pendingAuth = '';
+    if (!m || !window.Welcome) return;
+    if (window.Tutor && Tutor.signedIn()) { if (window.FX) FX.toast('Tu es déjà connecté.', 'success'); return; }
+    Welcome.auth(welcomeDeps, m);
+  }
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
+    if (parts[0] === 'connexion' || parts[0] === 'inscription') {
+      pendingAuth = parts[0] === 'connexion' ? 'login' : 'signup';
+      history.replaceState(null, '', '#/'); parts.splice(0, parts.length, '');
+      setTimeout(openPendingAuth, 60);
+    }
     const prev = view;
     if (parts[0] === 's' && subjectById(parts[1])) {
       const s = subjectById(parts[1]);
@@ -155,6 +168,7 @@
   /* Arbor 2 : outils donnés à l'écran « Apprendre une notion » (js/learn.js) */
   const learnDeps = () => ({
     esc, ic, compte: !!(window.Tutor && Tutor.signedIn()),
+    state: () => state,
     node: (sid, nid) => { const s = subjectById(sid), r = s && find(s.root, nid); return r ? r.node : null; },
     back: (v) => (v.demo ? '#/cours' : link(v.sid, v.nid)),
     subject: (sid) => subjectById(sid),
@@ -3489,7 +3503,7 @@
     if (Org.pendingInvite() && !/^#\/rejoindre/.test(location.hash)) go(`#/rejoindre/${Org.pendingInvite()}`);
   }
   // Mobile : accueil et compte d'abord (une seule fois), puis l'introduction. Ordinateur : rien ne s'ouvre tout seul.
-  if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !(window.Welcome && Welcome.active())) {
+  if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !pendingAuth && !(window.Welcome && Welcome.active())) {
     // Arbor 4 : la présentation en trois pages passe d'abord, une seule fois, puis l'écran de compte
     if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro && Intro.doitOuvrir() ? Intro.ouvrir(() => Welcome.open(welcomeDeps)) : Welcome.open(welcomeDeps)), 120);
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix

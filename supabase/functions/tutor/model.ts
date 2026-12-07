@@ -70,6 +70,10 @@ export function makeCallModel(cfg: ModelConfig): Deps["callModel"] {
           break; // modèle suivant
         }
         if (res.status === 404) { last = `${model} : 404 (modèle introuvable)`; break; }
+        // Clé refusée (401/403) : la même clé sert à tous les modèles, inutile de tenter le secours ni de réessayer
+        if (res.status === 401 || res.status === 403) {
+          const k = new Error(`${model} : ${res.status} clé d'API refusée par le fournisseur (secret AI_API_KEY à remplacer)`); k.name = "KeyRejected"; throw k;
+        }
         if (res.status >= 500) { last = `${model} : ${res.status}`; if (retries5xx++ < 1) { await sleep(1000); continue; } break; }
         const data = await res.json().catch(() => null);
         if (res.status === 400) {
