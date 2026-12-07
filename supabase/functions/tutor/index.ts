@@ -14,6 +14,7 @@
 //   SITE_URL               adresse de l'app, pour les liens envoyés par e-mail (par défaut le site GitHub Pages)
 //   BREVO_API_KEY          facultatif : envoi des invitations par e-mail (Brevo, offre gratuite) ; sans elle, on partage le lien
 //   MAIL_FROM              adresse d'expédition validée chez Brevo (avec BREVO_API_KEY)
+//   STRIPE_SECRET_KEY      (fonction billing) : sert ici à résilier un abonnement encore ouvert quand la personne supprime son compte
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { handle, parseOrigins, type Deps } from "./handler.ts";
@@ -168,6 +169,16 @@ export const deps: Deps = {
     const { data, error } = await admin.rpc("account_deletion_prepare", { p_user: userId });
     if (error) { console.error("préparation de la suppression", error.message); return "error"; }
     if (data === "owner") return "owner";
+    // Abonnement Stripe encore ouvert (migration 018) : résilié tout de suite chez Stripe, sinon il continuerait à facturer
+    // une personne qui n'a plus de compte. Si Stripe ne répond pas, on ne supprime rien.
+    const { data: subs, error: e1 } = await admin.from("billing_subscriptions").select("stripe_subscription_id,status").eq("user_id", userId);
+    if (e1 && !/billing_subscriptions/.test(e1.message)) { console.error("abonnements avant suppression", e1.message); return "error"; }
+    for (const s of (subs ?? []).filter((x) => !["canceled", "incomplete_expired"].includes(x.status))) {
+      const key = env("STRIPE_SECRET_KEY");
+      if (!key) { console.error("abonnement ouvert mais STRIPE_SECRET_KEY absente"); return "error"; }
+      const r = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(s.stripe_subscription_id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${key}` } }).catch(() => null);
+      if (!r || (!r.ok && r.status !== 404)) { console.error("résiliation Stripe avant suppression", r?.status); return "error"; }
+    }
     const { error: e2 } = await admin.auth.admin.deleteUser(userId);
     if (e2) { console.error("suppression du compte", e2.message); return "error"; }
     return "ok";

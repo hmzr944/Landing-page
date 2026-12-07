@@ -148,6 +148,8 @@
       view = { name: 'share', code: parts.slice(1).join('/') };
     } else if (parts[0] === 'rejoindre') {
       view = { name: 'join', token: parts[1] || '' };
+    } else if (parts[0] === 'abonnement' && window.Billing) {
+      view = { name: 'billing', sub: (parts[1] || '').split('?')[0] };
     } else {
       view = { name: 'home' };
     }
@@ -223,6 +225,7 @@
       else if (view.name === 'progress') { renderProgress(); { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces) { const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
       else if (view.name === 'learn') Learn.render(app, view, learnDeps());
       else if (view.name === 'share') Partage.render(app, view.code, shareDeps());
+      else if (view.name === 'billing') Billing.render(app, view, { esc, ic, get welcomeDeps() { return welcomeDeps; } }); // lu au clic : welcomeDeps est déclaré plus bas
       else if (view.name === 'space') Spaces[view.sp](app, state, view.arg);
       else renderSubject(bigChange);
       updateBadges();
@@ -2730,7 +2733,7 @@
         <fieldset class="field">
           <legend>Compte</legend>
           <p class="hint" id="acctState">${window.Tutor && Tutor.signedIn() ? 'Connecté. Pousse et l’analyse avancée des PDF sont disponibles.' : 'Gratuit pour apprendre seul. Le compte sert au tuteur Pousse et à l’analyse avancée des PDF ; tes cours restent sur cet appareil.'}</p>
-          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns"><button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>
+          ${window.Tutor && Tutor.signedIn() ? `<div class="row-btns">${window.Billing ? `<a class="btn ghost sm" href="#/abonnement" data-close-modal>${ic('crown')}Mon abonnement</a>` : ''}<button type="button" class="btn ghost sm" id="acctOut">${ic('sign-out')}Se déconnecter</button></div>
           ${window.Sync ? '<div class="sync-box" id="syncBox"></div>' : ''}
           <details class="acct-del"><summary>Supprimer mon compte</summary>
             <p class="hint">Le compte, ton historique d’échanges avec Pousse et tes appartenances aux équipes sont supprimés du serveur. C’est définitif. Les cours gardés sur cet appareil restent ici. Télécharge une sauvegarde pour les garder ailleurs.</p>
@@ -3481,6 +3484,8 @@
       if (String(how).startsWith('joined:')) { const id = how.slice(7); if (window.Org) Org.setSpace(id); go(`#/org/${id}/bienvenue`); return; }
       if (String(how).startsWith('org:')) { if (window.Org) Org.setSpace(how.slice(4)); go(`#/org/${how.slice(4)}`); return; }
       if (window.Org) Org.setSpace('personal');
+      const back = window.Billing && Billing.consumeIntent(); // on venait de « Mon abonnement » : on y revient
+      if (back) { go(back); paintSpace(); return; }
       if (!/^#\/?$/.test(location.hash) && location.hash) go('#/'); else render(view);
       paintSpace();
       if (freshStart()) setTimeout(openOnboarding, 200);

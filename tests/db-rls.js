@@ -723,6 +723,23 @@ check('R6 le rôle anonyme n’a accès à aucune table Business', !psql('set ro
   check('EN4 offre inconnue refusée (seule « plus » existe ; « free » = pas de ligne)', !asService(`insert into public.entitlements (user_id, plan) values ('${carla.id}', 'or');`).ok);
 }
 
+// ---------- 018 : abonnements Stripe ----------
+{
+  const m18 = psql(file('supabase/migrations/018_billing.sql'));
+  check('BI0 la migration 018 s’applique et peut être rejouée, sans toucher aux offres existantes', m18.ok && psql(file('supabase/migrations/018_billing.sql')).ok && asService(`select source from public.entitlements where user_id = '${bob.id}';`).out === 'manuel', m18.err.slice(0, 300));
+  const ins = asService(`insert into public.billing_customers values ('${bob.id}', 'cus_Bob1', now()), ('${carla.id}', 'cus_Carla1', now());
+    insert into public.billing_subscriptions (stripe_subscription_id, user_id, stripe_customer_id, stripe_price_id, plan, billing_interval, status, current_period_end)
+      values ('sub_Bob1', '${bob.id}', 'cus_Bob1', 'price_m', 'plus', 'month', 'active', now() + interval '30 days');
+    insert into public.billing_events (stripe_event_id, type, user_id, status) values ('evt_1', 'invoice.paid', '${bob.id}', 'traite');`);
+  check('BI1 le serveur enregistre client, abonnement et événement', ins.ok, ins.err.slice(0, 300));
+  check('BI2 chacun lit son abonnement et son client, jamais ceux des autres', as(bob, 'select status from public.billing_subscriptions;').out === 'active' && as(carla, 'select count(*) from public.billing_subscriptions;').out === '0' && as(carla, 'select stripe_customer_id from public.billing_customers;').out === 'cus_Carla1');
+  check('BI3 personne ne crée ni ne modifie un abonnement depuis le navigateur', !as(carla, `insert into public.billing_subscriptions (stripe_subscription_id, user_id, stripe_customer_id, status) values ('sub_Fake1', '${carla.id}', 'cus_Carla1', 'active');`).ok && !as(bob, `update public.billing_subscriptions set status = 'active', current_period_end = now() + interval '10 years';`).ok && !as(bob, `insert into public.billing_customers values ('${bob.id}', 'cus_Other', now());`).ok);
+  check('BI4 le journal des événements Stripe est réservé au serveur', !as(bob, 'select count(*) from public.billing_events;').ok && !psql('set role anon; select count(*) from public.billing_subscriptions;').ok);
+  check('BI5 identifiants Stripe et statuts contrôlés (format, valeurs connues)', !asService(`insert into public.billing_customers values ('${dan.id}', 'pas-un-client', now());`).ok && !asService(`insert into public.billing_subscriptions (stripe_subscription_id, user_id, stripe_customer_id, status) values ('sub_X1', '${dan.id}', 'cus_X', 'gratuit_a_vie');`).ok);
+  check('BI6 un client Stripe ne peut pas être relié à deux personnes', !asService(`insert into public.billing_customers values ('${dan.id}', 'cus_Bob1', now());`).ok);
+  check('BI7 l’offre garde le lien vers l’abonnement qui l’a ouverte', asService(`update public.entitlements set stripe_subscription_id = 'sub_Bob1' where user_id = '${bob.id}' returning 1;`).out === '1');
+}
+
 // ---------- Tables du tuteur (001, 002) toujours protégées ----------
 check('T1 le journal des appels accepte les nouvelles tâches de génération', psql(`insert into public.ai_calls (user_id, mode, model) values ('${bob.id}', 'enrichir', 'm');`).ok);
 check('T2 un utilisateur ne lit pas les compteurs des autres', as(carla, 'select count(*) from public.ai_calls;').out === '0' && as(bob, 'select count(*) from public.ai_calls;').out === '2');
