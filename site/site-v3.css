@@ -254,3 +254,9 @@ section.v3s-m { overflow-x: clip; }
   .v3-pill, .v3s-switch:not(.light), .v3s-find, .v3s-hint { background: #0B3B2E; }
 }
 .hero.v3s .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Entrée « Se connecter » : un lien discret à côté du bouton principal, mène à #/connexion dans l'app */
+.s-cta { align-items: center; }
+.s-cta .s-login { color: inherit; opacity: .86; font-weight: 600; font-size: .92rem; padding: 8px 12px; border-radius: 999px; text-decoration: none; transition: background-color var(--d-ui, 200ms) ease, opacity var(--d-ui, 200ms) ease; }
+@media (hover: hover) and (pointer: fine) { .s-cta .s-login:hover { opacity: 1; background: rgba(255, 255, 255, .08); } }
+.s-cta .s-login:focus-visible { outline: 2px solid var(--sap, #4ADE80); outline-offset: 2px; opacity: 1; }

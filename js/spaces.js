@@ -273,9 +273,10 @@
     const res = q ? chercher(state, q) : [];
     const signed = window.Tutor && Tutor.signedIn();
     app.innerHTML = `<div class="d2 sp">${head('Compagnon Arbor', 'Pose ta question', 'Le compagnon cherche dans tes cours et tes documents, et cite ses sources. S’il ne trouve rien, il le dit : il n’invente pas.')}
-      <form class="cp-ask" id="cpAsk"><input class="input" name="q" value="${d.esc(q)}" placeholder="Pose une question sur tes cours…" aria-label="Ta question" autocomplete="off" /><button class="btn">${d.ic('magnifying-glass')}Chercher</button></form>
+      <form class="cp-ask" id="cpAsk"><span class="cp-orb" aria-hidden="true">${d.ic('plant', true)}</span><input class="input" name="q" value="${d.esc(q)}" placeholder="Pose une question sur tes cours…" aria-label="Ta question" autocomplete="off" /><button class="btn">${d.ic('magnifying-glass')}Chercher</button></form>
+      <ul class="cp-promise" aria-label="Ce que fait le compagnon"><li>${d.ic('books')}Répond depuis tes cours</li><li>${d.ic('quotes')}Cite chaque source</li><li>${d.ic('prohibit')}N’invente rien</li></ul>
       ${q ? (res.length ? `<section class="cp-res" aria-live="polite"><p class="b-note">${plural(res.length, 'passage')} de tes cours</p>${res.map((r, i) => `<article class="cp-item" style="--i:${i}">
-          <p class="cp-src">${d.ic('book-open')} ${d.esc(r.s.title)} › <b>${d.esc(r.n.title)}</b>${r.n.src && r.n.src.pages && r.n.src.pages.length ? ` <span class="mono">p. ${r.n.src.pages.join(', ')}</span>` : ''}</p>
+          <p class="cp-src"><span class="lcp-n">${i + 1}</span> ${d.esc(r.s.title)} › <b>${d.esc(r.n.title)}</b>${r.n.src && r.n.src.pages && r.n.src.pages.length ? ` <span class="mono">p. ${r.n.src.pages.join(', ')}</span>` : ''}</p>
           ${r.extrait ? `<blockquote>${d.esc(r.extrait)}</blockquote>` : ''}
           <div class="row-btns"><a class="btn sm ghost" href="#/s/${r.s.id}/${r.n.id}">${d.ic('arrow-square-out')}Ouvrir la notion</a>${r.n.fiche ? `<a class="btn sm" href="#/apprendre/${r.s.id}/${r.n.id}">${d.ic('path')}Pratiquer</a>` : ''}${signed ? `<button type="button" class="btn sm ghost" data-cp-talk="${r.s.id}|${r.n.id}">${d.ic('chats-circle')}En parler avec Pousse</button>` : ''}</div>
         </article>`).join('')}</section>` : `<section class="cp-res">${empty('magnifying-glass', 'Rien dans tes cours ne répond à cette question. Ajoute un document ou un sujet dans Explorer : le compagnon ne répond qu’à partir de sources.')}</section>`) : ''}

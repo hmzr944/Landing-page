@@ -361,3 +361,100 @@ html:not(.in-org) #app .d2-ico i { font-size: 28px; }
   .m-grid a { background: var(--sh-tile) !important; }
   .m-row-btn { background: var(--sh-row) !important; }
 }
+
+/* =====================================================================
+   Refonte Web, lot 1 : Apprendre (tige de croissance, focus, compagnon contextuel), page Compagnon
+   ===================================================================== */
+
+/* La progression est une tige qui pousse : chaque étape franchie est une feuille ouverte */
+@media (min-width: 900px) {
+  #app .learn-steps { position: relative; flex-direction: column; gap: 14px; padding-left: 2px; }
+  #app .learn-steps::before, #app .learn-steps::after { content: ""; position: absolute; left: 13px; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; }
+  #app .learn-steps::before { background: var(--line, rgba(0, 0, 0, .1)); }
+  #app .learn-steps::after { background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 60%, #8BE3A8)); transform-origin: top; transform: scaleY(var(--grow, 0)); transition: transform 520ms var(--ease-out, ease-out); }
+  #app .learn-steps li { position: relative; z-index: 1; }
+  #app .learn-steps li .ls-dot { box-shadow: 0 0 0 4px var(--bg, #fff); transition: background-color 240ms ease, transform 240ms var(--ease-out, ease-out); }
+  #app .learn-steps li.done .ls-dot { border-radius: 2px 50% 2px 50%; }
+  #app .learn-steps li.now .ls-dot { transform: scale(1.12); box-shadow: 0 0 0 4px var(--bg, #fff), 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent); }
+}
+.learn-tools { display: grid; gap: 8px; margin-top: 4px; }
+.learn-tools .btn { justify-content: flex-start; }
+
+/* Mode focus : la notion seule, sans barre latérale ni navigation ; Échap pour sortir */
+html.learn-focus .topbar, html.learn-focus .bottom-nav, html.learn-focus .v3-foot { display: none !important; }
+html.learn-focus:not(.in-org) #app { margin-left: auto !important; margin-right: auto !important; padding-top: 24px; }
+html.learn-focus #app .learn { max-width: 1080px; }
+html.learn-focus body { background-image: radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
+
+.learn-cp { --lc-bg: #FFFEFB; --lc-card: #FFFFFF; }
+:root[data-theme='dark'] .learn-cp, html.graphite .learn-cp { --lc-bg: #13201A; --lc-card: #1B2C24; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .learn-cp { --lc-bg: #13201A; --lc-card: #1B2C24; } }
+/* Compagnon contextuel : un panneau en verre fumé à droite, la lecture reste opaque */
+.learn-cp {
+  position: fixed; z-index: 60; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: auto; border-radius: 22px;
+  background: color-mix(in srgb, var(--lc-bg) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line, rgba(0,0,0,.1)));
+  box-shadow: 0 30px 80px -30px rgba(6, 37, 28, .45), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  opacity: 0; transform: translateX(16px); transition: opacity 220ms var(--ease-out, ease-out), transform 280ms var(--ease-drawer, cubic-bezier(.32,.72,0,1));
+}
+.learn-cp.open { opacity: 1; transform: none; }
+.learn-cp[hidden] { display: none; }
+.lcp-h { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.lcp-h h2 { font-size: 1.05rem; margin: 0; }
+.lcp-h p { margin: 2px 0 0; color: var(--text-2); font-size: .88rem; }
+.lcp-seed { width: 40px; height: 40px; border-radius: 50% 50% 50% 12px; display: grid; place-items: center; color: #06251C; font-size: 1.2rem;
+  background: radial-gradient(circle at 30% 30%, #B8F5C9, #4ADE80 60%, #1F7A4D); box-shadow: 0 0 24px -4px rgba(74, 222, 128, .6); }
+.lcp-ask { display: grid; gap: 8px; }
+.lcp-ask textarea { resize: vertical; min-height: 64px; }
+.lcp-ask .btn { justify-self: end; }
+.lcp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lcp-chip { border: 1px solid var(--line, rgba(0,0,0,.12)); background: var(--surface, transparent); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .84rem; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .lcp-chip:hover { border-color: var(--accent); background: var(--accent-soft, rgba(74,222,128,.12)); } }
+.lcp-out { display: grid; gap: 12px; }
+.lcp-label { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+.lcp-hint, .lcp-wait, .lcp-err { margin: 0; color: var(--text-2); font-size: .9rem; }
+.lcp-err { color: var(--danger, #B42318); }
+.lcp-card { padding: 14px; border-radius: 16px; background: var(--lc-card); border: 1px solid var(--line, rgba(0,0,0,.08)); display: grid; gap: 8px; }
+.lcp-card p { margin: 0; }
+.lcp-ai { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.lcp-ai blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2, rgba(0,0,0,.03)); border-radius: 0 10px 10px 0; font-size: .9rem; }
+.lcp-srcs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: none; }
+.lcp-srcs li { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .9rem; }
+.lcp-srcs q { grid-column: 2; color: var(--text-2); font-size: .85rem; }
+.lcp-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; font-size: .74rem; font-weight: 700; background: var(--accent-soft, rgba(74,222,128,.16)); color: var(--accent-ink, #14532D); font-variant-numeric: tabular-nums; }
+sup.lcp-n { min-width: 18px; height: 18px; font-size: .68rem; vertical-align: super; }
+.lcp-ex { padding: 10px 12px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); }
+.lcp-ex p { margin: 4px 0 0; }
+@media (max-width: 767px) {
+  .learn-cp { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 82dvh; transform: translateY(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-cp { transform: none; transition: opacity 120ms linear; }
+  #app .learn-steps::after { transition: none; }
+}
+
+/* Page Compagnon : une graine qui écoute, une promesse claire, des sources numérotées comme des cernes */
+html:not(.in-org) #app .cp-ask { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line, rgba(0,0,0,.1)));
+  box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--accent) 6%, transparent); }
+html:not(.in-org) #app .cp-ask .input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 1.02rem; }
+html:not(.in-org) #app .cp-ask .input:focus-visible { outline: none; }
+html:not(.in-org) #app .cp-ask:focus-within { box-shadow: 0 18px 50px -20px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+html:not(.in-org) #app .cp-ask .btn { border-radius: 999px; flex: none; }
+.cp-orb { flex: none; width: 40px; height: 40px; border-radius: 50% 50% 50% 12px; display: grid; place-items: center; color: #06251C; font-size: 1.2rem;
+  background: radial-gradient(circle at 30% 30%, #B8F5C9, #4ADE80 60%, #1F7A4D); box-shadow: 0 0 24px -4px rgba(74, 222, 128, .6); animation: cp-breathe 4.8s ease-in-out infinite; }
+@keyframes cp-breathe { 50% { box-shadow: 0 0 34px -2px rgba(74, 222, 128, .75); } }
+.cp-promise { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--text-2); font-size: .88rem; }
+.cp-promise li { display: inline-flex; align-items: center; gap: 6px; }
+.cp-promise i { color: var(--accent-ink, var(--accent)); }
+html:not(.in-org) #app .cp-res { position: relative; display: grid; gap: 12px; padding-left: 18px; }
+html:not(.in-org) #app .cp-res::before { content: ""; position: absolute; left: 6px; top: 34px; bottom: 12px; width: 2px; border-radius: 2px; background: linear-gradient(var(--accent), transparent); opacity: .5; }
+html:not(.in-org) #app .cp-item .cp-src { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html:not(.in-org) #app .cp-ai { border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 20px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
+@media (max-width: 767px) {
+  html:not(.in-org) #app .cp-ask { border-radius: 20px; flex-wrap: wrap; }
+  html:not(.in-org) #app .cp-ask .input { flex-basis: calc(100% - 60px); }
+  html:not(.in-org) #app .cp-ask .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .cp-orb { animation: none; } }
