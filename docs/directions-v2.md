@@ -171,3 +171,11 @@ Retours : le thème « Nuit » ne s'appliquait pas, le parcours guidé affichait
 
 Fichiers : `styles-v3.css`, `js/v3-app.js`, `js/spaces.js` (sections), `js/learn.js`, `js/ai.js`, `js/tutor.js`, `js/app.js`.
 Tests : `tests/app-fonction.js` (24 contrôles, serveur simulé), ajouté à la CI.
+
+## Icônes embarquées, écrans ordinateur et téléphone réimaginés (décembre 2026)
+
+- **Icônes** : Phosphor 2.1.1 (licence MIT) est servie par l'app (`assets/phosphor`, woff2 seulement, 456 Ko) au lieu d'unpkg. Les icônes s'affichent hors ligne, dans l'app installée et derrière un réseau qui bloque les CDN ; le service worker les met en cache. Le site utilise les mêmes fichiers.
+- **Ordinateur** (références Mobbin : Remote, Stripe, Braintrust) : chaque espace a une icône d'espace, une colonne principale et un panneau « À côté » : à faire maintenant (révisions dues, notions fragiles, parcours à construire), la semaine de révisions, les autres espaces. Tout vient des données de l'appareil. Les états vides proposent une action : Studio et Pratiquer listent de vraies notions dont on peut construire le parcours.
+- **Téléphone** (références Mobbin : Brainly, Atoms, Venmo, stoic.) : barre d'onglets forêt flottante à cinq entrées (Aujourd'hui, Mes cours, Apprendre au centre, Progression, Plus). « Plus » ouvre une feuille avec les huit espaces, Mode Focus et Réglages : avant, cinq espaces n'étaient pas accessibles depuis la barre du bas. La feuille se ferme avec Échap, le fond, la croix ou un glissé vers le bas, et rend le focus au bouton. Les cartes d'action passent en grille de deux.
+
+Tests : `tests/app-ecrans.js` (18 contrôles), ajouté à la CI.

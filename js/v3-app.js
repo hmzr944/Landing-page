@@ -96,6 +96,52 @@
     requestAnimationFrame(() => placeInd(true));
     addEventListener('resize', () => placeInd(true));
   }
+  /* Téléphone : feuille « Tous tes espaces » (barre d'onglets, bouton Plus). Les huit espaces restent des liens
+     ordinaires ; Échap, le fond, la croix ou un glissé vers le bas la ferment ; le focus revient au bouton. */
+  const DESC = { home: 'Ton défi du jour', explorer: 'Un nouveau sujet', courses: 'Tes cours et documents', studio: 'Construire des parcours', pratiquer: 'Révisions et exercices', connaissance: 'Ton arbre de savoir', compagnon: 'Questions sur tes cours', progress: 'Mémoire et progrès' };
+  const sheet = document.getElementById('mSheet'), more = document.getElementById('bnMore');
+  if (sheet && more) {
+    const panel = sheet.querySelector('.m-sheet-panel'), grid = document.getElementById('mGrid');
+    const fill = () => {
+      if (!window.Spaces || grid.childElementCount) return;
+      grid.innerHTML = Spaces.NAV.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
+    };
+    const mark = () => { const h = (location.hash || '#/').split('/').slice(0, 2).join('/'); grid.querySelectorAll('a').forEach((a) => { if (a.getAttribute('href') === (h === '#' ? '#/' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
+    let opener = null;
+    const open = () => {
+      fill(); mark(); opener = document.activeElement; sheet.hidden = false; more.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('m-sheet-open');
+      requestAnimationFrame(() => { sheet.classList.add('on'); panel.focus({ preventScroll: true }); });
+    };
+    const close = () => {
+      if (sheet.hidden) return;
+      sheet.classList.remove('on'); more.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('m-sheet-open');
+      panel.style.transform = '';
+      const done = () => { sheet.hidden = true; };
+      if (reduce()) done(); else setTimeout(done, 260);
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+    };
+    more.addEventListener('click', () => (sheet.hidden ? open() : close()));
+    sheet.addEventListener('click', (e) => { if (e.target.closest('[data-sheet-close]')) close(); });
+    document.getElementById('mSettings').addEventListener('click', () => { const b = document.getElementById('settingsBtn'); if (b) setTimeout(() => b.click(), 0); });
+    document.addEventListener('keydown', (e) => {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Tab') { // le focus reste dans la feuille
+        const f = [...panel.querySelectorAll('a, button')]; if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    addEventListener('hashchange', close);
+    // Glisser vers le bas pour fermer (depuis la poignée ou l'en-tête)
+    let y0 = null, dy = 0;
+    panel.addEventListener('pointerdown', (e) => { if (!e.target.closest('.m-grab, .m-sheet-h') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; panel.setPointerCapture(e.pointerId); panel.classList.add('drag'); });
+    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 == null) return; y0 = null; panel.classList.remove('drag'); if (dy > 90) close(); else panel.style.transform = ''; };
+    panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end);
+  }
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)
   document.addEventListener('pointerdown', (e) => {
     if (reduce() || e.button) return;
