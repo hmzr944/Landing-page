@@ -453,8 +453,7 @@ html:not(.in-org) #app .cp-res::before { content: ""; position: absolute; left: 
 html:not(.in-org) #app .cp-item .cp-src { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 html:not(.in-org) #app .cp-ai { border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 20px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
 @media (max-width: 767px) {
-  html:not(.in-org) #app .cp-ask { border-radius: 20px; flex-wrap: wrap; }
-  html:not(.in-org) #app .cp-ask .input { flex-basis: calc(100% - 60px); }
-  html:not(.in-org) #app .cp-ask .btn { width: 100%; justify-content: center; }
+  html:not(.in-org) #app .cp-ask { gap: 6px; padding: 6px; }
+  html:not(.in-org) #app .cp-ask .cp-orb { width: 32px; height: 32px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cp-orb { animation: none; } }

@@ -105,6 +105,13 @@ async function open(browser, { w = 1440, h = 900, signed = false, fresh = false,
     check('W18 aucune erreur JavaScript (Compagnon)', !errs.length, errs.join(' | '));
     await ctx.close();
   }
+  { // Page Compagnon sur téléphone : pas de débordement, sinon le navigateur dézoome et la barre du bas sort de l'écran
+    const { ctx, page, errs } = await open(browser, { w: 390, h: 844, mobile: true, hash: '#/compagnon/levier' });
+    const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, nav: Math.round(document.querySelector('.bottom-nav').getBoundingClientRect().bottom), ih: innerHeight }));
+    check('W19 page Compagnon (390 px) : rien ne déborde, la barre du bas reste dans l’écran', r.sw <= 390 && r.nav <= r.ih, JSON.stringify(r));
+    check('W20 aucune erreur JavaScript (Compagnon, téléphone)', !errs.length, errs.join(' | '));
+    await ctx.close();
+  }
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} échec(s)` : '\nTout est vert.');
   process.exit(failed ? 1 : 0);
