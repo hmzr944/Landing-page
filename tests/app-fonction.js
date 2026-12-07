@@ -80,6 +80,16 @@ async function open(browser, { rm = 'no-preference', signed = false } = {}) {
     await ctx.close();
   }
   {
+    // Clé du fournisseur d'IA refusée (401) : le message dit que c'est la configuration, pas « réessaie dans un instant »
+    const { ctx, page } = await open(browser, { signed: true });
+    await ctx.route(/functions\/v1\/tutor/, (r) => r.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'la génération ne répond pas pour l’instant', detail: 'openai/gpt-oss-120b : 401 "Invalid API Key"' }) }));
+    await page.evaluate(() => { location.hash = '#/apprendre/subjfn00001/nfn00000001'; }); await page.waitForTimeout(900);
+    await page.click('#buildForm button.big'); await page.waitForSelector('.build-err', { timeout: 8000 });
+    const t = await page.$eval('.build-err', (e) => e.textContent);
+    check('F08b clé d’IA refusée (401) : « mal configuré », sans promettre qu’un nouvel essai suffira', /mal configuré/.test(t) && !/dans un instant/.test(t), t);
+    await ctx.close();
+  }
+  {
     const { ctx, page } = await open(browser);
     const seen = await page.evaluate(() => new Promise((res) => {
       const out = [];

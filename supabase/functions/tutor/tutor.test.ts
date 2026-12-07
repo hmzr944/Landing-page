@@ -185,6 +185,15 @@ Deno.test("modèle de secours introuvable (404) : passé, sans faire échouer si
   });
 });
 
+Deno.test("clé refusée (401) : arrêt immédiat, sans modèle de secours ni « réessayez plus tard »", async () => {
+  await fakeApi(() => Response.json({ error: { message: "Invalid API Key" } }, { status: 401 }), async (base, seen) => {
+    const e = await makeCallModel({ baseUrl: base, apiKey: "mauvaise", models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"] })({ system: "s", user: "u", schema: {}, effort: "low" }).catch((x) => x);
+    assertEquals(seen.length, 1, "la même clé sert à tous les modèles : un seul appel");
+    assertEquals(e.name, "KeyRejected");
+    assertEquals(/401/.test(e.message) && /AI_API_KEY/.test(e.message), true);
+  });
+});
+
 Deno.test("réponse coupée (length) : nouvel essai avec deux fois plus de jetons", async () => {
   await fakeApi((b, n) => n === 1 ? completion(b.model, '{"reply":"coup', "length") : completion(b.model, JSON.stringify(ok)), async (base, seen) => {
     const out = await makeCallModel({ baseUrl: base, apiKey: "k", models: ["openai/gpt-oss-120b"] })({ system: "s", user: "u", schema: {}, effort: "low", maxTokens: 2000 });

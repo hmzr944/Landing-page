@@ -28,6 +28,10 @@
     if (k === 'quota') return Object.assign(new Error(`Tu as utilisé tes ${e.limit || ''} générations du mois. Elles reviennent le mois prochain.`), { kind: k });
     if (k === 'busy') return Object.assign(new Error('Le service est très demandé : réessaie dans quelques minutes.'), { kind: k });
     // Échec du service de génération (500, 502) : on le dit simplement, avec la cause technique à part (jamais inventée)
+    // Clé du fournisseur d'IA refusée : un problème de configuration du serveur, pas un incident passager
+    if (k === 'server' && /\b(401|403)\b|invalid api key|clé d'api refusée/i.test(e.detail || '')) {
+      return Object.assign(new Error('Le service d’IA d’Arbor est mal configuré : sa clé d’accès est refusée. Réessayer ne changera rien tant qu’elle n’est pas remplacée. En attendant, le mode actif fonctionne sans IA.'), { kind: 'config', status: e.status, detail: e.detail || '' });
+    }
     if (k === 'server' && (e.status >= 500 || /erreur interne/i.test(e.message))) {
       const busy = /429|busy|satur/i.test(e.detail || '');
       return Object.assign(new Error(busy ? 'Le service de génération est très demandé : réessaie dans quelques minutes.'
