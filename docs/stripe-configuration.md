@@ -3,6 +3,19 @@
 Le code est prêt sur la branche `claude/arbor-design-motion-system-xoegr3` (fonction `supabase/functions/billing`, migration `018_billing.sql`, écran `#/abonnement`).
 Tant que ces étapes ne sont pas faites, l'app affiche « Learning Plus ouvre bientôt » : rien ne peut être acheté ni débité.
 
+## État au 8 décembre 2026 (compte de test Stripe « New business », configuré par Claude via le connecteur)
+
+Les étapes 1, 2 et 7 sont **faites en mode Test** :
+
+- Produit `prod_Vm0Da1yMJlNXDD` « Arbor Learning Plus ».
+- Prix mensuel `price_1UkSDWGCrokZTwPWQCI8r5rU` (6,99 EUR, lookup `arbor_plus_monthly`).
+- Prix annuel `price_1UkSDZGCrokZTwPW7UeFUd33` (59 EUR, lookup `arbor_plus_yearly`).
+- Portail client `bpc_1UkSDlGCrokZTwPW4jJMayHF` (configuration par défaut, retour vers `#/abonnement`).
+- Webhook `we_1UkSDuGCrokZTwPW3rBAl3Ka` vers `…/functions/v1/billing`, avec les 11 événements. Son secret `whsec_…` est visible dans Stripe → Développeurs → Webhooks → ce point de terminaison → « Révéler ».
+- Vérifié contre Stripe : une session Checkout créée avec exactement les paramètres de la fonction est acceptée (6,99 €, locale fr, retours vers Arbor), et une session du portail client s'ouvre.
+- Restent à faire : étapes 3 à 6 (clé secrète et secrets Supabase, migration, déploiement), puis un paiement test de bout en bout (étape 8).
+- Le compte LIVE « Nimbrel » n'a pas été touché.
+
 Tout se fait d'abord en **mode Test** (interrupteur « Mode test » en haut du tableau de bord Stripe).
 
 ## 1. Stripe : produit et prix (mode Test)
