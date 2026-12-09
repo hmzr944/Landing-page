@@ -31,6 +31,9 @@ function fakeStripe(): Fake {
       const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), status: "open", payment_status: "unpaid", subscription: null };
       st.sessions.set(id, s); return j(s);
     }
+    if (req.method === "GET" && u.pathname === "/v1/subscriptions") return j({ object: "list", data: [...st.subs.values()].filter((x) => x.customer === body.get("customer")) });
+    if (req.method === "GET" && u.pathname === "/v1/checkout/sessions") return j({ object: "list", data: [...st.sessions.values()].filter((x) => x.customer === body.get("customer") && x.status === body.get("status")) });
+    if (req.method === "POST" && (m = u.pathname.match(/^\/v1\/checkout\/sessions\/(cs_\w+)\/expire$/))) { const x = st.sessions.get(m[1]); if (!x || x.status !== "open") return j({ error: { message: "not open" } }, 400); x.status = "expired"; return j(x); }
     if ((m = u.pathname.match(/^\/v1\/checkout\/sessions\/(cs_\w+)$/))) return st.sessions.has(m[1]) ? j(st.sessions.get(m[1])) : j({ error: { message: "No such session" } }, 404);
     if (req.method === "POST" && u.pathname === "/v1/billing_portal/sessions") return j({ id: "bps_1", url: `https://billing.stripe.com/p/session/test_${body.get("customer")}` });
     if ((m = u.pathname.match(/^\/v1\/subscriptions\/(sub_\w+)$/))) return st.subs.has(m[1]) ? j(st.subs.get(m[1])) : j({ error: { message: "No such subscription" } }, 404);
@@ -121,7 +124,7 @@ Deno.test("checkout : le navigateur ne choisit jamais le prix ; client créé un
     const r = await call(deps, { action: "checkout", plan: "plus", interval: "year", price: "price_pirate" });
     assertEquals(r.status, 200);
     assert((await r.json()).url.startsWith("https://checkout.stripe.com/"));
-    const cs = stripe.calls.find((c) => c.path === "/v1/checkout/sessions")!;
+    const cs = stripe.calls.find((c) => c.method === "POST" && c.path === "/v1/checkout/sessions")!;
     assertEquals(cs.body.get("line_items[0][price]"), PRICE_Y, "prix du serveur, pas celui envoyé");
     assertEquals(cs.body.get("mode"), "subscription");
     assertEquals(cs.body.get("client_reference_id"), ALICE);
@@ -146,6 +149,25 @@ Deno.test("checkout refusé : déjà abonné (409), offre manuelle en cours (409
     mem.ents.set(BOB, { plan: "plus", source: "manuel", valid_until: null });
     const r = await call(deps, { action: "checkout", plan: "plus", interval: "month" }, "jwt-bob");
     assertEquals(r.status, 409); assertEquals((await r.json()).error, "offre_deja_accordee");
+  } finally { await stripe.close(); }
+});
+
+Deno.test("pas de double abonnement : Stripe fait foi avant la base ; une seule session de paiement ouverte", async () => {
+  const { deps, stripe, mem } = setup();
+  try {
+    // deux onglets : la première session expire quand la seconde est créée
+    await call(deps, { action: "checkout", plan: "plus", interval: "month" });
+    await call(deps, { action: "checkout", plan: "plus", interval: "year" });
+    assertEquals(stripe.sessions.get("cs_test_1abc").status, "expired", "l'ancienne session ne peut plus être payée");
+    assertEquals(stripe.sessions.get("cs_test_2abc").status, "open");
+    // paiement fait dans un onglet, webhook pas encore arrivé : la base ne sait rien, Stripe si
+    stripe.subs.set("sub_R1", sub("sub_R1", "cus_1x", "active"));
+    assertEquals(mem.subs.size, 0);
+    const r = await call(deps, { action: "checkout", plan: "plus", interval: "month" });
+    assertEquals(r.status, 409); assertEquals((await r.json()).error, "deja_abonne");
+    assertEquals(mem.subs.get("sub_R1")?.status, "active", "l'abonnement trouvé chez Stripe est synchronisé");
+    assertEquals(mem.ents.get(ALICE)?.source, "paiement");
+    assertEquals(stripe.sessions.size, 2, "aucune nouvelle session créée");
   } finally { await stripe.close(); }
 });
 
