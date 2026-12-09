@@ -334,8 +334,78 @@
     document.documentElement.style.removeProperty('--accent');
     if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
-    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    app.innerHTML = `<section class="home" data-focus="${f.kind}">${webBand()}${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
     canopee(app.querySelector('.b-hero'));
+    wireWebBand();
+  }
+
+  /* Arbor Web (navigateur, grand écran) : l'accueil reprend le bandeau forêt du site.
+     À gauche, la promesse d'Arbor et la même question que sur le site ; à droite, l'arbre de l'utilisateur,
+     dessiné à partir de ses vraies notions (une feuille par notion, couleur = état mesuré). Rien d'inventé.
+     Masqué sur téléphone, tablette et dans l'application installée (styles-web.css). */
+  const WEB_STATE = { mastered: 'ok', exercised: 'ok', memorized: 'ok', applied: 'ok', fragile: 'frag', due: 'frag' };
+  function arbreSvg() {
+    const subs = state.subjects.slice(0, 6);
+    const per = subs.map((s) => (window.Mastery ? Mastery.notions(s) : []).slice(0, 12));
+    const tally = { ok: 0, frag: 0, new: 0 };
+    let leafI = 0;
+    const branches = subs.map((s, i) => {
+      const side = i % 2 ? 1 : -1, t = subs.length === 1 ? 0.55 : 0.28 + (i / (subs.length - 1)) * 0.6;
+      const y0 = 300 - t * 200, x0 = 200, x1 = 200 + side * (78 + (i % 3) * 14), y1 = y0 - 46 - (i % 2) * 8;
+      const cx = 200 + side * 34, cy = y0 - 6;
+      const leaves = per[i].map((x, k, arr) => {
+        const u = (k + 1) / (arr.length + 1), m = 1 - u;
+        const px = m * m * x0 + 2 * m * u * cx + u * u * x1, py = m * m * y0 + 2 * m * u * cy + u * u * y1;
+        // une feuille de chaque côté de la branche, attachée par sa base (le point de la courbe)
+        const up = k % 2 ? -1 : 1, cls = WEB_STATE[x.state] || 'new';
+        const ang = side > 0 ? (up > 0 ? -38 : 38) : (up > 0 ? -142 : 142);
+        tally[cls]++;
+        return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${ang})"><path class="wl wl-${cls}" style="--k:${leafI++}" d="M0 0 C5 -8 18 -8 26 0 C18 8 5 8 0 0 Z"/></g>`;
+      }).join('');
+      return `<path class="wb" d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" stroke-width="${Math.max(3, 7 - i)}"/>${leaves}`;
+    }).join('');
+    const total = tally.ok + tally.frag + tally.new;
+    const label = `Ton arbre : ${total} notion${total > 1 ? 's' : ''}, dont ${tally.ok} maîtrisée${tally.ok > 1 ? 's' : ''}, ${tally.frag} fragile${tally.frag > 1 ? 's' : ''} et ${tally.new} à découvrir.`;
+    // L'arbre grandit avec l'apprentissage : jeune pousse avec peu de notions, arbre complet vers 40 notions
+    const g = Math.min(1, 0.5 + total / 40).toFixed(3);
+    return { tally, svg: `<svg class="w-tree" viewBox="0 0 400 360" role="img" aria-label="${label}">
+      <ellipse class="w-slice" cx="200" cy="322" rx="150" ry="30"/>${[118, 86, 56, 28].map((r) => `<ellipse class="w-ring" cx="200" cy="320" rx="${r}" ry="${(r * 0.2).toFixed(1)}"/>`).join('')}
+      <g transform="translate(200 320) scale(${g}) translate(-200 -320)"><path class="w-trunk" d="M191 320 C195 250 197 170 199 92 L201 92 C203 170 205 250 209 320 Z"/>${branches}</g></svg>` };
+  }
+  function webBand() {
+    if (!document.documentElement.classList.contains('is-browser')) return '';
+    const { svg, tally } = arbreSvg();
+    const ex = ['Pourquoi le Japon a-t-il des volcans ?', 'Les fractions', 'Les boucles en Python'];
+    return `<section class="w-band" aria-labelledby="wBandT">
+      <div class="w-band-in">
+        <div class="w-copy">
+          <p class="w-kicker">${greeting()}</p>
+          <h2 id="wBandT" class="w-claim">Apprends n’importe quoi. <span>Garde-le.</span></h2>
+          <p class="w-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier.</p>
+          <form class="w-ask" role="search">
+            <label class="sr-only" for="wAskQ">Que veux-tu apprendre ?</label>
+            ${ic('sparkle')}
+            <input id="wAskQ" name="q" maxlength="200" autocomplete="off" placeholder="Que veux-tu apprendre ?" />
+            <button class="w-go" type="submit" aria-label="Commencer avec ce sujet">${ic('arrow-right')}</button>
+          </form>
+          <div class="w-chips" role="group" aria-label="Exemples de sujets">${ex.map((q) => `<button type="button" data-wq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        </div>
+        <figure class="w-tree-card">
+          ${svg}
+          <figcaption class="w-legend"><span class="wk-ok"><i></i>Maîtrisée <b class="num">${tally.ok}</b></span><span class="wk-frag"><i></i>Fragile <b class="num">${tally.frag}</b></span><span class="wk-new"><i></i>À découvrir <b class="num">${tally.new}</b></span></figcaption>
+          <a class="w-tree-link" href="#/connaissance">${ic('tree-structure')}Voir ma connaissance</a>
+        </figure>
+      </div>
+    </section>`;
+  }
+  function wireWebBand() {
+    const form = app.querySelector('.w-ask'); if (!form) return;
+    const input = form.querySelector('input');
+    const go = (v) => { v = String(v || '').trim(); if (v) location.hash = `#/explorer/${encodeURIComponent(v)}`; else input.focus(); };
+    form.addEventListener('submit', (e) => { e.preventDefault(); go(input.value); });
+    app.querySelectorAll('[data-wq]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.wq; go(b.dataset.wq); }));
+    const band = app.querySelector('.w-band');
+    try { if (sessionStorage.getItem('arbor:wband')) band.classList.add('is-seen'); else sessionStorage.setItem('arbor:wband', '1'); } catch (e) { band.classList.add('is-seen'); }
   }
   /* Arbor 4 : feuilles en 3D derrière la carte du jour (js/scene3d.js) ; sans WebGL, le décor d'origine reste */
   let canopee3d = null;
