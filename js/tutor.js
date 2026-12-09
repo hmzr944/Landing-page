@@ -254,5 +254,10 @@
     return r.data;
   }
 
-  window.Tutor = { deleteAccount, publicRpc, authProviders, signInGoogle, getProfile, saveProfile, rest, upload, userId, signIn, verifyCode, signUp, signInPassword, recover, resend, updatePassword, signOut, ask, usage, email, signedIn: () => !!read(), notice: () => { const n = notice; notice = null; return n; }, lastEmail: () => { try { return localStorage.getItem('arbor:auth-email') || ''; } catch (e) { return ''; } } };
+  // Appel d'une fonction serveur avec le jeton de la personne (abonnement : fonction « billing »)
+  async function fn(name, body) {
+    const t = await token(); if (!t) return { status: 401, ok: false, data: { error: 'connexion requise' } };
+    try { return await call(`/functions/v1/${name}`, { body, token: t }); } catch (e) { return { status: 0, ok: false, data: { error: 'offline' } }; }
+  }
+  window.Tutor = { fn, deleteAccount, publicRpc, authProviders, signInGoogle, getProfile, saveProfile, rest, upload, userId, signIn, verifyCode, signUp, signInPassword, recover, resend, updatePassword, signOut, ask, usage, email, signedIn: () => !!read(), notice: () => { const n = notice; notice = null; return n; }, lastEmail: () => { try { return localStorage.getItem('arbor:auth-email') || ''; } catch (e) { return ''; } } };
 })();

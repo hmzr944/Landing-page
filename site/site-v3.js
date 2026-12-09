@@ -38,6 +38,7 @@
     const p = b.dataset.period, sw = b.closest('.v3s-switch');
     $$('button', sw).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     placeThumb(sw);
+    $$('a[data-href-m]').forEach((a) => { a.href = a.dataset[p === 'y' ? 'hrefY' : 'hrefM']; }); // l'abonnement suit la formule affichée
     $$('.price-tag[data-m]').forEach((t) => { const html = t.dataset[p]; if (t.innerHTML === html) return; t.innerHTML = html; t.classList.remove('roll'); void t.offsetWidth; t.classList.add('roll'); });
   }));
   /* Calculateur Business Équipe : 7 € HT par utilisateur actif et par mois (tarif publié), Entreprise au-delà de 200 */
