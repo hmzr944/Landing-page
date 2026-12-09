@@ -473,3 +473,18 @@ Deno.test("suppression du compte : confirmation écrite, refus pour une seule pr
   assertEquals((await handle(req({ task: "delete_account", confirm: "SUPPRIMER" }, "mauvais"), deps)).status, 401);
   assertEquals(model, 0);
 });
+
+Deno.test("échec du modèle : clé refusée dite comme telle (pas « réessaie »), cause journalisée", async () => {
+  const logs: string[] = [];
+  const orig = console.error; console.error = (...a: unknown[]) => { logs.push(a.join(" ")); };
+  try {
+    const key = new Error("openai/gpt-oss-120b : 401 clé d'API refusée par le fournisseur (secret AI_API_KEY à remplacer)"); key.name = "KeyRejected";
+    const { deps } = fakeDeps({ callModel: () => Promise.reject(key) });
+    const r = await handle(req(body), deps);
+    assertEquals(r.status, 502);
+    const d = await r.json();
+    assertEquals(d.error, "cle_ia_refusee");
+    assertEquals(logs.some((l) => /échec du modèle \(dialogue\).*401/.test(l)), true, "la cause est dans les journaux");
+    assertEquals(logs.some((l) => /sk-|gsk_/.test(l)), false, "jamais de clé dans les journaux");
+  } finally { console.error = orig; }
+});

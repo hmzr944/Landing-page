@@ -63,6 +63,16 @@ export type Plan = "free" | "plus";
 export interface Limits { limit: number; genLimit: number; orgLimit: number }
 /* Quotas mensuels appliqués à une personne selon son offre. Une limite « plus » absente ou invalide retombe sur la limite
    gratuite (jamais en dessous) : une erreur de configuration ne peut pas réduire ce qu'une personne avait déjà. */
+/* Échec de l'appel au modèle : la cause exacte part dans les journaux de la fonction (modèle et code HTTP, jamais la clé),
+   et une clé refusée est dite comme telle : ce n'est pas une panne passagère, réessayer ne sert à rien. */
+function modelFailure(e: unknown, generic: string, kind: string, json: (s: number, d: unknown) => Response): Response {
+  const err = e as Error, detail = String(err?.message || e).slice(0, 200);
+  if (err?.name === "Busy") { console.warn(`modèle saturé (${kind})`, detail); return json(503, { error: "occupe" }); }
+  console.error(`échec du modèle (${kind})`, detail);
+  if (err?.name === "KeyRejected") return json(502, { error: "cle_ia_refusee", detail });
+  return json(502, { error: generic, detail });
+}
+
 export function limitsFor(deps: Pick<Deps, "limit" | "genLimit" | "orgLimit" | "plusLimits">, plan: Plan): Limits & { plan: Plan } {
   const free = { limit: deps.limit, genLimit: deps.genLimit ?? 150, orgLimit: deps.orgLimit ?? 400 };
   if (plan !== "plus" || !deps.plusLimits) return { ...free, plan: "free" };
@@ -245,8 +255,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   try {
     res = await deps.callModel({ system: SYSTEM, user: buildPrompt(req), schema: SCHEMA as unknown as Record<string, unknown>, effort: req.mode === "enseigne" ? "medium" : "low" });
   } catch (e) {
-    if ((e as Error)?.name === "Busy") return json(503, { error: "occupe" });
-    return json(502, { error: "le tuteur ne répond pas pour l'instant", detail: String((e as Error)?.message || e).slice(0, 200) });
+    return modelFailure(e, "le tuteur ne répond pas pour l'instant", "dialogue", json);
   }
   const price = deps.price || PRICE;
   const cost = Math.round(((res.inputTokens * price.input + res.outputTokens * price.output) / 1e6) * 1e5) / 1e5;
@@ -311,8 +320,7 @@ async function generate(body: unknown, userId: string, m: string, deps: Deps, js
   try {
     res = await deps.callModel({ system: p.system, user: p.user, schema: p.schema, effort: req.task === "enrichir" ? "low" : "medium", maxTokens: p.maxTokens });
   } catch (e) {
-    if ((e as Error)?.name === "Busy") return json(503, { error: "occupe" });
-    return json(502, { error: "la génération ne répond pas pour l'instant", detail: String((e as Error)?.message || e).slice(0, 200) });
+    return modelFailure(e, "la génération ne répond pas pour l'instant", "generation", json);
   }
   const price = deps.price || PRICE;
   const cost = Math.round(((res.inputTokens * price.input + res.outputTokens * price.output) / 1e6) * 1e5) / 1e5;
