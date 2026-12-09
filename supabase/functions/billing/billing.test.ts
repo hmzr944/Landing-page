@@ -105,6 +105,21 @@ Deno.test("encodage form imbriqué comme l'attend Stripe", () => {
 });
 
 // ---------- Actions de la personne ----------
+// verify_jwt est désactivé à la passerelle (le webhook Stripe n'a pas de jeton) : la fonction doit tout protéger elle-même
+Deno.test("passerelle sans verify_jwt : paiement, portail et confirmation exigent un vrai compte ; une fausse signature ne contourne rien", async () => {
+  const { deps, stripe } = setup();
+  try {
+    for (const body of [{ action: "checkout", plan: "plus", interval: "month" }, { action: "portal" }, { action: "confirm", session_id: "cs_test_1abc" }]) {
+      assertEquals((await call(deps, body, null)).status, 401, `${body.action} sans jeton`);
+      assertEquals((await call(deps, body, "jwt-faux")).status, 401, `${body.action} avec un jeton refusé par Auth`);
+    }
+    // un corps « checkout » déguisé en webhook part dans la branche webhook et y est refusé (signature invalide)
+    const r = await handleBilling(new Request("https://fn/billing", { method: "POST", headers: { "stripe-signature": "t=1,v1=00", "content-type": "application/json" }, body: JSON.stringify({ action: "checkout", plan: "plus", interval: "month" }) }), deps);
+    assertEquals(r.status, 400);
+    assertEquals(stripe.calls.length, 0, "aucun appel à Stripe sans compte authentifié");
+  } finally { await stripe.close(); }
+});
+
 Deno.test("connexion exigée ; CORS limité aux origines d'Arbor", async () => {
   const { deps, stripe } = setup();
   try {
