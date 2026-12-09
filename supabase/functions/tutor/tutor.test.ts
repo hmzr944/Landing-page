@@ -22,7 +22,7 @@ function fakeDeps(over: Partial<Deps> = {}, modelOut: Record<string, unknown> = 
     usedThisMonth: async () => 0,
     record: async (e) => { recorded.push(e); },
     callModel: async () => ({
-      text: JSON.stringify({ reply: "Le masque ne transporte rien : à quoi sert-il quand on compare deux adresses ?", verdict: "faux", misconception: "confond masque et passerelle", hint_level: 0,
+      text: JSON.stringify({ reply: "Le masque ne transporte rien : à quoi sert-il quand on compare deux adresses ?", verdict: "faux", quality: "erreur_conceptuelle", misconception: "confond masque et passerelle", hint_level: 0,
         citations: [{ passage: 1, quote: "nombre de bits constituant l'identifiant de réseau" }, { passage: 2, quote: "phrase inventée qui n'est pas dans le cours" }],
         correct_points: [], missing: ["le masque sépare réseau et machine"], done: false, next_activity: "relire_passage", ...modelOut }),
       stop: "end_turn", model: "openai/gpt-oss-120b", inputTokens: 1000, outputTokens: 200,
@@ -99,7 +99,7 @@ Deno.test("validation : tailles bornées, historique limité", () => {
 Deno.test("le prompt numérote les passages avec leur page", () => {
   const v = validate(body);
   assert(v.ok);
-  if (v.ok) { const p = buildPrompt(v.req); assert(p.includes("[P1] (page 3)")); assert(p.includes("Réponse de l'étudiant : Le masque envoie")); }
+  if (v.ok) { const p = buildPrompt(v.req); assert(p.includes("[P1] (page 3)")); assert(p.includes("Message de l'étudiant : Le masque envoie")); }
 });
 
 Deno.test("citations : accents et guillemets tolérés, extraits inventés refusés", () => {

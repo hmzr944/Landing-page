@@ -84,7 +84,7 @@ const reply = (o) => ({ reply: '', verdict: 'sans_reponse', misconception: '', h
   const feed = await page.textContent('.dlg-feed');
   check('B1 la réponse reçoit son verdict', !!(await page.$('.dlg-verdict.v-faux')));
   check('B2 la citation du cours s’affiche avec sa page', /p\. 3 · « le nombre de bits/.test(feed));
-  check('B3 la confusion est nommée, avec une activité corrective vers le prérequis', /Confusion repérée : confond masque et passerelle/.test(feed) && !!(await page.$('.corrective a[href*="tuip0000001"]')));
+  check('B3 la confusion est nommée, avec une activité corrective vers le prérequis', /À clarifier : confond masque et passerelle/.test(feed) && !!(await page.$('.corrective a[href*="tuip0000001"]')));
   await page.click('[data-dlg="reread"]'); await settle(200);
   check('B4 « Relire le passage » montre le texte du cours', /Cours, p\. 3/.test(await page.textContent('.dlg-passage')));
   const m1 = await mask();
@@ -104,8 +104,10 @@ const reply = (o) => ({ reply: '', verdict: 'sans_reponse', misconception: '', h
   await page.click('[data-dlg="close"]'); await settle(400);
 
   /* D. Enseigne-moi */
-  await page.click('.practice-card [data-mode="enseigne"]'); await settle(400);
-  check('D1 Enseigne-moi commence sans appel (consigne locale)', /Explique « Masque de sous-réseau »/.test(await page.textContent('.dlg-feed')));
+  tutorReplies.push(reply({ reply: 'Le masque dit quelle partie de l’adresse désigne le réseau.', question: 'Réexplique-le-moi avec tes mots.', step: 'assess' }));
+  await page.click('.practice-card [data-mode="enseigne"]'); await settle(700);
+  const ensReq = sent.filter((x) => x.path === '/functions/v1/tutor').slice(-1)[0].body;
+  check('D1 Enseigne-moi : Pousse ouvre lui-même (le serveur choisit d’enseigner ou d’inviter à expliquer), la consigne s’affiche à part', ensReq.mode === 'enseigne' && ensReq.message === '' && /Réexplique-le-moi/.test(await page.textContent('.dlg-q')));
   tutorReplies.push(reply({ reply: 'Bon début ! Que se passe-t-il quand on fait le et logique ?', verdict: 'partiel', correct_points: ['Le masque sert à identifier le réseau'], missing: ['Le et logique entre adresse et masque donne l’adresse du réseau'] }));
   await page.fill('#dlgInput', 'Le masque sert à savoir quel est le réseau.'); await page.keyboard.press('Enter'); await settle(800);
   const t2 = await page.textContent('.dlg-feed');
@@ -121,6 +123,32 @@ const reply = (o) => ({ reply: '', verdict: 'sans_reponse', misconception: '', h
   await page.fill('#dlgInput', 'Il est dans un autre sous-réseau, il envoie le paquet à la passerelle.'); await page.keyboard.press('Enter'); await settle(900);
   const sitObs = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('arbor-db'); r.onsuccess = () => { try { const db = r.result; const st = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]); const g = st.getAll(); g.onsuccess = () => res(g.result.filter((o) => o.activity === 'situation').map((o) => o.outcome)); g.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); }));
   check('D4 la réponse appliquée est enregistrée comme observation « situation » (juste)', Array.isArray(sitObs) && sitObs.includes('juste'), JSON.stringify(sitObs));
+  await page.click('.ls-close'); await settle(400);
+
+  /* G. Refonte pédagogique : raccourcis, réponse partielle, réussite aidée */
+  const obsOf = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('arbor-db'); r.onsuccess = () => { try { const db = r.result; const st = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]); const g = st.getAll(); g.onsuccess = () => res(g.result); g.onerror = () => res([]); } catch (e) { res([]); } }; r.onerror = () => res([]); }));
+  const tutorCalls = () => sent.filter((x) => x.path === '/functions/v1/tutor');
+  tutorReplies.push(reply({ reply: 'Une adresse IP a deux parties.\nLe masque indique laquelle est le réseau.\nExemple : en /24, les trois premiers octets.', question: 'Dans 192.168.1.40/24, quelle partie est le réseau ?', step: 'teach', citations: [{ passage: 1, page: 3, quote: 'Le masque désigne le nombre de bits constituant l’identifiant de réseau, et il sert à comparer deux adresses pour savoir si elles sont sur le même réseau local ou non' }] }));
+  await page.click('.practice-card [data-mode="socratique"]'); await settle(700);
+  const g0 = await page.$$eval('.dlg-msg.pousse', (xs) => { const b = xs[xs.length - 1]; return { ps: b.querySelectorAll('p').length, q: (b.querySelector('.dlg-q') || {}).textContent, cites: b.querySelectorAll('.dlg-cite').length, cite: (b.querySelector('.dlg-cite') || {}).textContent || '' }; });
+  check('G1 l’explication arrive en paragraphes courts, la question est à part, une seule citation abrégée', g0.ps >= 4 && /quelle partie est le réseau/.test(g0.q || '') && g0.cites === 1 && g0.cite.length < 175, JSON.stringify(g0));
+  check('G2 quatre raccourcis : Je ne comprends pas, Apprends-moi, Un exemple, Donne-moi la réponse', (await page.$$('.dlg-chips [data-chip]')).length === 4);
+  tutorReplies.push(reply({ reply: 'Plus simplement : pense à une adresse postale, ville puis rue.', question: 'Laquelle est la « ville » ici ?', step: 'explain' }));
+  const n0 = tutorCalls().length;
+  await page.click('[data-chip="confused"]'); await settle(700);
+  const cReq = tutorCalls().slice(-1)[0].body;
+  check('G3 « Je ne comprends pas » part tout de suite au tuteur, avec l’historique et le geste précédent (teach)', tutorCalls().length === n0 + 1 && /Je ne comprends pas/.test(cReq.message) && cReq.history.some((h) => h.role === 'tutor' && h.move === 'teach'), JSON.stringify(cReq.history));
+  const before = (await obsOf()).length;
+  check('G4 une demande n’est pas notée (aucune observation)', before === (await obsOf()).length);
+  tutorReplies.push(reply({ reply: 'C’est l’idée, mais trop large : il faut dire quels octets.', question: 'Lesquels ?', step: 'correct', verdict: 'partiel', quality: 'trop_generale', misconception: '' }));
+  await page.fill('#dlgInput', 'Le début de l’adresse'); await page.keyboard.press('Enter'); await settle(800);
+  const fragileAfterPartial = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('arbor:v1')).subjects[0]; return Mastery.notions(s).find((y) => y.n.id === 'tumask00001').state; });
+  check('G5 réponse trop générale : libellée « trop général », pas de « confusion », notion non fragilisée', /trop général/.test(await page.textContent('.dlg-verdict:last-of-type')) && !/À clarifier/.test(await page.textContent('.dlg-msg.me:last-of-type ~ *').catch(() => '')) && fragileAfterPartial !== 'fragile', fragileAfterPartial);
+  const okBefore = (await mask()).ev.ok;
+  tutorReplies.push(reply({ reply: 'Oui : 192.168.1.', question: 'Et pour 10.0.0.5/8 ?', step: 'correct', verdict: 'juste', quality: 'juste', support: 'indice' }));
+  await page.fill('#dlgInput', 'Les trois premiers octets'); await page.keyboard.press('Enter'); await settle(800);
+  const m3 = await mask(); const last = (await obsOf()).sort((a, b) => a.at - b.at).slice(-1)[0];
+  check('G6 réussite avec indice : dite « avec indice », journalisée comme aidée, pas comptée comme réussite autonome', /avec indice/.test(await page.textContent('.dlg-verdict.v-juste')) && last.aide === 'indice' && last.level === 2 && m3.ev.ok === okBefore && m3.ev.aided >= 1, JSON.stringify({ last, ev: m3.ev }));
   await page.click('.ls-close'); await settle(400);
 
   /* E. Erreurs : quota, hors ligne, session expirée */

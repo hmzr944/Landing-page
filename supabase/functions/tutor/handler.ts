@@ -13,11 +13,12 @@ import { needsModel, ORG_TASKS, type OrgDb, OrgError, type OrgTask, orgTask } fr
 import { DECOUVERTE_TASKS, DecouverteError, type DecouverteTask, decouverteTask } from "./decouverte.ts";
 import { LEARN_TASKS, LearnError, type LearnTask, learnTask } from "./learning.ts";
 import { integrityOf, type StoredDoc, verifyPassages } from "./pdftext.ts";
+import { decideMove, guard, MOVES, type Move, type Plan as PedPlan, QUALITIES, type Quality, VERDICT_OF } from "./pedagogy.ts";
 
 export type Mode = "socratique" | "enseigne" | "situation";
 export type Kind = "dialogue" | "generation" | "org";
 export interface Passage { page?: number; text: string }
-export interface Turn { role: "tutor" | "student"; text: string }
+export interface Turn { role: "tutor" | "student"; text: string; move?: Move; hint_level?: number; quality?: Quality }
 export interface TutorRequest {
   mode: Mode;
   notion: { title: string; course?: string };
@@ -25,6 +26,8 @@ export interface TutorRequest {
   history?: Turn[];
   message?: string;
   hint?: boolean;
+  strict?: boolean; // évaluation stricte : la réponse n'est pas donnée sur demande
+  ui?: number; // 2 : l'interface affiche la question à part ; sinon (ancienne version en cache) elle est remise à la fin du texte
   learner?: { state?: string; misconceptions?: string[]; prerequisites?: string[] };
 }
 export interface ModelResult {
@@ -86,45 +89,67 @@ export const PRICE = { input: 0, output: 0 };
 export const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "verdict", "misconception", "hint_level", "citations", "correct_points", "missing", "done", "next_activity"],
+  required: ["step", "quality", "reply", "question", "misconception", "hint_level", "citations", "beyond_course", "course_gap", "correct_points", "missing", "done", "next_activity"],
   properties: {
-    reply: { type: "string", description: "Message à l'étudiant, en français, tutoiement, 80 mots au plus." },
-    verdict: { type: "string", enum: ["juste", "partiel", "faux", "sans_reponse", "hors_cours"] },
-    misconception: { type: "string", description: "Confusion conceptuelle repérée, en quelques mots (vide s'il n'y en a pas)." },
+    step: { type: "string", enum: MOVES, description: "Geste pédagogique réellement fait dans ce message (celui demandé par la consigne)." },
+    quality: { type: "string", enum: QUALITIES, description: "Qualité de la DERNIÈRE réponse de l'étudiant ; « aucune » s'il n'a pas répondu à une question (demande, début)." },
+    reply: { type: "string", description: "Message à l'étudiant, en français, tutoiement. Paragraphes courts. Sans la question finale." },
+    question: { type: "string", description: "UNE seule question (ou consigne) à la fin, courte. Vide si aucune." },
+    misconception: { type: "string", description: "Seulement si quality = erreur_conceptuelle : la confusion en quelques mots. Sinon vide." },
     hint_level: { type: "integer", description: "0 si aucun indice, puis 1, 2, 3 de plus en plus précis." },
     citations: {
       type: "array",
+      description: "Au plus UNE citation courte, quand elle aide l'étudiant.",
       items: {
         type: "object", additionalProperties: false, required: ["passage", "quote"],
-        properties: { passage: { type: "integer", description: "Numéro du passage, à partir de 1." }, quote: { type: "string", description: "Extrait copié mot pour mot dans ce passage." } },
+        properties: { passage: { type: "integer", description: "Numéro du passage, à partir de 1." }, quote: { type: "string", description: "Extrait court (une phrase) copié mot pour mot dans ce passage." } },
       },
     },
+    beyond_course: { type: "string", description: "Si tu as ajouté une explication ou un exemple qui ne vient PAS du cours : dis lequel en quelques mots. Sinon vide." },
+    course_gap: { type: "boolean", description: "Vrai si le cours ne contient pas l'information demandée." },
     correct_points: { type: "array", items: { type: "string" } },
     missing: { type: "array", items: { type: "string" } },
-    done: { type: "boolean", description: "Vrai quand l'étudiant a montré qu'il a compris la notion." },
+    done: { type: "boolean", description: "Vrai quand l'étudiant a montré seul (sans indice) qu'il a compris, par au moins deux vérifications de types différents." },
     next_activity: { type: "string", enum: ["continuer", "relire_passage", "revoir_prerequis", "terminer"] },
   },
 } as const;
 
-const SYSTEM = `Tu es Pousse, le tuteur d'Arbor. Tu aides un étudiant à comprendre une notion de SON cours.
+const SYSTEM = `Tu es Pousse, le tuteur d'Arbor. Ton but : que l'étudiant COMPRENNE une notion de SON cours. Tu es un professeur qui enseigne, pas un examinateur qui pose des questions.
 
-Règles absolues :
-- Appuie-toi uniquement sur les passages du cours fournis, numérotés [P1], [P2]… Ne corrige jamais l'étudiant avec une information absente des passages. Si les passages ne permettent pas de répondre, dis-le simplement et mets verdict = "hors_cours".
-- Chaque fois que tu t'appuies sur le cours, ajoute une citation : le numéro du passage et un extrait copié mot pour mot (pas de reformulation dans "quote").
-- Réponds en français, en tutoyant, avec bienveillance et sans infantiliser. 80 mots au plus.
+Méthode (appliquée avec souplesse) : ENSEIGNER → ILLUSTRER → ACCOMPAGNER → VÉRIFIER → CORRIGER → CONSOLIDER.
+À chaque message, une consigne « Geste à faire maintenant » te dit quoi faire : suis-la, et mets ce geste dans "step".
 
-Mode socratique :
-- Pose une question ouverte à la fois. Ne donne pas la réponse : fais réfléchir.
-- Évalue la dernière réponse de l'étudiant (verdict). S'il confond deux idées, nomme la confusion en quelques mots dans "misconception" (par exemple « confond masque et passerelle »).
-- Indices progressifs : hint_level 1 (piste), 2 (piste plus précise), 3 (presque la réponse). N'en donne que si l'étudiant le demande ou s'il s'est trompé deux fois.
-- Quand l'étudiant a montré qu'il a compris, félicite-le brièvement, done = true, next_activity = "terminer".
+Format Enseigner / Expliquer (130 mots au plus, jamais un gros bloc) :
+1. L'idée en une phrase simple.
+2. La définition essentielle (celle du cours), courte.
+3. Décomposition en 2 ou 3 éléments, une ligne chacun.
+4. Un exemple concret, puis le lien avec la vie réelle ou le métier.
+5. Les mots techniques à retenir, définis.
+Une analogie est bienvenue si elle ne déforme pas la notion.
 
-Mode Enseigne-moi :
-- L'étudiant explique la notion avec ses mots. Évalue l'exactitude et la complétude par rapport aux passages.
-- correct_points : ce qui est juste ; missing : ce qui manque d'important ; misconception : une erreur de fond s'il y en a une.
-- reply : un retour précis et encourageant, puis une question qui l'aide à compléter.
+Fidélité au cours :
+- Le contenu du cours vient des passages [P1], [P2]… N'attribue jamais au cours ce qui n'y est pas.
+- Tu peux ajouter une explication ou un exemple extérieur pour aider à comprendre, mais signale-le dans le texte (« en dehors de ton cours, … ») et dans "beyond_course".
+- Si le cours ne contient pas l'information, dis-le simplement et mets course_gap = true.
+- Au plus une citation courte, seulement si elle aide ; "quote" est copié mot pour mot.
 
-next_activity : "revoir_prerequis" si l'erreur vient d'une notion préalable listée, "relire_passage" si la réponse est dans un passage qu'il n'a pas compris, sinon "continuer" ou "terminer".`;
+Évaluer une réponse ("quality") sans confondre :
+- juste : l'idée est correcte, même formulée simplement.
+- incomplete : juste mais il manque un élément important.
+- trop_generale : pas fausse, mais trop vague pour être la notion (ex. « tout ce qui concerne X »).
+- mal_formulee : l'idée est là, les mots sont imprécis.
+- erreur_conceptuelle : l'étudiant confond deux idées ou affirme quelque chose de faux. Seulement là, remplis "misconception".
+- hors_sujet ; aucune (pas de réponse à évaluer : une demande, un début).
+Une réponse partielle n'est jamais « fausse ». Ne dis jamais « tu confonds » sans expliquer la vraie différence.
+
+Corriger : d'abord ce qui est juste, puis ce qui manque ou ne va pas, l'explication correcte avec un exemple, puis une nouvelle tentative. Sans humilier, sans flatter.
+Vérifier : varie les types (reformuler, donner un exemple, appliquer, repérer une erreur, raisonner, transférer à un cas nouveau), pas seulement « donne la définition ».
+Questions : au plus UNE, dans "question". Jamais de question dans "reply". N'enchaîne pas les questions sans avoir enseigné.
+Indices : hint_level 1 (piste), 2 (piste précise), 3 (presque la réponse) ; explique pourquoi chaque étape.
+Réponds en français, en tutoyant, naturellement, sans infantiliser.
+
+done = true seulement quand l'étudiant a réussi seul au moins deux vérifications de types différents ; alors step = consolidate, next_activity = "terminer".
+next_activity : "revoir_prerequis" si l'erreur vient d'une notion préalable listée, "relire_passage" si un passage précis l'aidera, sinon "continuer" ou "terminer".`;
 
 const clip = (s: unknown, n: number) => String(s ?? "").slice(0, n);
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[«»"“”’']/g, "'").replace(/\s+/g, " ").trim();
@@ -139,7 +164,14 @@ export function validate(body: unknown): { ok: true; req: TutorRequest } | { ok:
   if (!passages.length) return { ok: false, error: "passages trop courts" };
   let total = 0;
   const kept = passages.filter((p) => (total += p.text.length) <= 12000);
-  const history = (Array.isArray(b.history) ? b.history : []).slice(-12).map((t) => ({ role: t?.role === "student" ? "student" : "tutor", text: clip(t?.text, 1500) })) as Turn[];
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-12).map((t) => {
+    const role = t?.role === "student" ? "student" : "tutor";
+    const out: Turn = { role, text: clip(t?.text, 1500) };
+    if (role === "tutor" && MOVES.includes(t?.move as Move)) out.move = t!.move;
+    if (role === "tutor" && Number.isInteger(t?.hint_level)) out.hint_level = Math.max(0, Math.min(3, Number(t!.hint_level)));
+    if (role === "tutor" && QUALITIES.includes(t?.quality as Quality)) out.quality = t!.quality;
+    return out;
+  });
   return {
     ok: true,
     req: {
@@ -149,6 +181,8 @@ export function validate(body: unknown): { ok: true; req: TutorRequest } | { ok:
       history,
       message: clip(b.message, 2000),
       hint: !!b.hint,
+      strict: !!b.strict,
+      ui: b.ui === 2 ? 2 : 1,
       learner: {
         state: clip(b.learner?.state, 40),
         misconceptions: (b.learner?.misconceptions || []).slice(0, 5).map((m) => clip(m, 120)),
@@ -158,10 +192,14 @@ export function validate(body: unknown): { ok: true; req: TutorRequest } | { ok:
   };
 }
 
-export function buildPrompt(r: TutorRequest): string {
+export function planFor(r: TutorRequest): PedPlan {
+  return decideMove({ mode: r.mode, history: r.history || [], message: r.message || "", hint: !!r.hint, strict: !!r.strict, learnerState: r.learner?.state });
+}
+
+export function buildPrompt(r: TutorRequest, plan: PedPlan = planFor(r)): string {
   const lines: string[] = [];
-  lines.push(`Mode : ${r.mode === "socratique" ? "socratique" : r.mode === "situation" ? "mise en situation" : "Enseigne-moi"}`);
-  if (r.mode === "situation") lines.push("Mise en situation : présente une situation concrète et réaliste où la notion doit être appliquée (un problème à résoudre, une décision à prendre), sans donner la réponse. Évalue ensuite la réponse de l'étudiant uniquement d'après les passages : juste, partiel ou faux. Si la situation évolue, décris la conséquence de son choix et pose la question suivante.");
+  lines.push(`Mode : ${r.mode === "socratique" ? "dialogue guidé" : r.mode === "situation" ? "mise en situation" : "Enseigne-moi (l'étudiant réexplique la notion)"}`);
+  if (r.mode === "situation") lines.push("Mise en situation : la notion s'applique à un cas concret et réaliste (un problème à résoudre, une décision à prendre). Évalue la réponse d'après les passages. Si la situation évolue, décris la conséquence du choix.");
   lines.push(`Cours : ${r.notion.course || "(sans titre)"} · Notion : ${r.notion.title}`);
   if (r.learner?.state) lines.push(`État estimé de la notion : ${r.learner.state}`);
   if (r.learner?.misconceptions?.length) lines.push(`Confusions déjà repérées : ${r.learner.misconceptions.join(" ; ")}`);
@@ -170,12 +208,14 @@ export function buildPrompt(r: TutorRequest): string {
   r.passages.forEach((p, i) => lines.push(`[P${i + 1}]${p.page ? ` (page ${p.page})` : ""} ${p.text}`));
   if (r.history?.length) {
     lines.push("", "Échange jusqu'ici :");
-    r.history.forEach((t) => lines.push(`${t.role === "student" ? "Étudiant" : "Pousse"} : ${t.text}`));
+    r.history.forEach((t) => lines.push(`${t.role === "student" ? "Étudiant" : `Pousse${t.move ? ` [${t.move}]` : ""}`} : ${t.text}`));
   }
   lines.push("");
-  if (r.message) lines.push(`${r.mode === "enseigne" ? "Explication de l'étudiant" : "Réponse de l'étudiant"} : ${r.message}`);
-  else if (!r.hint || !r.history?.length) lines.push(r.mode === "socratique" ? "Commence le dialogue par une première question ouverte sur la notion." : r.mode === "situation" ? "Décris la situation et demande à l'étudiant ce qu'il fait." : "Demande à l'étudiant d'expliquer la notion avec ses mots.");
+  if (r.message) lines.push(`${r.mode === "enseigne" ? "Message de l'étudiant (son explication ou sa demande)" : "Message de l'étudiant"} : ${r.message}`);
   if (r.hint) lines.push("L'étudiant demande un indice.");
+  lines.push("", `Geste à faire maintenant (step = ${plan.move}) : ${plan.directive}`);
+  if (plan.question === "none") lines.push("Ne pose aucune question (question = \"\").");
+  if (plan.support !== "autonome") lines.push(`Aide déjà reçue sur cette question : ${plan.support}. Une réponse juste ici n'est pas encore une réussite autonome : propose ensuite une vérification sans aide.`);
   return lines.join("\n");
 }
 
@@ -251,9 +291,10 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const used = await deps.usedThisMonth(user.id, m, "dialogue");
   if (used >= deps.limit) return json(429, { error: "quota", used, limit: deps.limit });
 
+  const ped = planFor(req);
   let res: ModelResult;
   try {
-    res = await deps.callModel({ system: SYSTEM, user: buildPrompt(req), schema: SCHEMA as unknown as Record<string, unknown>, effort: req.mode === "enseigne" ? "medium" : "low" });
+    res = await deps.callModel({ system: SYSTEM, user: buildPrompt(req, ped), schema: SCHEMA as unknown as Record<string, unknown>, effort: ped.intent === "answer" || req.mode === "enseigne" ? "medium" : "low" });
   } catch (e) {
     return modelFailure(e, "le tuteur ne répond pas pour l'instant", "dialogue", json);
   }
@@ -266,21 +307,33 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   let out: Record<string, unknown>;
   try { out = JSON.parse(res.text); } catch { return json(502, { error: "réponse illisible du tuteur", usage }); }
-  const verdicts = ["juste", "partiel", "faux", "sans_reponse", "hors_cours"];
   const nexts = ["continuer", "relire_passage", "revoir_prerequis", "terminer"];
-  const citations = checkCitations(out.citations, req.passages);
-  const dropped = (Array.isArray(out.citations) ? out.citations.length : 0) - citations.length;
+  const g = guard(out, ped);
+  const verified = checkCitations(out.citations, req.passages);
+  const dropped = (Array.isArray(out.citations) ? out.citations.length : 0) - verified.length; // citations inventées retirées
+  const citations = verified.slice(0, 1); // une seule citation courte affichée
+  const courseGap = !!out.course_gap;
+  // « terminé » exige une réussite autonome : jamais après un indice, une démonstration ou une demande
+  const done = !!out.done && g.quality === "juste" && ped.support === "autonome";
   return json(200, {
-    reply: clip(out.reply, 1200),
-    verdict: verdicts.includes(String(out.verdict)) ? out.verdict : "sans_reponse",
-    misconception: clip(out.misconception, 120).trim(),
+    reply: clip(req.ui === 2 || !g.question ? g.reply : `${g.reply}\n\n${g.question}`, 1400),
+    question: g.question,
+    step: g.step,
+    quality: g.quality,
+    verdict: courseGap && g.quality === "aucune" ? "hors_cours" : VERDICT_OF[g.quality],
+    misconception: g.misconception,
+    support: ped.support,
+    intent: ped.intent,
+    frustrated: ped.frustrated,
     hint_level: Math.max(0, Math.min(3, Number(out.hint_level) || 0)),
     citations,
     citations_dropped: dropped,
+    beyond_course: clip(out.beyond_course, 200).trim(),
+    course_gap: courseGap,
     correct_points: (Array.isArray(out.correct_points) ? out.correct_points : []).slice(0, 6).map((x) => clip(x, 200)),
     missing: (Array.isArray(out.missing) ? out.missing : []).slice(0, 6).map((x) => clip(x, 200)),
-    done: !!out.done,
-    next_activity: nexts.includes(String(out.next_activity)) ? out.next_activity : "continuer",
+    done,
+    next_activity: done ? "terminer" : nexts.includes(String(out.next_activity)) && out.next_activity !== "terminer" ? out.next_activity : "continuer",
     usage,
   });
 }

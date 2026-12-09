@@ -2282,7 +2282,15 @@ html.xp-open .mascot { opacity: 0; pointer-events: none; transition: opacity var
 .dlg-msg { max-width: 88%; border-radius: 18px; padding: 10px 14px; line-height: 1.5; }
 .dlg-msg p { margin: 0; }
 .dlg-msg.pousse { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 8px; border-bottom-left-radius: 6px; }
-.dlg-msg.pousse .dlg-cites { grid-column: 1 / -1; }
+.dlg-msg.pousse .dlg-cites { grid-column: 2; }
+.dlg-msg.pousse > :not(.dlg-av) { grid-column: 2; }
+.dlg-msg.pousse > p + p { margin-top: 6px; }
+.dlg-msg.pousse .dlg-q { margin-top: 8px; font-weight: 600; }
+.dlg-msg.pousse .dlg-note { margin-top: 6px; font-size: .82rem; color: var(--text-2); }
+.dlg-msg.pousse .dlg-note i { margin-right: 4px; }
+.dlg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dlg-chips .chip-btn { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; }
+.dlg-chips .chip-btn i { color: var(--lc); }
 .dlg-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--st-learning) 18%, transparent); color: var(--st-learning); }
 .dlg-msg.me { align-self: flex-end; background: var(--lc); color: #fff; border-bottom-right-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
 .dlg-verdict { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: rgb(255 255 255 / .22); }
