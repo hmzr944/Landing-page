@@ -107,3 +107,8 @@ Non modifiés : quotas Plus, secrets, LIVE. Retour arrière : `git checkout b032
   et code HTTP, jamais la clé) ; clé refusée → `cle_ia_refusee` avec un message clair dans l'app. **`tutor` v25** déployé.
 - Quotas Plus fixés à la demande de la propriétaire : `PLUS_TUTOR_MONTHLY_LIMIT=600`, `PLUS_GEN_MONTHLY_LIMIT=600`
   (gratuit inchangé : 60 / 150). La vente Learning Plus s'ouvre (Stripe **Test**). LIVE toujours bloqué.
+- 18 h 20 (heure de Paris) : nouvelle clé d'IA enregistrée par la propriétaire → tuteur fonctionnel (dialogue réel, sources citées,
+  confusion repérée) ; journaux : `tutor` 14/14 réussies, 0 erreur.
+- Achat de bout en bout en Stripe **Test** (carte 4242) : `checkout.session.completed`, `customer.subscription.created/updated`,
+  `invoice.paid` traités une fois chacun, sans erreur ; 1 abonnement `active` (plus, mensuel, livemode=false) ; offre « plus »
+  source `paiement`, valide ; l'écran « Mon abonnement » affiche Learning Plus actif et les quotas 600 / 600.
