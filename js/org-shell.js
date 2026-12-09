@@ -341,7 +341,7 @@
         msg.textContent = '';
       } catch (e) {
         if (text) history = history.filter((h) => h.text !== text);
-        msg.textContent = e.kind === 'auth' ? 'Ta session a expiré : reconnecte-toi.' : e.kind === 'offline' ? 'Pas de connexion : Pousse en a besoin. Ta saisie est gardée.' : e.kind === 'quota' ? 'Tu as utilisé tes échanges du mois avec Pousse.' : `${e.message} Réessaie dans un instant.`;
+        msg.textContent = e.kind === 'auth' ? 'Ta session a expiré : reconnecte-toi.' : e.kind === 'offline' ? 'Pas de connexion : Pousse en a besoin. Ta saisie est gardée.' : e.kind === 'quota' ? 'Tu as utilisé tes échanges du mois avec Pousse.' : e.kind === 'config' ? e.message : `${e.message} Réessaie dans un instant.`;
         if (text) ta.value = text;
       }
       btn.disabled = false;

@@ -86,7 +86,7 @@
       if (e.kind === 'auth') { loginPanel('expired'); return; }
       const msg = e.kind === 'offline' ? 'Pas de connexion internet : le tuteur en a besoin. Tes révisions, elles, marchent hors ligne.'
         : e.kind === 'quota' ? `Tu as utilisé tes ${e.limit || ''} échanges avec Pousse ce mois-ci. Ils reviennent le mois prochain ; les révisions restent illimitées.`
-        : `${e.message} Réessaie dans un instant.`;
+        : e.kind === 'config' ? e.message : `${e.message} Réessaie dans un instant.`;
       add(`<p>${d.ic('warning-circle', true)} ${d.esc(msg)}</p>`, 'dlg-msg system warn');
     }
 
