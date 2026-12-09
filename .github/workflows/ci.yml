@@ -57,7 +57,7 @@ jobs:
       matrix:
         include:
           - groupe: student
-            suites: intro maturite welcome onboarding student-path home-adaptive learning-flow foundations explore motion motion-system responsive fiche jeu-de-mesure parcours moteur actif mesure learn spaces universel partage site site-home site-v3 surfaces tree3d-app app-v3 app-fonction app-ecrans web-lot1 billing web-site-shell
+            suites: intro maturite welcome onboarding student-path home-adaptive learning-flow foundations explore motion motion-system responsive fiche jeu-de-mesure parcours moteur mastery-unit actif mesure learn spaces universel partage site site-home site-v3 surfaces tree3d-app app-v3 app-fonction app-ecrans web-lot1 billing web-site-shell
           - groupe: import
             suites: pdf-structure pdf-mixed data-safety engines corpus-metier benchmark
           - groupe: business

@@ -84,7 +84,8 @@
     if (!c || c.last == null) return v2() && pratique(n).app.length ? 'applied' : discovered || lessonOf(n) ? 'seen' : 'new';
     const r = SRS.retrievability(c, now);
     const recentIllusion = c.illusions && c.illusionAt && now - c.illusionAt < 30 * DAY;
-    if (c.s >= 21 && r >= 0.85 && (c.lastG == null || c.lastG >= 3) && !SRS.isDue(c, now) && proven(n)) return v2() ? etatPratique(n) : 'mastered';
+    // une certitude démentie depuis moins de 30 jours interdit « maîtrisée », même si la stabilité est remontée (fausse maîtrise)
+    if (c.s >= 21 && r >= 0.85 && (c.lastG == null || c.lastG >= 3) && !recentIllusion && !SRS.isDue(c, now) && proven(n)) return v2() ? etatPratique(n) : 'mastered';
     if (SRS.isDue(c, now)) return 'due';
     if (openMisconception(n) || ((c.lapses || 0) >= 2 && c.s < 21) || recentIllusion || r < 0.7 || c.lastG === 1) return 'fragile';
     return v2() && pratique(n).app.length ? 'applied' : 'learning';
