@@ -84,3 +84,18 @@ LIVE reste hors du plan : il demande `STRIPE_ALLOW_LIVE=oui`, une clé `sk_live_
   même client ; `GET /v1/subscriptions?customer=…&status=all` répond (liste vide). L'expiration
   (`POST /v1/checkout/sessions/{id}/expire`) n'est pas offerte par le connecteur : couverte seulement par le test Deno.
   Reste dans Stripe Test : client `cus_VmMbkfkA4TTJtE` (métadonnée `arbor_test`), sans abonnement ; ses 2 sessions expirent seules en 24 h.
+
+## 5. Exécution — 9 décembre 2026, ~16 h 40 UTC (autorisée)
+
+| Étape | Résultat |
+|---|---|
+| Contrôle préalable `billing` | sans `verify_jwt`, la fonction exige elle-même un jeton validé par Supabase Auth (`auth.getUser`) pour `status`, `checkout`, `portal`, `confirm` ; un en-tête `stripe-signature` envoie vers la branche webhook (signature HMAC obligatoire). Test Deno ajouté (`passerelle sans verify_jwt…`), 110/110 verts |
+| `tutor` | déployé → **v24** (`verify_jwt=true`), contient `dadd4be` et `e75983f` (vérifié dans le paquet déployé) |
+| `billing` | déployé → **v2** (`verify_jwt=false`), contient `7086fc0` |
+| `swift-worker` | 0 appel depuis sa création, aucune référence (dépôt, webhook Stripe Test), `verify_jwt=true` donc inutilisable comme webhook → **supprimée** (code sauvegardé avant) |
+| Checkout protégé (production) | sans jeton, clé publique en guise de jeton, faux JWT : **401** pour `checkout` et `portal` ; fausse signature webhook : **400** ; CORS limité à `https://hmzr944.github.io` |
+| Tutor (production) | sans jeton : 401 à la passerelle ; clé publique seule : 401 de la fonction ; CORS OK. **Réponse réelle de l'IA non testée** : il faut un compte connecté (pas de compte de test créé en production) |
+| Webhook Stripe **Test** | abonnement d'essai sans paiement créé puis résilié pour le client de test : `customer.subscription.created`, `invoice.paid`, `customer.subscription.deleted` livrés (`pending_webhooks=0`), traités une fois, statut `ignore` (client non rattaché), aucune erreur ; 0 abonnement, 0 offre, 0 client en base |
+| Journaux (1 h) | `billing` 9 requêtes, 0 erreur serveur, 0 log d'erreur ; `tutor` 3 requêtes, 0 erreur serveur, 0 log d'erreur |
+
+Non modifiés : quotas Plus, secrets, LIVE. Retour arrière : `git checkout b032600 -- supabase/functions/tutor` (resp. `e75983f` pour `billing`) puis redéployer.
