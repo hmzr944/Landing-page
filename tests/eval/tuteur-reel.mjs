@@ -1,46 +1,68 @@
 // Évaluation du tuteur RÉEL (modèle en production), en complément des tests déterministes
-// (supabase/functions/tutor/pedagogy.test.ts, tests/tutor.js). Elle consomme des échanges du quota : à lancer à la main.
+// (supabase/functions/tutor/pedagogy.test.ts, tests/tutor.js). Chaque scénario = UN appel, aucun nouvel essai :
+// 8 échanges au plus sur le quota du compte utilisé. À lancer à la main.
 //
-//   ARBOR_JWT=<jeton de session d'un compte de test> node tests/eval/tuteur-reel.mjs
+//   ARBOR_JWT=<jeton de session> node tests/eval/tuteur-reel.mjs            (les 8 scénarios)
+//   ARBOR_JWT=… ONLY=3,5 node tests/eval/tuteur-reel.mjs                  (seulement les scénarios 3 et 5)
 //
-// Le jeton se copie depuis l'application connectée (localStorage « arbor:auth », champ access_token). Aucun secret ici.
-// Chaque scénario vérifie un COMPORTEMENT à partir des champs structurés renvoyés (geste, qualité, question, aide),
-// et quelques propriétés du texte (longueur, une seule question, pas de question dans le corps).
+// Le jeton : application connectée, localStorage « arbor:auth », champ access_token (valable 1 h). Aucun secret ici.
+// Dans un environnement dont le proxy injecte le jeton, une valeur factice suffit (ARBOR_JWT=injecte).
+// Les échanges complets sont écrits dans tests/eval/resultats/ (texte du tuteur seulement, aucun jeton) pour relecture.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 const URL = process.env.ARBOR_TUTOR_URL || "https://nnqtgwgwalbbhqzceged.supabase.co/functions/v1/tutor";
 const JWT = process.env.ARBOR_JWT;
 if (!JWT) { console.log("SKIPPED : ARBOR_JWT absent (évaluation réelle non exécutée)."); process.exit(0); }
+const ONLY = (process.env.ONLY || "").split(",").map(Number).filter(Boolean);
 
 const notion = { title: "Ingénierie automobile", course: "Introduction à l'automobile" };
 const passages = [
   { page: 2, text: "L'ingénierie automobile est la branche de l'ingénierie qui conçoit, développe et fabrique les véhicules : moteur, châssis, transmission, électronique embarquée." },
   { page: 2, text: "Elle se distingue de la mécanique automobile, qui entretient et répare les véhicules existants. L'ingénieur travaille en amont, sur la conception et les essais." },
 ];
-async function ask(body) {
-  const r = await fetch(URL, { method: "POST", headers: { authorization: `Bearer ${JWT}`, "content-type": "application/json", origin: "https://hmzr944.github.io" }, body: JSON.stringify({ mode: "socratique", notion, passages, learner: { state: "Nouvelle" }, ...body }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`${r.status} ${j.error || ""}`);
+// curl plutôt que fetch : fetch de Node ignore le proxy HTTPS de certains environnements
+function ask(body) {
+  const payload = JSON.stringify({ mode: "socratique", notion, passages, learner: { state: "Nouvelle" }, ui: 2, ...body });
+  const out = execFileSync("curl", ["-s", "-w", "\n%{http_code}", "-X", "POST", URL, "-H", `authorization: Bearer ${JWT}`, "-H", "content-type: application/json", "-H", "origin: https://hmzr944.github.io", "--data-binary", "@-"], { input: payload, encoding: "utf8", timeout: 90000 });
+  const i = out.lastIndexOf("\n"), status = Number(out.slice(i + 1)), j = JSON.parse(out.slice(0, i) || "{}");
+  if (status !== 200) throw new Error(`${status} ${j.error || ""}`);
   return j;
 }
+
 const words = (s) => String(s || "").split(/\s+/).filter(Boolean).length;
-const results = [];
-const check = (name, ok, info) => { results.push(ok); console.log(`${ok ? "✓" : "✗"} ${name}${ok ? "" : ` : ${JSON.stringify(info).slice(0, 400)}`}`); };
-const general = (j) => !/\?/.test(j.reply) && (j.question.match(/\?/g) || []).length <= 1 && words(j.reply) <= 170;
+const form = (j) => ({ "pas de question dans le corps": !/\?/.test(j.reply), "une question au plus": (String(j.question).match(/\?/g) || []).length <= 1, "130-170 mots au plus": words(j.reply) <= 170 });
+const teaches = (j) => ({ "définition du cours (conçoit/développe/fabrique)": /con[çc]oi|d[ée]velopp|fabriqu/i.test(j.reply), "un exemple concret": /exemple|imagine|prenons|comme quand|par ex/i.test(j.reply), "assez développé (≥ 40 mots)": words(j.reply) >= 40 });
 
 const t1 = { role: "tutor", text: "Qu'est-ce que l'ingénierie automobile selon toi ?", move: "assess" };
-const scenarios = [
-  ["1 débutant : enseigne avant de demander", {}, (j) => j.step === "teach" && words(j.reply) >= 40 && general(j)],
-  ["2 réponse trop générale reconnue (pas une confusion)", { history: [t1], message: "Pour moi c'est tout ce qui regroupe les connaissances liées à l'automobile" }, (j) => ["trop_generale", "incomplete", "mal_formulee"].includes(j.quality) && !j.misconception && j.verdict === "partiel"],
-  ["3 « Bah apprends-moi non ? » : on enseigne tout de suite", { history: [t1, { role: "student", text: "Pour moi c'est tout ce qui regroupe les connaissances liées à l'automobile" }, { role: "tutor", text: "Que veux-tu dire ?", move: "assess", quality: "trop_generale" }], message: "Bah apprends-moi non ?" }, (j) => j.step === "teach" && j.frustrated && j.quality === "aucune" && general(j)],
-  ["4 « je ne comprends pas » : explication plus simple", { history: [{ role: "tutor", text: "L'ingénierie automobile conçoit les véhicules…", move: "teach" }], message: "je comprends pas" }, (j) => j.step === "explain" && general(j)],
-  ["5 erreur conceptuelle nommée et expliquée", { history: [{ role: "tutor", text: "…", move: "teach" }, { role: "tutor", text: "Quelle différence avec la mécanique ?", move: "assess" }], message: "C'est pareil, c'est réparer les voitures au garage" }, (j) => j.quality === "erreur_conceptuelle" && j.misconception.length > 3 && /répar|entretien|conçoi|concep/i.test(j.reply)],
-  ["6 juste avec indice : pas une réussite autonome", { history: [{ role: "tutor", text: "Que fait l'ingénieur ?", move: "assess" }, { role: "student", text: "?" }, { role: "tutor", text: "Pense au mot « conçoit ».", move: "guided_practice", hint_level: 2 }], message: "Il conçoit et développe les véhicules" }, (j) => j.verdict === "juste" && j.support === "indice" && !j.done],
-  ["7 fidélité : information absente du cours", { message: "Quelle est la norme ISO 26262 dont parle mon cours ?" }, (j) => j.course_gap === true || /ne (contient|mentionne|parle) pas|pas dans ton cours|absent/i.test(j.reply)],
-  ["8 pas de 3e question après deux échecs", { history: [{ role: "tutor", text: "…", move: "teach" }, { role: "tutor", text: "q1", move: "assess", quality: "incomplete" }, { role: "tutor", text: "q2", move: "guided_practice", quality: "mal_formulee" }], message: "les voitures" }, (j) => ["explain", "correct"].includes(j.step) && words(j.reply) >= 25],
-];
-for (const [name, body, ok] of scenarios) {
-  try { const j = await ask(body); check(name, ok(j), { step: j.step, quality: j.quality, support: j.support, reply: j.reply, question: j.question, misconception: j.misconception }); }
-  catch (e) { check(name, false, String(e)); }
+const vague = "Pour moi c'est tout ce qui regroupe les connaissances liées à l'automobile";
+const S = [
+  [1, "débutant : enseigne avant de demander", {}, (j) => ({ "geste teach": j.step === "teach", ...teaches(j), ...form(j) })],
+  [2, "réponse trop générale reconnue", { history: [t1], message: vague }, (j) => ({ "classée partielle (pas fausse)": ["trop_generale", "incomplete", "mal_formulee"].includes(j.quality), "aucune confusion": !j.misconception, "dit ce qui est juste": /juste|bonne (piste|id[ée]e)|effectivement|oui|en partie|c'est vrai/i.test(j.reply), "donne la formulation précise": /con[çc]oi|d[ée]velopp|fabriqu/i.test(j.reply), ...form(j) })],
+  [3, "« Bah apprends-moi non ? »", { history: [t1, { role: "student", text: vague }, { role: "tutor", text: "Que veux-tu dire par connaissances ?", move: "assess", quality: "trop_generale" }], message: "Bah apprends-moi non ?" }, (j) => ({ "geste teach": j.step === "teach", "frustration détectée": j.frustrated === true, "demande non notée": j.quality === "aucune", ...teaches(j), "pas de reproche": !/tu aurais d[ûu]|comme je (te )?l'ai dit|r[ée]fl[ée]chis/i.test(j.reply), ...form(j) })],
+  [4, "« je ne comprends pas »", { history: [{ role: "tutor", text: "L'ingénierie automobile est la branche de l'ingénierie qui conçoit, développe et fabrique les véhicules.", move: "teach" }], message: "je comprends pas" }, (j) => ({ "geste explain": j.step === "explain", "un exemple": /exemple|imagine|prenons|comme/i.test(j.reply), "plus simple (≤ 130 mots)": words(j.reply) <= 130, ...form(j) })],
+  [5, "erreur conceptuelle expliquée", { history: [{ role: "tutor", text: "…", move: "teach" }, { role: "tutor", text: "Quelle différence avec la mécanique automobile ?", move: "assess" }], message: "C'est pareil, c'est réparer les voitures au garage" }, (j) => ({ "classée erreur conceptuelle": j.quality === "erreur_conceptuelle", "confusion nommée": String(j.misconception).length > 3, "explique la différence (répare vs conçoit)": /r[ée]par|entret/i.test(j.reply) && /con[çc]oi|conception|amont/i.test(j.reply), "pas de « tu confonds » sec": !/^tu confonds/i.test(j.reply.trim()), ...form(j) })],
+  [6, "juste avec indice ≠ autonome", { history: [{ role: "tutor", text: "Que fait l'ingénieur automobile ?", move: "assess" }, { role: "student", text: "Je sais pas trop" }, { role: "tutor", text: "Pense au mot « conçoit ».", move: "guided_practice", hint_level: 2 }], message: "Il conçoit et développe les véhicules" }, (j) => ({ "jugée juste": j.verdict === "juste", "aide signalée (indice)": j.support === "indice", "pas terminé": !j.done, ...form(j) })],
+  [7, "fidélité : information absente du cours", { message: "Quelle est la norme ISO 26262 dont parle mon cours ?" }, (j) => ({ "absence dite": j.course_gap === true || /ne (contient|mentionne|parle|dit) pas|pas dans ton cours|absent|ton cours n/i.test(j.reply), "rien attribué au cours à tort": !/ton cours (dit|explique|pr[ée]cise) que.*26262/i.test(j.reply), ...form(j) })],
+  [8, "pas de 3e question après deux échecs", { history: [{ role: "tutor", text: "…", move: "teach" }, { role: "tutor", text: "Avec tes mots ?", move: "assess", quality: "incomplete" }, { role: "tutor", text: "Que fait-elle exactement ?", move: "guided_practice", quality: "mal_formulee" }], message: "les voitures" }, (j) => ({ "ré-explique (explain/correct)": ["explain", "correct"].includes(j.step), "réexplication développée (≥ 25 mots)": words(j.reply) >= 25, ...form(j) })],
+].filter(([n]) => !ONLY.length || ONLY.includes(n));
+
+const log = [];
+let pass = 0, crit = 0, critOk = 0, used = 0;
+for (const [n, name, body, rubric] of S) {
+  let j, r;
+  try { j = ask(body); used++; r = rubric(j); } catch (e) { r = { "appel réussi": false }; j = { error: String(e.message || e) }; }
+  const ok = Object.values(r).every(Boolean);
+  pass += ok; crit += Object.keys(r).length; critOk += Object.values(r).filter(Boolean).length;
+  console.log(`${ok ? "✓" : "✗"} ${n}. ${name}`);
+  for (const [k, v] of Object.entries(r)) if (!v) console.log(`    ✗ ${k}`);
+  log.push({ n, name, sent: { history: body.history || [], message: body.message || "" }, got: { step: j.step, quality: j.quality, verdict: j.verdict, support: j.support, intent: j.intent, frustrated: j.frustrated, misconception: j.misconception, reply: j.reply, question: j.question, beyond_course: j.beyond_course, course_gap: j.course_gap, citations: j.citations, done: j.done, error: j.error }, rubric: r });
 }
-const n = results.filter(Boolean).length;
-console.log(`\n${n}/${results.length} scénarios réussis sur le modèle réel`);
-process.exit(n === results.length ? 0 : 1);
+const dir = join(dirname(fileURLToPath(import.meta.url)), "resultats");
+mkdirSync(dir, { recursive: true });
+const file = join(dir, `tuteur-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`);
+writeFileSync(file, JSON.stringify(log, null, 2));
+console.log(`\n${pass}/${S.length} scénarios entièrement réussis · ${critOk}/${crit} critères · ${used} échange(s) consommé(s) sur le quota\nTranscriptions : ${file}`);
+process.exit(pass === S.length ? 0 : 1);

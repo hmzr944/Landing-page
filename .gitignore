@@ -4,3 +4,4 @@ node_modules/
 
 # Cache local de la CLI Supabase (projet lié, versions) : propre à chaque machine
 supabase/.temp/
+tests/eval/resultats/
