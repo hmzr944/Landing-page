@@ -66,9 +66,12 @@ const noNav = (page) => page.evaluate((s) => document.querySelector(s).addEventL
     check('A04 inclinaison de 3° au plus', Math.abs(parseFloat(t.rx)) <= 2.5 && Math.abs(parseFloat(t.ry)) <= 2.5, `${t.rx} ${t.ry}`);
     await page.mouse.move(700, 880, { steps: 2 }); await page.waitForTimeout(150);
     check('A05 le pointeur parti, la tuile se repose', await page.$eval('#app .b-goal', (e) => !e.classList.contains('lit') && !e.style.getPropertyValue('--rx')));
+    await page.$eval('#app .today .b-hero', (e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
     const hp = await spot(page, '#app .today .b-hero');
     await page.mouse.move(hp[0], hp[1], { steps: 2 }); await page.waitForTimeout(100);
     check('A06 la lumière du défi suit le pointeur', /%$/.test(await page.$eval('#app .today .b-hero', (e) => e.style.getPropertyValue('--mx'))));
+    // l'aimant et l'onde se vérifient sur le bouton à l'écran : sa position au pli dépend des polices installées (vérifiée par web-site-shell)
+    await page.$eval(BTN, (e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
     const bc = await page.$eval(BTN, (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width * 0.8, r.y + r.height * 0.5]; });
     await page.mouse.move(bc[0], bc[1], { steps: 2 }); await page.waitForTimeout(100);
     check('A07 action principale aimantée vers le pointeur', /translate/.test(await page.$eval(BTN, (e) => e.style.transform)));
