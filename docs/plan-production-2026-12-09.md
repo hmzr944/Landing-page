@@ -99,3 +99,11 @@ LIVE reste hors du plan : il demande `STRIPE_ALLOW_LIVE=oui`, une clé `sk_live_
 | Journaux (1 h) | `billing` 9 requêtes, 0 erreur serveur, 0 log d'erreur ; `tutor` 3 requêtes, 0 erreur serveur, 0 log d'erreur |
 
 Non modifiés : quotas Plus, secrets, LIVE. Retour arrière : `git checkout b032600 -- supabase/functions/tutor` (resp. `e75983f` pour `billing`) puis redéployer.
+
+## 6. Suite — 9 décembre 2026, ~17 h UTC
+
+- Test réel du tuteur par la propriétaire : « le tuteur ne répond pas pour l'instant » (502, échec du modèle en moins de 0,7 s ;
+  la cause n'était ni journalisée ni affichée). Correctif : cause journalisée (`échec du modèle (dialogue|generation)`, modèle
+  et code HTTP, jamais la clé) ; clé refusée → `cle_ia_refusee` avec un message clair dans l'app. **`tutor` v25** déployé.
+- Quotas Plus fixés à la demande de la propriétaire : `PLUS_TUTOR_MONTHLY_LIMIT=600`, `PLUS_GEN_MONTHLY_LIMIT=600`
+  (gratuit inchangé : 60 / 150). La vente Learning Plus s'ouvre (Stripe **Test**). LIVE toujours bloqué.
