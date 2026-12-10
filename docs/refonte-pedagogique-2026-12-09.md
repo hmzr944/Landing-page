@@ -112,3 +112,10 @@ Règle (`supabase/functions/tutor/variety.ts`, déterministe) :
 Contrôle sur les 14 réponses réelles déjà collectées : seul le défaut réel est refusé (1 sur 14), aucun faux refus, donc aucun second appel inutile.
 
 Tests : `supabase/functions/tutor/variety.test.ts`, 9 tests, dont le cas réel, un nouveau contexte accepté, un hors-sujet refusé, l'absence de faux refus, et la fonction (second appel, un seul échange compté, repli). Évaluation réelle : `ONLY=5,9 node tests/eval/tuteur-reel.mjs`, soit 2 échanges.
+
+### Mesure réelle de la variété des cas (tutor v31, 10 décembre 2026)
+2 échanges consommés, sans nouvel essai : `ONLY=5,9`. Résultat : 2/2 scénarios, 20/20 critères, aucun second appel, aucun repli.
+- **Scénario 5** (erreur conceptuelle) : l'exemple expliqué est « un mécanicien change l'huile », le cas de vérification « un technicien remplace les plaquettes de frein d'une berline ». Aucun élément reconnaissable n'est repris, et la compétence est la même (distinguer ingénierie et mécanique).
+- **Scénario 9** (transfert après une réponse juste) : l'exemple enseigné est « le moteur hybride d'un SUV, les capteurs », le cas « un ingénieur développe le système de freinage d'un nouveau modèle ». Le contexte est nouveau, la compétence la même.
+- **Défaut d'affichage relevé** : la phrase du mini-cas apparaissait deux fois (« Mini-cas : X. X : est-ce… ? »). Elle est corrigée dans le code (`joinCase`, avec un test), mais **pas déployée** : en production, c'est toujours la v31.
+- **Journaux (une heure)** : 10 requêtes sur `tutor`, dont 8 réussies et 2 refus 401 volontaires (contrôles sans jeton). Aucune erreur serveur, aucun avertissement, temps de réponse maximal 4,2 s. Aucune requête sur `billing`.

@@ -109,3 +109,11 @@ Deno.test("variété · pas de faux refus sur les relances réelles légitimes (
   const expl = "Tu as bien identifié que l'ingénierie automobile repose sur des connaissances liées à l'automobile. La définition du cours précise que c'est la branche qui conçoit, développe et fabrique les véhicules. Il ne s'agit pas seulement d'un ensemble de connaissances, mais d'activités concrètes. Par exemple, un ingénieur travaille sur la conception du moteur, pendant la phase de conception.";
   for (const q of legit) assert(checkCase(q, [expl], course).ok, q);
 });
+
+import { joinCase } from "./variety.ts";
+Deno.test("variété · mini-cas assemblé sans phrase répétée (sortie réelle v31, 10/12/2026)", () => {
+  const q = joinCase("", "Mini‑cas : Un technicien remplace les plaquettes de frein d’une berline. Un technicien remplace les plaquettes de frein d’une berline : est‑ce de l’ingénierie automobile ou de la mécanique automobile ?");
+  assertEquals(q, "Un technicien remplace les plaquettes de frein d’une berline : est‑ce de l’ingénierie automobile ou de la mécanique automobile ?");
+  assertEquals(joinCase("Mini-cas : Une équipe teste un prototype en soufflerie.", "Ingénierie ou mécanique ?"), "Une équipe teste un prototype en soufflerie. Ingénierie ou mécanique ?");
+  assertEquals(joinCase("", "Peux-tu reformuler ?"), "Peux-tu reformuler ?");
+});

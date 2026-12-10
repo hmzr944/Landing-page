@@ -55,3 +55,18 @@ export function splitCase(reply: string): { reply: string; lead: string } {
 /* Repli sûr si le modèle réutilise encore l'exemple : l'élève produit lui-même un exemple NOUVEAU (vérification
    par génération d'exemple), ce qui teste la même notion dans un contexte que Pousse n'a pas fourni. */
 export const fallbackQuestion = (notion: string) => `Donne un exemple à toi, dans un contexte différent de celui que je viens de citer, où « ${notion} » intervient, et dis pourquoi.`;
+
+/* Assemble le mini-cas sans répétition : le modèle écrivait parfois la situation dans le texte (« Mini-cas : X. »)
+   ET la reprenait dans la question (« X : est-ce … ? ») ; l'élève lisait deux fois la même phrase (mesure du 10/12). */
+export function joinCase(lead: string, question: string): string {
+  const key = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(mini[\s‑-]?cas|cas pratique|petit cas|situation|exercice)\s*:\s*/i, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const sentences = [lead, question].filter(Boolean).join(" ").split(/(?<=[.!?])\s+/).filter((x) => x.trim());
+  const out: string[] = [];
+  for (let i = 0; i < sentences.length; i++) {
+    const k = key(sentences[i]), next = sentences.slice(i + 1).map(key).join(" ");
+    if (k && next.includes(k)) continue; // phrase reprise plus loin : on garde la version complète
+    out.push(sentences[i]);
+  }
+  return out.join(" ").replace(/^(mini[\s‑-]?cas|cas pratique|petit cas)\s*:\s*/i, "").trim();
+}
+

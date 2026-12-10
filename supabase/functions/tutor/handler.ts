@@ -13,7 +13,7 @@ import { needsModel, ORG_TASKS, type OrgDb, OrgError, type OrgTask, orgTask } fr
 import { DECOUVERTE_TASKS, DecouverteError, type DecouverteTask, decouverteTask } from "./decouverte.ts";
 import { LEARN_TASKS, LearnError, type LearnTask, learnTask } from "./learning.ts";
 import { integrityOf, type StoredDoc, verifyPassages } from "./pdftext.ts";
-import { checkCase, fallbackQuestion, splitCase } from "./variety.ts";
+import { checkCase, fallbackQuestion, joinCase, splitCase } from "./variety.ts";
 import { decideMove, guard, MOVES, type Move, type Plan as PedPlan, QUALITIES, type Quality, VERDICT_OF } from "./pedagogy.ts";
 
 export type Mode = "socratique" | "enseigne" | "situation";
@@ -340,7 +340,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   if (g.question && g.step !== "guided_practice") {
     const parts = splitCase(g.reply);
     g.reply = parts.reply;
-    let caseText = [parts.lead, g.question].filter(Boolean).join(" ");
+    let caseText = joinCase(parts.lead, g.question);
     const examples = [g.reply, ...(req.history || []).filter((t) => t.role === "tutor").slice(-4).map((t) => t.text)];
     const course = [req.notion.title, ...req.passages.map((p) => p.text)];
     let c = checkCase(caseText, examples, course);
