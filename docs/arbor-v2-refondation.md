@@ -1,5 +1,12 @@
 # Arbor V2 · Refondation produit et pédagogique
 
+> **Erratum du 10/12/2026 (après une vérification plus stricte), à lire en premier.** Plusieurs affirmations de différenciation de ce rapport étaient fausses ou n'étaient pas vérifiées :
+> - **Gemini « study notebooks »** (juin 2026) construit déjà un programme à partir d'un objectif ou d'un cours, avec diagnostic, leçons courtes, quiz et tableau de bord.
+> - **ALEKS** distingue déjà « Learned » (réussi en pratique) et « Mastered » (confirmé lors d'un contrôle ultérieur), avec des contrôles de rétention périodiques. Une explication consultée y coûte des points.
+> - **Math Academy** commence chaque notion par un exemple résolu, respecte les prérequis et pratique la répétition espacée.
+>
+> **Aucune fonctionnalité d'Arbor n'est démontrée unique.** Les lignes corrigées sont marquées « (corrigé) ». Le détail et les sources sont dans `docs/arbor-v2-protocole-validation.md`, § 0. La direction « professeur d'un programme » est retenue comme **hypothèse produit**, pas comme stratégie validée.
+
 **Rapport d'audit et de conception, 10 décembre 2026.** Il ne contient aucune modification de code. Rien n'est fusionné, déployé ou supprimé. Les décisions marquées « à valider » attendent l'accord du propriétaire.
 
 **Base auditée :** branche `onboarding-tel` (commit 1785ec3), qui contient `main` (0716a3d) et le travail tuteur de `claude/arbor-design-motion-system-xoegr3`.
@@ -88,7 +95,7 @@
 4. **Niveaux de preuve et maîtrise honnête.**
    - 7 niveaux : déclarée → reconnue → restituée → appliquée → démontrée → transférée → durable (`js/evidence.js`).
    - « Maîtrisé » demande une stabilité FSRS ≥ 21 jours (`js/mastery.js`).
-   - C'est rare sur le marché, voir § 2.
+   - (corrigé) Ce n'est pas unique : ALEKS et Math Academy ont des mécanismes comparables, sur un catalogue fermé.
 5. **Répétition espacée FSRS-5** (`js/srs.js`) et **mesure de rétention J+7 / J+30** prête mais éteinte (`js/pedagogie/mesure.js`, `js/mesure-ui.js`).
 6. **Tout peut s'éteindre sans redéployer** (`js/flags.js`). C'est l'outil idéal pour **masquer** sans supprimer.
 
@@ -219,12 +226,12 @@ Légende : ● présent et vérifié · ◐ partiel ou annoncé · ○ non trouv
 |---|---|---|---|---|---|---|---|---|
 | Explique et enseigne directement | ◐ (guidage, souvent questions) | ● | ◐ (socratique) | ● (explain) | ● | ◐ | ● | ● (parcours, Pousse « teach ») |
 | Exemple résolu pour débutant, codé | ○ | ◐ | ◐ | ○ | ○ | ○ | ◐ | ● (R7) |
-| Programme ordonné d'un sujet libre, avec prérequis | ◐ (dans le chat) | ◐ (plan d'étude) | ● (catalogue Khan) | ○ | ○ | ○ | — | ◐ (existe dans « rédiger le cours », pas depuis Explorer) |
+| Programme ordonné d'un sujet libre, avec prérequis (corrigé : Gemini study notebooks ●, juin 2026) | ◐ (dans le chat) | ● (study notebooks : objectifs, diagnostic, leçons, tableau de bord) | ● (catalogue Khan) | ○ | ○ | ○ | — | ◐ (existe dans « rédiger le cours », pas depuis Explorer) |
 | Ancré sur les sources de l'apprenant, cité | ◐ | ○ | — | ● | ● | ◐ | ● (manuel) | ● |
-| Quiz et cartes générés | ◐ | ● | ● | ● | ● | ● | ● | ● |
+| Quiz et cartes générés | ● (quiz 08/2026, cartes 09/2026) | ● | ● | ● | ● | ● | ● | ● |
 | Répétition espacée planifiée | ○ | ○ | ◐ | ○ | ◐ | ● | ○ | ● (FSRS-5) |
-| Distingue réussite aidée et autonome | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ● |
-| Maîtrise exigeant une rétention différée | ○ | ○ | ◐ (maîtrise Khan) | ○ | ○ | ◐ | ○ | ● |
+| Distingue réussite aidée et autonome (corrigé : ALEKS ◐, une explication consultée coûte des points) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ● |
+| Maîtrise exigeant une rétention différée (corrigé : ALEKS ●, Math Academy ●, Khan ◐) | ○ | ○ | ◐ (maîtrise Khan) | ○ | ○ | ◐ | ○ | ● |
 | Mesure de rétention différée intégrée | ○ | ○ | ○ | ○ | ○ | ○ | (étude) | ◐ (codée, éteinte) |
 | Voix | ● | ● | ◐ | ● (audio) | ● | ○ | ● | ○ |
 | Prix pour l'apprenant | Gratuit | Gratuit | 4 $/mois | Gratuit (quotas) | ≈ 20 $/mois | ≈ 8 $/mois | Gratuit (recherche) | 6,99 €/mois prévu (Stripe en test) |
@@ -253,8 +260,8 @@ Chaque proposition est passée au crible : **le problème résolu, le caractère
 
 | Différenciation | Statut | Pourquoi | Durabilité |
 |---|---|---|---|
-| **D1. Un programme enseigné dans l'ordre** : sujet, cours ou examen → carte des notions et prérequis → chaque notion enseignée (explication, exemple résolu, pratique, transfert) | **Potentielle.** Briques présentes (`Storm.outline`, `parcours.js`), non reliées | Les chats répondent à la question posée, pas au programme. Un professeur ordonne. | Moyenne : copiable, mais demande un moteur de parcours et un contrôle qualité qu'un chat généraliste n'a pas intérêt à faire |
-| **D2. Une progression honnête : compris, appliqué seul, transféré, retenu**, avec preuve visible | **Potentielle.** Moteur présent (`evidence.js`, `mastery.js`), affichage à simplifier | Aucun concurrent vérifié ne distingue réussite aidée et autonome, ni n'exige une rétention différée | **Forte** si elle est démontrée : elle donne une confiance que l'on peut montrer, et elle sert aussi Business |
+| **D1. Un programme enseigné dans l'ordre** : sujet, cours ou examen → carte des notions et prérequis → chaque notion enseignée (explication, exemple résolu, pratique, transfert) | **Potentielle, non unique (corrigé).** Briques présentes (`Storm.outline`, `parcours.js`), non reliées | Gemini study notebooks le fait déjà (juin 2026). Math Academy et ALEKS le font sur leur catalogue. | Moyenne : copiable, mais demande un moteur de parcours et un contrôle qualité qu'un chat généraliste n'a pas intérêt à faire |
+| **D2. Une progression honnête : compris, appliqué seul, transféré, retenu**, avec preuve visible | **Potentielle, non unique (corrigé).** Moteur présent (`evidence.js`, `mastery.js`), affichage à simplifier | ALEKS (Learned / Mastered avec contrôles de rétention) et Math Academy le font sur leur catalogue. Gemini ne l'indique pas. | Faible seule ; forte seulement si elle s'appuie sur des résultats mesurés |
 | **D3. Le rendez-vous de consolidation** : Arbor revient au bon moment et sur la bonne notion avant l'échéance | **Potentielle.** FSRS et date d'examen présents | Les outils d'IA attendent qu'on les sollicite. C'est le goulot vu chez Khanmigo. | Moyenne |
 | **D4. Contenu vérifié et sourcé** | **Démontrée techniquement** (validateur, tests), **pas pour l'usager** | NotebookLM le fait aussi sur les sources | Faible seule, mais renforce D1 |
 | D5. « Personnalisation » / « IA adaptative » | Commodité | Tout le monde le promet | Nulle comme argument |
@@ -265,7 +272,7 @@ Chaque proposition est passée au crible : **le problème résolu, le caractère
 - La conformité du comportement du tuteur à sa méthode : 56 critères sur 56 sur le vrai modèle.
 - La robustesse du code : 55 suites vertes.
 
-**Aucune différenciation n'est démontrée sur l'apprentissage.**
+**Aucune différenciation n'est démontrée sur l'apprentissage, et aucune fonctionnalité n'est démontrée unique (corrigé).**
 
 ---
 
@@ -499,6 +506,8 @@ Bilan : « Tu sais calculer une élasticité seul. Fragile : l'interpréter. Je 
 ## 10. Proposition de positionnement (à valider)
 
 **Phrase :** *« Arbor t'enseigne ton programme, notion par notion, et te montre ce que tu sauras vraiment le jour J. »*
+
+> (corrigé) **Il manquait le concurrent le plus proche : Gemini study notebooks.** Il construit déjà un programme à partir d'un objectif ou d'un cours. Face à lui, Arbor ne peut pas s'appuyer sur le « programme » seul. Il ne pourra s'appuyer que sur un **résultat mesuré** : rétention à J+7 et transfert. C'est ce que teste `docs/arbor-v2-protocole-validation.md`.
 
 | Question | Réponse proposée | Statut |
 |---|---|---|
