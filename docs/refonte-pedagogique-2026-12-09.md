@@ -67,3 +67,35 @@ Une interface ancienne, encore en cache, n'envoie pas `ui: 2` : la question lui 
 - La détection d'intention repose sur des expressions françaises courantes et peut manquer des formulations rares. Les raccourcis couvrent les cas principaux.
 - La qualité réelle des explications dépend du modèle. Seule l'évaluation réelle (`tests/eval/tuteur-reel.mjs`) la mesure.
 - L'aide est déduite de l'historique envoyé par le client, qui est plafonné à 12 tours.
+
+## Évaluation sur le modèle réel (10 décembre 2026)
+Script : `tests/eval/tuteur-reel.mjs` (un appel par scénario, sans nouvel essai). 14 échanges consommés au total, sur le compte du propriétaire.
+
+| Passage | Version | Résultat | Défauts trouvés |
+|---|---|---|---|
+| 1 (8 scénarios) | tutor v28 | 4/8 scénarios, 49/53 critères | voir la liste ci-dessous |
+| 2 (scénarios 1, 2, 4, 5, 6) | v29 | 4/5, 38/39 | « Tu confonds » toujours en ouverture ; la relance fait reformuler au lieu d'appliquer |
+| 3 (scénario 5) | v30 | 1/1, 9/9 | — |
+
+Défauts du passage 1 :
+- markdown et émojis « 1️⃣ » affichés bruts ;
+- « je ne comprends pas » ressortait le gabarit en 5 temps, plus long (environ 190 mots) ;
+- ouverture sèche « Tu confonds… » ;
+- question finale parfois hors de ce qui venait d'être enseigné ;
+- bug d'orchestration : une question sans réponse suivie d'un indice comptait comme deux échecs.
+
+Corrections :
+- nettoyage en texte brut côté serveur (`plainText`) ;
+- consigne « expliquer » distincte du format Enseigner (90 mots, une analogie nouvelle) ;
+- ouverture « Tu confonds X avec Y. » réécrite côté serveur en « Attention, X et Y sont deux choses différentes. » ;
+- relance par mini-cas ;
+- le compteur d'échecs ne compte que les réponses évaluées.
+
+Journaux de la fonction (dernière heure) : 18 requêtes, 18 succès, aucune erreur ni avertissement ; temps de réponse jusqu'à 20 s.
+
+État final mesuré (dernier passage de chaque scénario) : 8/8 scénarios, 56/56 critères (2 et 3 du passage 1 ; 1, 2, 4 et 6 du passage 2 ; 5 du passage 3). Les scénarios 3, 7 et 8 n'ont pas été relancés après les corrections v29-v30, qui ne changent pas leur geste.
+
+Défauts restants observés :
+- Le mini-cas de la relance reprend parfois l'exemple que Pousse vient de donner (plaquettes de frein) : c'est trop facile pour un vrai transfert.
+- Réponses lentes (jusqu'à 20 s) lors d'une correction : le modèle raisonne en effort moyen.
+- La question de vérification du premier message porte souvent sur la différence avec la mécanique : c'est juste, mais peu varié d'une notion à l'autre.
