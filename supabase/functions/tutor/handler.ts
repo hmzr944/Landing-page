@@ -229,6 +229,7 @@ export function plainText(s: string): string {
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?/gu, "")
     .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, "$1$2").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/gm, "$1$2")
     .replace(/^#{1,6}\s+/gm, "").replace(/^\s*[•*]\s+/gm, "- ")
+    .replace(/([:.,;])\s+-\s+(?=\S)/g, "$1\n- ") // liste écrite sur une seule ligne : un tiret par ligne
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 

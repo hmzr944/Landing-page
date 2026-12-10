@@ -176,3 +176,10 @@ Deno.test("réel · « je ne comprends pas » : la consigne interdit de ressorti
   const p = decideMove({ mode: "socratique", history: [{ role: "tutor", text: "…", move: "teach" }], message: "je comprends pas", hint: false });
   assert(p.directive.includes("90 mots") && p.directive.includes("PAS le format Enseigner"));
 });
+Deno.test("réel · « Tu confonds X avec Y. » réécrit ; liste en ligne remise à la ligne", () => {
+  const plan = decideMove({ mode: "socratique", history: [{ role: "tutor", text: "q", move: "assess" }], message: "c'est réparer", hint: false });
+  const g = guard({ step: "correct", quality: "erreur_conceptuelle", misconception: "m", reply: "Tu confonds l’ingénierie automobile avec la mécanique automobile. L’ingénierie conçoit.", question: "q ?" }, plan);
+  assertEquals(g.reply, "Attention, l’ingénierie automobile et la mécanique automobile sont deux choses différentes. L’ingénierie conçoit.");
+  assert(plan.directive.includes("MINI-CAS"));
+  assertEquals(plainText("Trois axes : - Conception, - Développement."), "Trois axes :\n- Conception,\n- Développement.");
+});

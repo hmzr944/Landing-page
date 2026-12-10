@@ -137,7 +137,7 @@ export function decideMove(p: PInput): Plan {
   // Réponse de l'étudiant à une question
   if (streak >= 2) return plan("explain", ["explain", "correct"], "one", "Deux questions de suite n'ont pas abouti : n'en pose pas une troisième du même genre. Dis ce qui est juste dans la réponse, puis RÉ-EXPLIQUE la notion autrement, avec un exemple. Termine par une question plus facile que les précédentes." + calm, "deux questions sans réussite");
   if (tutorTurns.length >= 10) return plan("consolidate", ["consolidate", "correct"], "none", "L'échange est long : évalue la réponse, fais une synthèse en 3 points de ce qui est acquis et de ce qui reste à revoir, et propose de s'arrêter ici (révision programmée). Pas de nouvelle question.", "échange long : consolider");
-  return plan("correct", ["correct", "consolidate", "guided_practice"], "one", "Évalue la réponse (answer_quality) puis réagis selon la qualité : juste → confirme brièvement pourquoi c'est juste et passe à une vérification d'un AUTRE type (application, transfert, repérer une erreur) ou consolide (step = consolidate) ; incomplète / trop générale / mal formulée → dis précisément ce qui est juste, ce qui manque, donne la formulation correcte avec un exemple, puis une nouvelle tentative ciblée ; erreur conceptuelle → nomme la confusion, explique la vraie différence entre les deux idées avec un exemple, puis une nouvelle tentative." + calm, "réponse à évaluer");
+  return plan("correct", ["correct", "consolidate", "guided_practice"], "one", "Évalue la réponse (answer_quality) puis réagis selon la qualité : juste → confirme brièvement pourquoi c'est juste et passe à une vérification d'un AUTRE type (application, transfert, repérer une erreur) ou consolide (step = consolidate) ; incomplète / trop générale / mal formulée → dis précisément ce qui est juste, ce qui manque, donne la formulation correcte avec un exemple, puis une nouvelle tentative ciblée ; erreur conceptuelle → commence par ce qui est juste ou par reformuler son idée (jamais « Tu confonds » ni « C'est faux »), explique la vraie différence entre les deux idées avec un exemple, puis la nouvelle tentative est un MINI-CAS À CLASSER OU RÉSOUDRE (ex. « Un technicien change les plaquettes d'une voiture : est-ce X ou Y ? »), jamais « reformule » ni « explique à nouveau »." + calm, "réponse à évaluer");
 }
 
 /* Garde-fous appliqués à la sortie du modèle. */
@@ -153,8 +153,14 @@ export function guard(out: { step?: unknown; quality?: unknown; misconception?: 
   const qm = question.indexOf("?");
   if (qm >= 0) question = question.slice(0, qm + 1);
   question = question.slice(0, 300);
+  /* Ouverture sèche interdite (évaluation réelle : le modèle commençait encore par « Tu confonds X avec Y. ») :
+     on la remplace par une formulation qui nomme la différence sans juger la personne. */
+  let reply0 = String(out.reply || "").trim();
+  const conf = reply0.match(/^(?:non,?\s*)?tu confonds\s+(.+?)\s+(?:avec|et)\s+(.+?)\s*[.!]\s*/i);
+  if (conf) reply0 = `Attention, ${conf[1]} et ${conf[2]} sont deux choses différentes. ${reply0.slice(conf[0].length)}`;
+  else reply0 = reply0.replace(/^(?:non,?\s*)?(?:c'est faux|tu te trompes|tu confonds)\s*[.!:,]?\s*/i, "");
   // Pas de question dans le corps quand une question est déjà posée à part : on retire la dernière phrase interrogative en trop.
-  let reply = String(out.reply || "").trim();
+  let reply = reply0;
   if (question && /\?\s*$/.test(reply)) reply = reply.replace(/[^.!?\n]*\?\s*$/, "").trim() || reply;
   return { step, quality, misconception, question, reply };
 }
