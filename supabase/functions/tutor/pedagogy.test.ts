@@ -79,7 +79,7 @@ Deno.test("3 · « Bah apprends-moi non ? » : plus de diagnostic, on enseigne t
 Deno.test("4 · « je ne comprends pas » : simplifier avec un nouvel exemple, puis démontrer pas à pas", () => {
   const p1 = decideMove({ mode: "socratique", history: [{ role: "tutor", text: "…", move: "teach" }], message: "je comprends pas", hint: false });
   assertEquals(p1.move, "explain");
-  assert(p1.directive.includes("NOUVEL exemple"));
+  assert(p1.directive.includes("NOUVELLE") && p1.directive.includes("analogie"));
   const twice: PTurn[] = [{ role: "tutor", text: "…", move: "teach" }, { role: "tutor", text: "…", move: "explain" }, { role: "tutor", text: "…", move: "explain" }];
   assertEquals(decideMove({ mode: "socratique", history: twice, message: "j'ai toujours pas compris", hint: false }).move, "demonstrate");
 });
@@ -157,4 +157,22 @@ Deno.test("compatibilité : une interface ancienne (sans ui: 2) reçoit la quest
   assert(old.reply.endsWith("Peux-tu reformuler ?"));
   const neu = await (await handle(req(base({ ui: 2 })), deps(out))).json();
   assertEquals([neu.reply, neu.question], ["L'idée.", "Peux-tu reformuler ?"]);
+});
+
+// Défauts trouvés par l'évaluation sur le vrai modèle (10/12/2026)
+import { plainText } from "./handler.ts";
+Deno.test("réel · texte brut : markdown, émojis numérotés et barres obliques retirés", () => {
+  const raw = "1️⃣ L’idée.\\\n2️⃣ **Définition** : branche qui *conçoit*.\\\n   - Conception,\\\n• Essais 🚗";
+  const t = plainText(raw);
+  assert(!/[*\\]|️⃣|🚗/.test(t), t);
+  assert(t.startsWith("1. L’idée.") && t.includes("2. Définition : branche qui conçoit.") && t.includes("- Essais"), t);
+});
+Deno.test("réel · une question sans réponse suivie d'un indice n'est pas un double échec : la réponse est évaluée", () => {
+  const h: PTurn[] = [{ role: "tutor", text: "Que fait l'ingénieur ?", move: "assess" }, { role: "student", text: "Je sais pas trop" }, { role: "tutor", text: "Pense à « conçoit ».", move: "guided_practice", hint_level: 2 }];
+  const p = decideMove({ mode: "socratique", history: h, message: "Il conçoit, développe et fabrique les véhicules", hint: false });
+  assertEquals([p.move, p.support], ["correct", "indice"]);
+});
+Deno.test("réel · « je ne comprends pas » : la consigne interdit de ressortir le gabarit en 5 temps", () => {
+  const p = decideMove({ mode: "socratique", history: [{ role: "tutor", text: "…", move: "teach" }], message: "je comprends pas", hint: false });
+  assert(p.directive.includes("90 mots") && p.directive.includes("PAS le format Enseigner"));
 });

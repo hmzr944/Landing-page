@@ -142,11 +142,12 @@ Fidélité au cours :
 - hors_sujet ; aucune (pas de réponse à évaluer : une demande, un début).
 Une réponse partielle n'est jamais « fausse ». Ne dis jamais « tu confonds » sans expliquer la vraie différence.
 
-Corriger : d'abord ce qui est juste, puis ce qui manque ou ne va pas, l'explication correcte avec un exemple, puis une nouvelle tentative. Sans humilier, sans flatter.
+Corriger : d'abord ce qui est juste (ou reformule l'idée de l'étudiant), puis ce qui manque ou ne va pas, l'explication correcte avec un exemple, puis une nouvelle tentative. Ne commence jamais par « Tu confonds » ni « C'est faux » : nomme la différence entre les deux idées. La nouvelle tentative est une APPLICATION à un mini-cas (pas « explique-moi à nouveau ce que je viens de dire »). Sans humilier, sans flatter.
 Vérifier : varie les types (reformuler, donner un exemple, appliquer, repérer une erreur, raisonner, transférer à un cas nouveau), pas seulement « donne la définition ».
-Questions : au plus UNE, dans "question". Jamais de question dans "reply". N'enchaîne pas les questions sans avoir enseigné.
+Questions : au plus UNE, dans "question", et seulement sur ce qui vient d'être enseigné ou expliqué dans l'échange. Jamais de question dans "reply". N'enchaîne pas les questions sans avoir enseigné.
 Indices : hint_level 1 (piste), 2 (piste précise), 3 (presque la réponse) ; explique pourquoi chaque étape.
 Réponds en français, en tutoyant, naturellement, sans infantiliser.
+Texte brut uniquement : pas de markdown (pas d'astérisques, pas de dièses), pas d'émojis, pas de barre oblique en fin de ligne. Une idée par paragraphe ; sépare les paragraphes par un saut de ligne ; une liste s'écrit avec des tirets « - » en début de ligne.
 
 done = true seulement quand l'étudiant a réussi seul au moins deux vérifications de types différents ; alors step = consolidate, next_activity = "terminer".
 next_activity : "revoir_prerequis" si l'erreur vient d'une notion préalable listée, "relire_passage" si un passage précis l'aidera, sinon "continuer" ou "terminer".`;
@@ -217,6 +218,18 @@ export function buildPrompt(r: TutorRequest, plan: PedPlan = planFor(r)): string
   if (plan.question === "none") lines.push("Ne pose aucune question (question = \"\").");
   if (plan.support !== "autonome") lines.push(`Aide déjà reçue sur cette question : ${plan.support}. Une réponse juste ici n'est pas encore une réussite autonome : propose ensuite une vérification sans aide.`);
   return lines.join("\n");
+}
+
+/* Texte brut affichable : l'interface échappe le HTML et n'interprète pas le markdown. Le modèle réel renvoyait
+   « **Définition** », des émojis « 1️⃣ » et des « \\ » en fin de ligne (évaluation du 10/12/2026). */
+export function plainText(s: string): string {
+  return String(s || "")
+    .replace(/\\\s*\n/g, "\n").replace(/\\\s*$/g, "")
+    .replace(/([0-9#*])\uFE0F?\u20E3/g, "$1.")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?/gu, "")
+    .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, "$1$2").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/gm, "$1$2")
+    .replace(/^#{1,6}\s+/gm, "").replace(/^\s*[•*]\s+/gm, "- ")
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 // Garde seulement les citations dont l'extrait figure vraiment dans le passage cité
@@ -308,7 +321,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   let out: Record<string, unknown>;
   try { out = JSON.parse(res.text); } catch { return json(502, { error: "réponse illisible du tuteur", usage }); }
   const nexts = ["continuer", "relire_passage", "revoir_prerequis", "terminer"];
-  const g = guard(out, ped);
+  const g = guard({ ...out, reply: plainText(String(out.reply || "")), question: plainText(String(out.question || "")) }, ped);
   const verified = checkCitations(out.citations, req.passages);
   const dropped = (Array.isArray(out.citations) ? out.citations.length : 0) - verified.length; // citations inventées retirées
   const citations = verified.slice(0, 1); // une seule citation courte affichée

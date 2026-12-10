@@ -91,12 +91,15 @@ export function decideMove(p: PInput): Plan {
   const explainedTimes = moves.filter((m) => m === "explain").length;
   const state = fold(p.learnerState || "");
   const isNew = NEW_STATES.test(state) && !STRONG_STATES.test(state);
-  // questions consécutives du tuteur restées sans réponse juste
+  /* Réponses ÉVALUÉES non justes à la suite (le champ quality d'un tour du tuteur juge la réponse qui le précède).
+     Une question encore sans réponse ou un indice ne compte pas comme un échec (évaluation réelle, 10/12/2026 :
+     « question + indice » déclenchait à tort une ré-explication). Une explication remet le compteur à zéro. */
   let streak = 0;
   for (let i = p.history.length - 1; i >= 0; i--) {
     const t = p.history[i];
     if (t.role !== "tutor") continue;
-    if (t.move && ASKING.includes(t.move) && t.quality !== "juste") streak++; else if (t.move) break;
+    if (t.quality === "juste" || t.move === "teach" || t.move === "explain" || t.move === "demonstrate") break;
+    if (t.quality && t.quality !== "aucune") streak++;
   }
   const support = supportBefore(p.history, p.hint);
   const plan = (move: Move, allowed: Move[], question: Plan["question"], directive: string, why: string): Plan => ({ move, allowed, intent, frustrated, support, question, directive, why });
@@ -112,9 +115,9 @@ export function decideMove(p: PInput): Plan {
   }
   if (intent === "confused") {
     if (explainedTimes >= 2) return plan("demonstrate", ["demonstrate"], "one", "L'étudiant ne comprend toujours pas après deux explications : montre un exemple résolu pas à pas (chaque étape et son pourquoi), avec des mots du quotidien. Une seule question très facile à la fin." + calm, "incompréhension répétée");
-    return plan("explain", ["explain"], "one", "L'étudiant ne comprend pas : simplifie. Découpe en 2 ou 3 morceaux, utilise un NOUVEL exemple concret (différent de ceux déjà donnés), évite le jargon ou définis-le. Une seule question très facile à la fin." + calm, "« je ne comprends pas »");
+    return plan("explain", ["explain"], "one", "L'étudiant ne comprend pas : SIMPLIFIE. N'utilise PAS le format Enseigner en 5 temps ni de liste : 3 à 5 phrases courtes, 90 mots au plus, une seule idée centrale, une analogie du quotidien NOUVELLE (différente des exemples déjà donnés), aucun mot technique non expliqué. Une seule question très facile à la fin, sur ce que tu viens d'expliquer." + calm, "« je ne comprends pas »");
   }
-  if (intent === "example") return plan("explain", ["explain"], "one", "Donne un NOUVEL exemple concret (quotidien ou professionnel) qui illustre la notion sans la déformer, relie-le explicitement à la définition. Une seule question courte à la fin." + calm, "exemple demandé");
+  if (intent === "example") return plan("explain", ["explain"], "one", "Sans reprendre le format Enseigner : donne un NOUVEL exemple concret (quotidien ou professionnel) qui illustre la notion sans la déformer, relie-le explicitement à la définition. Une seule question courte à la fin." + calm, "exemple demandé");
   if (frustrated && intent === "answer") return plan(taught ? "explain" : "teach", [taught ? "explain" : "teach", "correct"], "one", "Change de méthode : reconnais en une phrase ce qui est juste dans le message s'il y en a, puis explique toi-même la notion simplement, sans nouvelle question ouverte. Termine par une question fermée ou très facile." + calm, "frustration");
   if (intent === "hint" || (p.hint && !p.message)) return plan("guided_practice", ["guided_practice"], "one", "Donne un indice progressif (hint_level 1, puis 2, puis 3 si déjà donnés) qui fait avancer d'une étape, explique pourquoi cette étape, puis repose la question en une phrase.", "indice demandé");
 
