@@ -28,7 +28,7 @@ doit répondre `tauri://localhost`.
 ## 2. G-02 · Migrations, dans l'ordre
 
 Appliquer seulement celles qui manquent, **dans cet ordre** : `012_transmission.sql` → `013_access.sql` →
-`014_account_deletion.sql` → `015_account_deletion_owners.sql` → `016_learning_sync.sql` → `017_entitlements.sql`.
+`014_account_deletion.sql` → `015_account_deletion_owners.sql` → `016_learning_sync.sql` → `017_entitlements.sql` → `018_billing.sql`.
 Toutes sont rejouables (`if not exists`, `create or replace`) et aucune ne supprime de données.
 
 - 014 : les références facultatives vers un compte passent en « on delete set null » ; RLS sur `arbor_private.pass_attempts`.
@@ -39,6 +39,9 @@ Toutes sont rejouables (`if not exists`, `create or replace`) et aucune ne suppr
 - 016 : synchronisation Learning entre appareils (`learning_sync`, `sync_push`, `sync_pull`, `sync_forget`), opt-in ;
   voir `docs/sync-learning.md`. Sans elle, l'activation de la synchro échoue proprement (rien n'est perdu).
 - 017 : table `entitlements` (offre « plus » accordée par le service seulement). Seule, elle ne change rien.
+- 018 : abonnements Stripe (`billing_customers`, `billing_subscriptions`, `billing_events`), lecture de ses seules lignes,
+  aucune écriture depuis le navigateur, journal des événements réservé au serveur (tests BI0–BI7). Requise avant de déployer
+  la fonction `billing` ; voir `docs/stripe-configuration.md`. Ne modifie pas les offres manuelles existantes.
 
 Avec la CLI : `supabase db push`. Sinon : coller chaque fichier dans l'éditeur SQL, un par un, dans l'ordre.
 

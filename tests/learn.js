@@ -104,8 +104,10 @@ function etat(fiche) {
     await page.goto(URL0 + '#/'); await page.reload(); await page.goto(URL0 + '#/apprendre/subjlearn01/nlevier0001'); await page.waitForTimeout(600);
     check(`L09 ${tag} fiche en brouillon : jamais servie`, !(await page.$('.learn-stage')));
     if (w > 1000) {
-      const box = await page.evaluate(() => { const t = document.querySelector('.topbar').getBoundingClientRect(); return { w: t.width, h: t.height }; });
-      check(`L10 ${tag} Arbor Web sur ordinateur : barre latérale en verre, comme l’application (directions v2, décembre 2026)`, box.w <= 280 && box.h >= 600, JSON.stringify(box));
+      // 9 décembre 2026 (docs/arbor-web-relie-au-site.md) : dans le navigateur, la barre est la pastille du site, en haut ;
+      // la barre latérale en verre reste celle de l'application installée.
+      const box = await page.evaluate(() => { const t = document.querySelector('.topbar').getBoundingClientRect(); return { w: t.width, h: t.height, top: t.top }; });
+      check(`L10 ${tag} Arbor Web sur ordinateur : la barre du haut du site, en pastille (relié au site, décembre 2026)`, box.w >= 800 && box.h <= 70 && box.top <= 20, JSON.stringify(box));
     }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`L11 ${tag} aucun défilement horizontal`, over <= 0, String(over));

@@ -70,7 +70,9 @@
     const { ind } = parts(nav), a = nav.querySelector('a[aria-current]');
     if (!a) { ind.classList.remove('on'); return; }
     if (instant || !ind.classList.contains('on')) { ind.style.transition = 'none'; }
-    ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = `${a.offsetHeight}px`;
+    // Navigateur grand écran (styles-web.css) : onglets en ligne, la pastille glisse à l'horizontale
+    if (getComputedStyle(nav).flexDirection === 'row') { ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.width = `${a.offsetWidth}px`; ind.style.height = ''; }
+    else { ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = `${a.offsetHeight}px`; ind.style.width = ''; }
     ind.classList.add('on');
     if (ind.style.transition) { void ind.offsetWidth; ind.style.transition = ''; }
   };
@@ -89,8 +91,10 @@
       const a = e.target.closest && e.target.closest('.sp-nav a'); const nav = spNav.querySelector('.sp-nav'); if (!nav) return;
       const { hov } = parts(nav);
       if (!a || a.hasAttribute('aria-current')) { hov.classList.remove('on'); return; }
-      if (!hov.classList.contains('on')) { hov.style.transition = 'none'; hov.style.transform = `translateY(${a.offsetTop}px)`; void hov.offsetWidth; hov.style.transition = ''; }
-      hov.style.transform = `translateY(${a.offsetTop}px)`; hov.style.height = `${a.offsetHeight}px`; hov.classList.add('on');
+      const row = getComputedStyle(nav).flexDirection === 'row';
+      const tf = row ? `translateX(${a.offsetLeft}px)` : `translateY(${a.offsetTop}px)`;
+      if (!hov.classList.contains('on')) { hov.style.transition = 'none'; hov.style.transform = tf; void hov.offsetWidth; hov.style.transition = ''; }
+      hov.style.transform = tf; if (row) { hov.style.width = `${a.offsetWidth}px`; hov.style.height = ''; } else { hov.style.height = `${a.offsetHeight}px`; hov.style.width = ''; } hov.classList.add('on');
     });
     spNav.addEventListener('pointerleave', () => { const h = spNav.querySelector('.sp-hov'); if (h) h.classList.remove('on'); });
     requestAnimationFrame(() => placeInd(true));

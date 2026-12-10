@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="styles-v2.css" />
   <link rel="stylesheet" href="styles-v3.css" />
+  <link rel="stylesheet" href="styles-web.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,6 +31,8 @@
   <meta name="apple-mobile-web-app-title" content="Arbor" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'> <defs> <linearGradient id='gA' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%235470FF'/><stop offset='1' stop-color='%232A34B0'/></linearGradient> <linearGradient id='gT' gradientUnits='userSpaceOnUse' x1='0' y1='34' x2='0' y2='9'><stop offset='0' stop-color='%233442C8'/><stop offset='.55' stop-color='%2316A06A'/><stop offset='1' stop-color='%235FD68A'/></linearGradient> <linearGradient id='gL' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='%23FF4F7B'/><stop offset='.6' stop-color='%23FF8A4C'/><stop offset='1' stop-color='%23FFB020'/></linearGradient> </defs> <path fill='url(%23gA)' fill-rule='evenodd' d='M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z'/> <path fill='url(%23gT)' d='M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z'/> <path fill='url(%23gL)' d='M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z'/> <path d='M39.4 10.8 C41.6 7.6 43.8 5 46.6 2.6' stroke='%23fff' stroke-opacity='.6' stroke-width='.9' stroke-linecap='round' fill='none'/> <path fill='%23FFB020' d='M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z'/> <path d='M32.6 18 C30 16.4 27.6 14.8 24.8 13.4' stroke='%23fff' stroke-opacity='.5' stroke-width='.8' stroke-linecap='round' fill='none'/> <path d='M9.6 30.4 C10.6 26.6 13.6 23.8 17.4 23.2' stroke='%23fff' stroke-opacity='.5' stroke-width='1.6' stroke-linecap='round' fill='none'/> </svg>" />
+  <!-- Avant le premier affichage : web ou application installée (js/desktop.js refait le même choix), pour que la barre ne saute pas -->
+  <script>document.documentElement.classList.add(window.__TAURI__ || window.__TAURI_INTERNALS__ ? 'is-desktop-app' : 'is-browser');</script>
 </head>
 <body>
   <div class="bg" aria-hidden="true">

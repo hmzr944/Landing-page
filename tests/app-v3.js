@@ -1,5 +1,5 @@
 /* App v3 (js/v3-app.js, fin de styles-v2.css) : l'application répond à la main, sans toucher aux données.
-   - Le défi du jour est l'objet forêt, titre clair lisible (pas de texte sombre sur fond sombre) ; Graphite inchangé.
+   - L'objet forêt de l'accueil (bandeau du site sur le web, défi du jour dans l'application), titre clair lisible ; jamais de texte sombre sur fond sombre ; Graphite inchangé.
    - Tuiles : lumière sous le pointeur et inclinaison de 3° au plus (souris) ; rien en mouvement réduit.
    - Action principale aimantée ; onde de sève au clic sur un bouton plein, retirée après son passage.
    - Aucune erreur JavaScript, aucun débordement, et la vraie navigation marche toujours.
@@ -47,9 +47,18 @@ const noNav = (page) => page.evaluate((s) => document.querySelector(s).addEventL
   const browser = await chromium.launch();
   {
     const { ctx, page, errs } = await open(browser);
-    const hero = await page.$eval('#app .today .b-hero', (e) => { const t = e.querySelector('.big-label') || e.querySelector('h1'); const cs = getComputedStyle(t); return { bg: getComputedStyle(e).backgroundImage, fill: cs.webkitTextFillColor || cs.color }; });
-    check('A01 le défi du jour est l’objet forêt (dégradé vers #06251C)', /rgb\(6, 37, 28\)/.test(hero.bg), hero.bg.slice(0, 90));
+    // Site web (docs/arbor-web-relie-au-site.md) : l'objet forêt est le bandeau d'accueil, la carte du jour est posée claire dessous,
+    // comme les cartes du site sous leurs bandeaux. La règle tenue reste la même : jamais de texte sombre sur fond sombre.
+    const hero = await page.evaluate(() => {
+      const band = document.querySelector('#app .w-band'), e = document.querySelector('#app .today .b-hero');
+      const t = e.querySelector('.big-label') || e.querySelector('h1'), cs = getComputedStyle(t);
+      const c = band && band.querySelector('.w-claim'), bs = band && getComputedStyle(band, '::before');
+      return { web: !!band, bg: band ? bs.backgroundImage : getComputedStyle(e).backgroundImage, fill: c ? getComputedStyle(c).color : (cs.webkitTextFillColor || cs.color),
+        card: getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e).backgroundImage, title: cs.webkitTextFillColor || cs.color };
+    });
+    check('A01 l’objet forêt de l’accueil (dégradé vers #06251C) : bandeau du site sur le web, défi du jour dans l’application', /rgb\(6, 37, 28\)/.test(hero.bg), hero.bg.slice(0, 90));
     check('A02 son titre est clair, lisible sur la forêt', /rgb\(244, 241, 234\)/.test(hero.fill), hero.fill);
+    if (hero.web) check('A02b sous le bandeau, la carte du jour est claire et son titre sombre (contraste tenu)', /rgb\(19, 32, 26\)/.test(hero.title) && !/rgb\(6, 37, 28\)/.test(hero.card), `${hero.title} | ${hero.card.slice(0, 60)}`);
     const [x, y] = await spot(page, '#app .b-goal');
     await page.mouse.move(x - 20, y); await page.mouse.move(x, y, { steps: 3 }); await page.waitForTimeout(150);
     const t = await page.$eval('#app .b-goal', (e) => ({ lit: e.classList.contains('lit'), glow: !!e.querySelector(':scope > .v3-glow'), rx: e.style.getPropertyValue('--rx'), ry: e.style.getPropertyValue('--ry') }));
@@ -57,9 +66,12 @@ const noNav = (page) => page.evaluate((s) => document.querySelector(s).addEventL
     check('A04 inclinaison de 3° au plus', Math.abs(parseFloat(t.rx)) <= 2.5 && Math.abs(parseFloat(t.ry)) <= 2.5, `${t.rx} ${t.ry}`);
     await page.mouse.move(700, 880, { steps: 2 }); await page.waitForTimeout(150);
     check('A05 le pointeur parti, la tuile se repose', await page.$eval('#app .b-goal', (e) => !e.classList.contains('lit') && !e.style.getPropertyValue('--rx')));
+    await page.$eval('#app .today .b-hero', (e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
     const hp = await spot(page, '#app .today .b-hero');
     await page.mouse.move(hp[0], hp[1], { steps: 2 }); await page.waitForTimeout(100);
     check('A06 la lumière du défi suit le pointeur', /%$/.test(await page.$eval('#app .today .b-hero', (e) => e.style.getPropertyValue('--mx'))));
+    // l'aimant et l'onde se vérifient sur le bouton à l'écran : sa position au pli dépend des polices installées (vérifiée par web-site-shell)
+    await page.$eval(BTN, (e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
     const bc = await page.$eval(BTN, (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width * 0.8, r.y + r.height * 0.5]; });
     await page.mouse.move(bc[0], bc[1], { steps: 2 }); await page.waitForTimeout(100);
     check('A07 action principale aimantée vers le pointeur', /translate/.test(await page.$eval(BTN, (e) => e.style.transform)));

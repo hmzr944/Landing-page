@@ -22,7 +22,8 @@
     learn: 0.2,   // P(T) : chance d'apprendre à chaque occasion d'entraînement
     slip: 0.1,    // P(S) : erreur d'inattention alors que la notion est acquise
     // P(G) : chance de réussir sans savoir, selon le type de réponse
-    guess: { qcm: 0.25, vraifaux: 0.5, construit: 0.05, rappel: 0.1, defaut: 0.2 },
+    // « aide » : réponse juste obtenue avec un indice ou un guidage du tuteur, preuve plus faible qu'une réponse seule
+    guess: { qcm: 0.25, vraifaux: 0.5, construit: 0.05, rappel: 0.1, aide: 0.5, defaut: 0.2 },
     seuils: { decouvrir: 0.3, pratiquer: 0.7, consolider: 0.85, maitrise: 0.95 },
   };
   const clamp = (x) => Math.min(0.999, Math.max(0.001, x));
@@ -42,6 +43,7 @@
   /* Type de réponse d'une observation enregistrée (journal) */
   function typeDe(o) {
     if (!o) return 'defaut';
+    if (o.aide && o.aide !== 'autonome') return 'aide';
     if (o.type === 'choix' || o.type === 'qcm' || (o.activity === 'diagnostic' && !o.niveau)) return 'qcm';
     if (o.type === 'vrai_faux') return 'vraifaux';
     if (o.activity === 'rappel') return 'rappel';

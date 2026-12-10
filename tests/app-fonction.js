@@ -25,7 +25,7 @@ const STATE = { subjects: [{ id: 'subjfn00001', title: 'Biologie', color: '#1E7A
   settings: { theme: 'light', mascot: false, newPerDay: 0, dailyGoal: 20 }, stats: { days: {}, calib: {} }, trophies: {}, xp: 0 };
 const AUTH = { access_token: 'jeton-de-test', refresh_token: 'r', expires_at: now + 3600e3, email: 'test@example.org' };
 
-async function open(browser, { rm = 'no-preference', signed = false } = {}) {
+async function open(browser, { rm = 'no-preference', signed = false, desk = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', colorScheme: 'light', reducedMotion: rm });
   await ctx.route(/unpkg|fontshare|fonts\.(googleapis|gstatic)|cdnjs|jsdelivr|wikipedia|wikimedia/, (r) => r.fulfill({ status: 404, body: '' }));
   const calls = [];
@@ -34,6 +34,8 @@ async function open(browser, { rm = 'no-preference', signed = false } = {}) {
     if (/functions\/v1\/tutor/.test(u)) { calls.push(JSON.parse(r.request().postData() || '{}').task); return r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'erreur interne', detail: 'le modèle a renvoyé une réponse illisible' }) }); }
     return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
+  // desk : l'application installée (Tauri) garde la barre latérale ; le site web, lui, a la barre en pilule (tests/web-site-shell.js)
+  if (desk) await ctx.addInitScript(() => { window.__TAURI_INTERNALS__ = { invoke: () => Promise.resolve(null), transformCallback: () => 0 }; });
   await ctx.addInitScript(([d, a]) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); localStorage.setItem('arbor:v1', d); if (a) localStorage.setItem('arbor:auth', a); localStorage.setItem('arbor:journey', JSON.stringify({ workspace: 'student', done: true, studentDone: true })); localStorage.setItem('arbor:welcome', '{"how":"test"}'); localStorage.setItem('arbor:intro', '1'); } }, [JSON.stringify(STATE), signed ? JSON.stringify(AUTH) : '']);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(`http://localhost:${server.address().port}/index.html#/`); await page.waitForTimeout(1200);
@@ -112,8 +114,8 @@ async function open(browser, { rm = 'no-preference', signed = false } = {}) {
     await r.ctx.close();
   }
   {
-    // Barre latérale (≥ 1200 px) : rail d'icônes, choix gardé, pastille qui suit l'écran actif, libellés accessibles
-    const { ctx, page, errs } = await open(browser);
+    // Barre latérale de l'application installée (≥ 1200 px) : rail d'icônes, choix gardé, pastille qui suit l'écran actif, libellés accessibles
+    const { ctx, page, errs } = await open(browser, { desk: true });
     const w0 = await page.$eval('.topbar', (e) => e.getBoundingClientRect().width);
     const sec = await page.$$eval('.sp-nav .sp-sec', (x) => x.map((e) => e.textContent));
     check('F16 barre latérale : deux sections nommées (Apprendre, S’exercer), huit espaces', sec.join('|') === 'Apprendre|S’exercer' && (await page.$$('.sp-nav a[data-sp]')).length === 8, sec.join('|'));
