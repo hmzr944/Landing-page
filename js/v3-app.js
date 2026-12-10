@@ -99,6 +99,9 @@
     spNav.addEventListener('pointerleave', () => { const h = spNav.querySelector('.sp-hov'); if (h) h.classList.remove('on'); });
     requestAnimationFrame(() => placeInd(true));
     addEventListener('resize', () => placeInd(true));
+    // la largeur des onglets change quand la police arrive (ou que le repli s'applique) : on recale la pastille
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeInd(true)).catch(() => {});
+    if (window.ResizeObserver) { const nv = document.querySelector('#spNav .sp-nav'); if (nv) new ResizeObserver(() => placeInd(true)).observe(nv); }
   }
   /* Téléphone : feuille « Tous tes espaces » (barre d'onglets, bouton Plus). Les huit espaces restent des liens
      ordinaires ; Échap, le fond, la croix ou un glissé vers le bas la ferment ; le focus revient au bouton. */

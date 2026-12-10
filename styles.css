@@ -5301,3 +5301,7 @@ html[data-theme='light'] .tb-tag.warn { color: #6E4706; }
 .sync-note { margin: var(--s2) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface-2); font-size: var(--t-sm); }
 .sync-note p { margin: 0 0 var(--s1); } .sync-note ul { margin: 0; padding-left: 1.2em; }
 .sync-del { align-items: center; flex-wrap: wrap; } .sync-del span { flex: 1 1 10rem; font-weight: 600; }
+/* Présentation du téléphone, dernière page : choix de compte sous le bouton principal (remplace l'écran d'accueil intermédiaire). */
+.intro-alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 14px; }
+.intro-link { background: none; border: 0; padding: 10px 2px; min-height: 44px; font: inherit; font-size: .95rem; font-weight: 500; color: var(--moss-deep, #1F6B45); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.intro-link:focus-visible { outline: 2px solid var(--moss-deep, #1F6B45); outline-offset: 2px; border-radius: 6px; }

@@ -74,6 +74,7 @@ const personal = () => ({ subjects: [{ id: 'persosubj01', title: SECRET_TITLE, c
       try { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.clear(); if (st) localStorage.setItem('arbor:v1', st); if (au) localStorage.setItem('arbor:auth', au); } } catch (e) { /* about:blank */ }
     }, [blank ? '' : JSON.stringify(withPersonal ? personal() : { ...personal(), subjects: [] }), auth]);
     await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
+    await ctx.route('**/js/intro.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // écrans de compte testés seuls : la présentation y mène depuis sa dernière page (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(`${SB}/**`, (route) => route.fulfill(handle(route.request())));

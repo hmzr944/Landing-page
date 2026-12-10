@@ -335,7 +335,6 @@
     if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
     app.innerHTML = `<section class="home" data-focus="${f.kind}">${webBand()}${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
-    canopee(app.querySelector('.b-hero'));
     wireWebBand();
   }
 
@@ -3580,7 +3579,9 @@
   // Mobile : accueil et compte d'abord (une seule fois), puis l'introduction. Ordinateur : rien ne s'ouvre tout seul.
   if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !pendingAuth && !(window.Welcome && Welcome.active())) {
     // Arbor 4 : la présentation en trois pages passe d'abord, une seule fois, puis l'écran de compte
-    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro && Intro.doitOuvrir() ? Intro.ouvrir(() => Welcome.open(welcomeDeps)) : Welcome.open(welcomeDeps)), 120);
+    // présentation du téléphone → choix de compte fait sur sa dernière page → écran voulu ; « Retour » y ramène
+    const depuisIntro = (choix) => (choix && Welcome.start ? Welcome.start(welcomeDeps, choix, () => Intro.ouvrir(depuisIntro, 2)) : Welcome.open(welcomeDeps));
+    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro ? Intro.ouvrir(depuisIntro, Intro.doitOuvrir() ? 0 : 2) : Welcome.open(welcomeDeps)), 120); // présentation déjà vue, compte pas encore choisi : on reprend à sa dernière page
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix
     else if (window.Welcome && Welcome.needsSpace() && !Welcome.active()) setTimeout(() => Welcome.space(welcomeDeps), 120);
     else setTimeout(openOnboarding, 250);

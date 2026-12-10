@@ -34,8 +34,11 @@
   }
   function pied() {
     const dots = `<div class="intro-dots" aria-hidden="true">${PAGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
+    // dernière page : les choix de compte directement ici (plus d'écran d'accueil intermédiaire après la présentation)
+    if (i === 2) return `${dots}<div class="intro-ctas duo"><button type="button" class="btn ghost intro-back" data-i="prev">Retour</button><button type="button" class="btn intro-go" data-i="signup">Créer mon compte</button></div>
+      <div class="intro-alt"><button type="button" class="intro-link" data-i="login">J’ai déjà un compte</button><button type="button" class="intro-link" data-i="guest">Essayer sans compte</button><button type="button" class="intro-link" data-i="join">J’ai une invitation</button></div>`;
     const btns = i === 0 ? '<button type="button" class="btn big intro-go" data-i="next">Commencer</button>'
-      : `<button type="button" class="btn ghost intro-back" data-i="prev">Retour</button><button type="button" class="btn intro-go" data-i="next">${i === 2 ? 'C’est parti' : 'Suivant'}</button>`;
+      : '<button type="button" class="btn ghost intro-back" data-i="prev">Retour</button><button type="button" class="btn intro-go" data-i="next">Suivant</button>';
     return `${dots}<div class="intro-ctas${i ? ' duo' : ''}">${btns}</div>`;
   }
 
@@ -86,33 +89,36 @@
       .to(pg.querySelector('.intro-halo'), { scale: 1.08, opacity: 0.85, duration: 2.4, ease: 'sine.inOut' }, 0);
   }
 
-  function aller(k, dir) { if (occupe || k < 0) return; if (k > 2) return finir(); i = k; montrer(k, dir); }
+  // au-delà de la dernière page, rien : on en sort par un choix de compte
+  function aller(k, dir) { if (occupe || k < 0 || k > 2) return; i = k; montrer(k, dir); }
   function lier() {
     el.querySelectorAll('[data-i]').forEach((b) => {
-      b.onclick = () => (b.dataset.i === 'next' ? aller(i + 1, 'next') : aller(i - 1, 'prev'));
+      const k = b.dataset.i;
+      b.onclick = () => (k === 'next' ? aller(i + 1, 'next') : k === 'prev' ? aller(i - 1, 'prev') : finir(k));
       // écrasement à l'appui (aussi en CSS, :active)
     });
   }
-  function finir() {
+  function finir(choix) {
     try { localStorage.setItem(FLAG, String(Date.now())); } catch (e) { /* rien */ }
     const g = G(), node = el, f = fin;
     if (s3d) { s3d.stop(); s3d = null; } if (flotte) { flotte.kill(); flotte = null; }
     el = null; document.documentElement.classList.remove('in-intro'); document.removeEventListener('keydown', clavier);
-    const fini = () => { node.remove(); f && f(); };
+    const fini = () => { node.remove(); f && f(choix); };
     if (g) g.to(node, { opacity: 0, scale: 1.04, duration: 0.35, ease: 'power2.in', onComplete: fini }); else fini();
   }
 
   // flèches du clavier, tant que la présentation est ouverte (même si le focus est resté sur la page)
   function clavier(e) { if (!el) return; if (e.key === 'ArrowRight') aller(i + 1, 'next'); if (e.key === 'ArrowLeft') aller(i - 1, 'prev'); }
-  function ouvrir(apres) {
-    fin = apres; i = 0;
+  // page : 0 au premier lancement ; 2 quand on revient de l'écran de compte par « Retour »
+  function ouvrir(apres, page = 0) {
+    fin = apres; i = page;
     if (el) el.remove();
     el = document.createElement('div');
     el.className = 'arbor-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="intro-bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-stage" aria-live="polite"></div><footer class="intro-foot"></footer>';
     document.body.appendChild(el);
     document.documentElement.classList.add('in-intro');
-    montrer(0, 'next');
+    montrer(i, 'next');
     // glisser du doigt
     let x0 = null, y0 = null;
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; }, { passive: true });

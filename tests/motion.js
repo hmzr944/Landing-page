@@ -77,6 +77,7 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'no-preference' });
     await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
+    await ctx.route('**/js/intro.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // écrans de compte testés seuls : la présentation y mène depuis sa dernière page (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('https://nnqtgwgwalbbhqzceged.supabase.co/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));

@@ -69,6 +69,9 @@ function fakeAuth(opts = {}) {
     await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // la présentation a sa propre suite (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
+    // Cette suite teste les écrans de compte eux-mêmes. Sur téléphone, la présentation (tests/intro.js) y mène directement
+    // depuis sa dernière page ; sans elle (script absent), l'écran d'accueil sert de repli : c'est lui qu'on teste ici.
+    await page.route('**/js/intro.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
     await page.route(`${SB}/**`, (route) => route.fulfill(auth.handle(route.request())));
     await page.goto(URL0 + hash); await page.waitForTimeout(900);
     return { ctx, page, auth };
