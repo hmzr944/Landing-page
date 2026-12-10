@@ -99,3 +99,16 @@ Défauts restants observés :
 - Le mini-cas de la relance reprend parfois l'exemple que Pousse vient de donner (plaquettes de frein) : c'est trop facile pour un vrai transfert.
 - Réponses lentes (jusqu'à 20 s) lors d'une correction : le modèle raisonne en effort moyen.
 - La question de vérification du premier message porte souvent sur la différence avec la mécanique : c'est juste, mais peu varié d'une notion à l'autre.
+
+## Variété des cas de vérification (10 décembre 2026, après la v30)
+Défaut mesuré : le cas de vérification reprenait l'exemple qui venait d'être expliqué (« un mécanicien change les plaquettes de frein » puis « un technicien change les plaquettes de frein : ingénierie ou mécanique ? »). L'élève pouvait reconnaître l'exemple sans appliquer la notion.
+
+Règle (`supabase/functions/tutor/variety.ts`, déterministe) :
+- **Contexte nouveau.** Un terme « reconnaissable » est un mot porteur de sens présent dans un exemple déjà donné, mais absent du cours. Le vocabulaire du cours peut revenir, puisque c'est la compétence testée ; les mots de consigne (définition, étape…) sont ignorés. Le cas est refusé s'il reprend 2 termes reconnaissables ou plus.
+- **Même compétence.** Un vrai cas (12 mots ou plus) doit employer le vocabulaire du cours ou de la notion.
+- **En cas de refus :** un seul second appel, court, réécrit uniquement le cas en disant pourquoi l'original est refusé. Si ce second cas échoue aussi, le repli est sûr : l'élève invente son propre exemple dans un autre contexte. L'échange ne compte qu'une fois dans le quota, avec les jetons des deux appels cumulés.
+- **Pratique guidée exclue :** y reposer la même question avec un indice est voulu.
+
+Contrôle sur les 14 réponses réelles déjà collectées : seul le défaut réel est refusé (1 sur 14), aucun faux refus, donc aucun second appel inutile.
+
+Tests : `supabase/functions/tutor/variety.test.ts`, 9 tests, dont le cas réel, un nouveau contexte accepté, un hors-sujet refusé, l'absence de faux refus, et la fonction (second appel, un seul échange compté, repli). Évaluation réelle : `ONLY=5,9 node tests/eval/tuteur-reel.mjs`, soit 2 échanges.

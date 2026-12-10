@@ -13,6 +13,7 @@ import { needsModel, ORG_TASKS, type OrgDb, OrgError, type OrgTask, orgTask } fr
 import { DECOUVERTE_TASKS, DecouverteError, type DecouverteTask, decouverteTask } from "./decouverte.ts";
 import { LEARN_TASKS, LearnError, type LearnTask, learnTask } from "./learning.ts";
 import { integrityOf, type StoredDoc, verifyPassages } from "./pdftext.ts";
+import { checkCase, fallbackQuestion, splitCase } from "./variety.ts";
 import { decideMove, guard, MOVES, type Move, type Plan as PedPlan, QUALITIES, type Quality, VERDICT_OF } from "./pedagogy.ts";
 
 export type Mode = "socratique" | "enseigne" | "situation";
@@ -144,7 +145,7 @@ Une réponse partielle n'est jamais « fausse ». Ne dis jamais « tu confonds �
 
 Corriger : d'abord ce qui est juste (ou reformule l'idée de l'étudiant), puis ce qui manque ou ne va pas, l'explication correcte avec un exemple, puis une nouvelle tentative. Ne commence jamais par « Tu confonds » ni « C'est faux » : nomme la différence entre les deux idées. La nouvelle tentative est une APPLICATION à un mini-cas (pas « explique-moi à nouveau ce que je viens de dire »). Sans humilier, sans flatter.
 Vérifier : varie les types (reformuler, donner un exemple, appliquer, repérer une erreur, raisonner, transférer à un cas nouveau), pas seulement « donne la définition ».
-Questions : au plus UNE, dans "question", et seulement sur ce qui vient d'être enseigné ou expliqué dans l'échange. Jamais de question dans "reply". N'enchaîne pas les questions sans avoir enseigné.
+Questions : au plus UNE, dans "question", et seulement sur ce qui vient d'être enseigné ou expliqué dans l'échange. Un mini-cas de vérification se met en entier dans "question" et se situe dans un contexte NOUVEAU : ne reprends ni les personnages, ni les objets, ni la situation des exemples déjà donnés (sinon l'élève reconnaît l'exemple au lieu d'appliquer la notion). Jamais de question dans "reply". N'enchaîne pas les questions sans avoir enseigné.
 Indices : hint_level 1 (piste), 2 (piste précise), 3 (presque la réponse) ; explique pourquoi chaque étape.
 Réponds en français, en tutoyant, naturellement, sans infantiliser.
 Texte brut uniquement : pas de markdown (pas d'astérisques, pas de dièses), pas d'émojis, pas de barre oblique en fin de ligne. Une idée par paragraphe ; sépare les paragraphes par un saut de ligne ; une liste s'écrit avec des tirets « - » en début de ligne.
@@ -233,6 +234,15 @@ export function plainText(s: string): string {
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+/* Réécriture d'un cas de vérification qui reprenait l'exemple déjà expliqué (variety.ts). */
+const CASE_SYSTEM = `Tu écris UN cas de vérification pour un étudiant, en français, en tutoyant, texte brut, 60 mots au plus.
+Il teste EXACTEMENT la même compétence que le cas d'origine (même notion, même distinction à faire), mais dans un contexte NOUVEAU : autres personnages, autres objets, autre lieu, autre situation que l'explication donnée. N'en réutilise aucun élément reconnaissable.
+Il s'appuie uniquement sur ce que dit le cours. Il se termine par une seule question.`;
+const CASE_SCHEMA = { type: "object", additionalProperties: false, required: ["question"], properties: { question: { type: "string", description: "Le mini-cas et sa question unique." } } } as const;
+function casePrompt(r: TutorRequest, explanation: string, original: string, why: string): string {
+  return [`Notion : ${r.notion.title}`, "Cours :", ...r.passages.map((p, i) => `[P${i + 1}] ${p.text}`), "", `Explication que l'étudiant vient de lire : ${explanation}`, "", `Cas d'origine (refusé : ${why}) : ${original}`, "", "Écris un nouveau cas, sur la même compétence, dans un autre contexte."].join("\n");
+}
+
 // Garde seulement les citations dont l'extrait figure vraiment dans le passage cité
 export function checkCitations(cits: unknown, passages: Passage[]) {
   const out: { passage: number; page?: number; quote: string }[] = [];
@@ -313,16 +323,43 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return modelFailure(e, "le tuteur ne répond pas pour l'instant", "dialogue", json);
   }
   const price = deps.price || PRICE;
-  const cost = Math.round(((res.inputTokens * price.input + res.outputTokens * price.output) / 1e6) * 1e5) / 1e5;
-  const refused = res.stop === "refusal";
-  await deps.record({ userId: user.id, month: m, mode: req.mode, model: res.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: cost, refused });
+  // Un seul enregistrement par échange (le quota compte les échanges), avec les jetons d'un éventuel second appel
+  let tokIn = res.inputTokens, tokOut = res.outputTokens;
+  const save = () => deps.record({ userId: user.id, month: m, mode: req.mode, model: res.model, inputTokens: tokIn, outputTokens: tokOut, costUsd: Math.round(((tokIn * price.input + tokOut * price.output) / 1e6) * 1e5) / 1e5, refused: res.stop === "refusal" });
   const usage = { used: used + 1, limit: deps.limit };
-  if (refused) return json(200, { refused: true, reply: "Je ne peux pas répondre à cette demande. Reformule ta réponse en restant sur la notion du cours.", usage });
+  if (res.stop === "refusal") { await save(); return json(200, { refused: true, reply: "Je ne peux pas répondre à cette demande. Reformule ta réponse en restant sur la notion du cours.", usage }); }
 
   let out: Record<string, unknown>;
-  try { out = JSON.parse(res.text); } catch { return json(502, { error: "réponse illisible du tuteur", usage }); }
+  try { out = JSON.parse(res.text); } catch { await save(); return json(502, { error: "réponse illisible du tuteur", usage }); }
   const nexts = ["continuer", "relire_passage", "revoir_prerequis", "terminer"];
   const g = guard({ ...out, reply: plainText(String(out.reply || "")), question: plainText(String(out.question || "")) }, ped);
+  /* Variété du cas de vérification (variety.ts) : il ne doit pas reprendre l'exemple qui vient d'être expliqué.
+     Sinon : UN second appel, court, qui réécrit seulement le cas ; s'il échoue encore, repli sûr (l'élève invente
+     son propre exemple). La pratique guidée est exclue : reposer la même question avec un indice y est voulu. */
+  const caseCheck = { checked: false, ok: true, reused: [] as string[], retried: false, fallback: false };
+  if (g.question && g.step !== "guided_practice") {
+    const parts = splitCase(g.reply);
+    g.reply = parts.reply;
+    let caseText = [parts.lead, g.question].filter(Boolean).join(" ");
+    const examples = [g.reply, ...(req.history || []).filter((t) => t.role === "tutor").slice(-4).map((t) => t.text)];
+    const course = [req.notion.title, ...req.passages.map((p) => p.text)];
+    let c = checkCase(caseText, examples, course);
+    Object.assign(caseCheck, { checked: true, ok: c.ok, reused: c.reused });
+    if (!c.ok) {
+      caseCheck.retried = true;
+      try {
+        const r2 = await deps.callModel({ system: CASE_SYSTEM, user: casePrompt(req, g.reply, caseText, c.reason), schema: CASE_SCHEMA as unknown as Record<string, unknown>, effort: "low" });
+        tokIn += r2.inputTokens; tokOut += r2.outputTokens;
+        const q2 = plainText(String((JSON.parse(r2.text) as { question?: string }).question || "")).slice(0, 400);
+        const c2 = checkCase(q2, examples, course);
+        if (q2 && c2.ok) { caseText = q2; c = c2; }
+      } catch { /* second appel impossible : repli ci-dessous */ }
+      if (!c.ok) { caseText = fallbackQuestion(req.notion.title); caseCheck.fallback = true; }
+      caseCheck.ok = true;
+    }
+    g.question = caseText;
+  }
+  await save();
   const verified = checkCitations(out.citations, req.passages);
   const dropped = (Array.isArray(out.citations) ? out.citations.length : 0) - verified.length; // citations inventées retirées
   const citations = verified.slice(0, 1); // une seule citation courte affichée
@@ -337,6 +374,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     verdict: courseGap && g.quality === "aucune" ? "hors_cours" : VERDICT_OF[g.quality],
     misconception: g.misconception,
     support: ped.support,
+    case_check: caseCheck,
     intent: ped.intent,
     frustrated: ped.frustrated,
     hint_level: Math.max(0, Math.min(3, Number(out.hint_level) || 0)),
