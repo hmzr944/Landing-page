@@ -93,7 +93,7 @@ Corrections :
 
 Journaux de la fonction (dernière heure) : 18 requêtes, 18 succès, aucune erreur ni avertissement ; temps de réponse jusqu'à 20 s.
 
-État final mesuré (dernier passage de chaque scénario) : 8/8 scénarios, 56/56 critères (2 et 3 du passage 1 ; 1, 2, 4 et 6 du passage 2 ; 5 du passage 3). Les scénarios 3, 7 et 8 n'ont pas été relancés après les corrections v29-v30, qui ne changent pas leur geste.
+État final mesuré (dernier passage de chaque scénario) : 8/8 scénarios, 56/56 critères (3, 7 et 8 du passage 1 ; 1, 2, 4 et 6 du passage 2 ; 5 du passage 3). Les scénarios 3, 7 et 8 n'ont pas été relancés après les corrections v29-v30, qui ne changent pas leur geste.
 
 Défauts restants observés :
 - Le mini-cas de la relance reprend parfois l'exemple que Pousse vient de donner (plaquettes de frein) : c'est trop facile pour un vrai transfert.
