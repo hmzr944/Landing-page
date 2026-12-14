@@ -2,8 +2,10 @@
    Règle : seuls les fichiers statiques de l'interface sont mis en cache (HTML, CSS, JS, icônes, polices).
    Les données (dossiers, clients, preuves) ne passent jamais par ce cache : toute requête vers une API,
    toute requête non GET et toute requête vers un autre domaine que ceux listés est ignorée. */
-const VERSION = "puls-app-v2";
-const SHELL = ["./", "./index.html", "./puls.css", "./puls.js", "./effects.js", "./shell.js", "./demo-data.js", "./demo-policies.js", "./dist/config/index.js", "./dist/config/view.js", "./dist/config/store.js", "./dist/config/errors.js", "./dist/config/validate.js", "./dist/config/types.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const VERSION = "puls-app-v3";
+// Fichiers partagés avec le site (hors du dossier app) : indispensables hors connexion.
+const SHARED = ["../tokens.css", "../config.js", "../supa.js"];
+const SHELL = [...SHARED, "./", "./index.html", "./puls.css", "./puls.js", "./effects.js", "./shell.js", "./demo-data.js", "./demo-policies.js", "./dist/config/index.js", "./dist/config/view.js", "./dist/config/store.js", "./dist/config/errors.js", "./dist/config/validate.js", "./dist/config/types.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 const STATIC_CDN = ["fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", (e) => {
@@ -27,7 +29,8 @@ self.addEventListener("fetch", (e) => {
     })));
     return;
   }
-  if (url.origin === location.origin && url.pathname.startsWith(new URL("./", self.registration.scope).pathname)) {
+  const shared = SHARED.map((p) => new URL(p, self.registration.scope).pathname);
+  if (url.origin === location.origin && (url.pathname.startsWith(new URL("./", self.registration.scope).pathname) || shared.includes(url.pathname))) {
     // réseau d'abord pour recevoir les mises à jour, cache en secours hors connexion
     e.respondWith(fetch(req, { cache: "no-cache" }).then((res) => {
       if (res.ok && /\.(html|css|js|png|webmanifest|woff2)$|\/$/.test(url.pathname)) {

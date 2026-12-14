@@ -107,6 +107,7 @@ function mockSupabase(page, log) {
   await d.goto(`${BASE}/app/`);
   await d.waitForSelector(".q-item");
   ok(await d.locator(".q-item").count() === 7, "démo : 7 dossiers fictifs chargés depuis demo-data.js");
+  ok((await d.getAttribute(".rail-cta a", "href")).includes("connexion.html?mode=signup"), "démo : « Créer votre espace » mène à l'inscription");
   await d.keyboard.press("2");
   await d.click('[data-opt="full"]');
   ok((await d.textContent("[data-send]")).includes("Envoyer en validation"), "démo : remboursement de 89 € au-delà de la délégation collaborateur (60 €) part en validation");
@@ -151,11 +152,15 @@ function mockSupabase(page, log) {
   await a.waitForSelector(".cfg-head");
   ok((await a.textContent(".cfg-head")).includes("Atelier Brume"), "création d'entreprise : appel create_company puis rechargement");
   ok((await a.textContent(".cfg-head")).includes("Environnement de démonstration"), "nouvelle entreprise affichée en environnement de démonstration");
+  ok((await a.textContent(".cfg-steps")).includes("1 sur 6"), "premiers pas : progression calculée (1 sur 6 après création)");
+  await a.click(".cfg-steps [data-goto-tab]");
+  ok(await a.getAttribute('[data-tab="catalog"]', "aria-selected") === "true", "premiers pas : « Commencer » ouvre l'étape suivante (catalogue)");
   await a.click('[data-cfg="seed"]');
   await a.click(".cfg-dialog button[type=submit]");
   await a.waitForFunction(() => document.querySelectorAll(".cfg-head").length === 1 && !document.querySelector('[data-cfg="seed"]'));
   await a.click('[data-tab="catalog"]');
   ok((await a.textContent(".cfg-panel")).includes("VAL-GC32"), "démonstration chargée : catalogue affiché");
+  ok((await a.textContent(".cfg-steps")).includes("4 sur 6"), "premiers pas : catalogue, établissement et délégation cochés d'après les données");
   ok((await a.locator(".cfg-panel .tag-line", { hasText: "Inconnu" }).count()) >= 2, "catalogue : valeurs inconnues affichées comme inconnues");
 
   await a.click('[data-add="products"]');

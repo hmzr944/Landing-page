@@ -17,39 +17,35 @@
   src: local("GT Walsheim Bold"), local("GTWalsheim-Bold"), url("../fonts/GT-Walsheim-Bold.woff2") format("woff2"); }
 
 :root {
-  --ivory: #F8F4EC;
-  --ink: #1E1B18;
-  --bordeaux: #7A1D2B;
+  /* Alias de l'application vers les jetons partagés (../tokens.css). Aucune couleur n'est définie ici. */
+  --ivory: var(--c-ivory);
+  --ink: var(--c-charcoal);
+  --bordeaux: var(--c-bordeaux);
+  --paper: var(--surface-raised);
+  --cream: var(--surface-sunken);
+  --cream-2: var(--surface-strong);
+  --line: var(--line-1);
+  --line-strong: var(--line-2);
+  --ink-70: var(--text-2);
+  --ink-50: var(--text-3);
+  --bx-08: var(--accent-wash);
+  --bx-16: var(--accent-tint);
+  --bx-soft: var(--accent-mid);
 
-  /* dérivés */
-  --paper: color-mix(in srgb, var(--ivory) 70%, white);
-  --cream: color-mix(in srgb, var(--ink) 4%, var(--ivory));
-  --cream-2: color-mix(in srgb, var(--ink) 8%, var(--ivory));
-  --line: color-mix(in srgb, var(--ink) 11%, transparent);
-  --line-strong: color-mix(in srgb, var(--ink) 22%, transparent);
-  --ink-70: color-mix(in srgb, var(--ink) 74%, var(--ivory));
-  --ink-50: color-mix(in srgb, var(--ink) 60%, var(--ivory));
-  --bx-08: color-mix(in srgb, var(--bordeaux) 8%, var(--ivory));
-  --bx-16: color-mix(in srgb, var(--bordeaux) 16%, var(--ivory));
-  --bx-soft: color-mix(in srgb, var(--bordeaux) 60%, var(--ivory));
-
-  --f-title: "Outfit", system-ui, sans-serif;
-  --f-ui: "GT Walsheim", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  --r-tile: 18px;
+  --f-title: var(--font-display);
+  --f-ui: var(--font-text);
+  --r-tile: var(--radius-card);
   --r-field: 10px;
-  --r-pill: 999px;
-
-  --shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
-            0 18px 40px -24px color-mix(in srgb, var(--ink) 28%, transparent);
-  --ease: cubic-bezier(.16, 1, .3, 1);
-  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --r-pill: var(--radius-pill);
+  --shadow: var(--shadow-1);
+  --ease: var(--ease-out);
+  --spring: var(--ease-spring);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--ivory);
+  background: var(--surface-page);
   color: var(--ink);
   font-family: var(--f-ui);
   font-size: 14px;
@@ -611,7 +607,7 @@ body::after {
 #pulse-n.tick { animation: tick .6s var(--spring); }
 .monitor-strip { width: 120px; height: 24px; overflow: hidden; border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--ivory) 8%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--c-charcoal) 18%, var(--c-charcoal) 82%, transparent); mask-image: linear-gradient(90deg, transparent, var(--c-charcoal) 18%, var(--c-charcoal) 82%, transparent); }
 .monitor-strip svg { display: block; animation: ecg var(--beat) linear infinite; }
 .monitor-strip path { fill: none; stroke: var(--ivory); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 @keyframes ecg { to { transform: translateX(-60px); } }
@@ -815,3 +811,24 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   .cfg-section { padding: 16px; }
   .cfg-tabs { border-radius: var(--r-field); }
 }
+
+/* Premiers pas (Configuration) : progression calculée sur les données */
+.cfg-steps { display: grid; gap: 14px; }
+.cfg-steps-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.cfg-steps-head h3 { font-size: 20px; }
+.cfg-steps-head p { margin: 4px 0 0; }
+.cfg-steps-bar { display: block; height: 3px; border-radius: 3px; background: var(--bordeaux); transform-origin: left; transform: scaleX(var(--p)); transition: transform .5s var(--ease); }
+.cfg-steps-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.cfg-steps-list li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--r-field); transition: background .18s; }
+.cfg-steps-list li i { font-size: 20px; color: var(--ink-50); }
+.cfg-steps-list li b { display: block; font-size: 13.5px; }
+.cfg-steps-list li small { display: block; font-size: 12px; color: var(--ink-50); margin-top: 2px; }
+.cfg-steps-list li.done i { color: var(--bordeaux); }
+.cfg-steps-list li.done b { color: var(--ink-70); font-weight: 600; }
+.cfg-steps-list li.next { background: var(--bx-08); }
+/* Démonstration : passage vers un vrai compte */
+.rail-cta { display: grid; gap: 8px; padding: 14px; border-radius: var(--r-tile); background: var(--ink); color: var(--ivory); }
+.rail-cta p { margin: 0; font-size: 12.5px; color: var(--text-on-dark-2); line-height: 1.45; }
+.rail-cta .btn { justify-content: center; }
+@media (max-width: 767px) { .cfg-steps-list { grid-template-columns: minmax(0, 1fr); } }
+a.btn { text-decoration: none; }

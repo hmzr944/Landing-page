@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
 </head>
@@ -50,21 +51,21 @@
   </div>
 </nav>
 <main id="contenu">
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1 class="reveal">Une livraison ne devrait jamais détruire une <em>expérience.</em></h1>
-      <p class="lede reveal" style="--d:120ms">PULS anticipe les incidents, protège les produits sensibles et aide vos équipes à sauver chaque expérience client.</p>
-      <div class="hero-cta reveal" style="--d:220ms">
-        <a class="btn btn-dark" href="plateforme.html">Découvrir la plateforme <i class="ph ph-arrow-right"></i></a>
+<section class="hero" data-hero>
+  <div class="wrap">
+    <h1 class="hero-title" data-split>Une livraison ne devrait jamais détruire une <em>expérience.</em></h1>
+    <div class="hero-row">
+      <p class="lede" data-hero-fade>PULS anticipe les incidents, protège les produits sensibles et aide vos équipes à sauver chaque expérience client.</p>
+      <div class="hero-cta" data-hero-fade>
         <a class="btn btn-primary" href="demo.html">Demander une démonstration</a>
+        <a class="btn btn-line" href="connexion.html#demo" data-demo-enter>Essayer la démo en ligne <i class="ph ph-arrow-right"></i></a>
       </div>
     </div>
-    <div class="hero-visual reveal" style="--d:180ms">
-      <svg class="hero-pulse" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 H228 l10 -7 l10 7 h10 l10 -35 l12 57 l10 -22 h12 l10 -10 l10 10 H1600"/></svg>
-      <div class="frame"><img src="assets/app-desk.jpg" width="1440" height="1000" alt="Concierge Desk de PULS : file d'urgence triée par criticité et dossier d'un coffret de chocolats livré en retard" fetchpriority="high"></div>
-      <div class="float-note"><b>Détecté avant la réclamation</b>Un colis surgelé est immobilisé au hub : le client est prévenu avant de s'inquiéter.</div>
-    </div>
+  </div>
+  <div class="wrap hero-stage">
+    <svg class="hero-pulse" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 H132 l10 -7 l10 7 h10 l10 -35 l12 57 l10 -22 h12 l10 -10 l10 10 H1600"/></svg>
+    <div class="frame hero-frame" data-hero-frame><img src="assets/app-desk.jpg" width="1440" height="1000" alt="Concierge Desk de PULS : file d'urgence triée par criticité et dossier d'un coffret de chocolats livré en retard" fetchpriority="high"></div>
+    <div class="float-note" data-hero-note><b>Détecté avant la réclamation</b>Un colis surgelé est immobilisé au hub : le client est prévenu avant de s'inquiéter.</div>
   </div>
 </section>
 
@@ -80,12 +81,15 @@
   <div class="wrap">
     <p class="statement reveal">Un coffret arrivé le lendemain d'un anniversaire n'est pas un retard. <strong>C'est un cadeau perdu.</strong></p>
     <p class="lede reveal" style="margin-top:28px">Pour un produit sensible, l'incident commence bien avant le message du client. Voici la chronologie typique d'une livraison ratée.</p>
+    <div class="incident-wrap" data-incident>
+    <span class="incident-progress" aria-hidden="true"></span>
     <ol class="incident">
       <li class="reveal"><time>Mardi, 09:14</time><p>Le colis quitte le hub. Rien d'anormal.</p></li>
       <li class="reveal" style="--d:100ms"><time>Mardi, 17:52</time><p>Échec de livraison : destinataire absent. Le transporteur l'enregistre.</p></li>
       <li class="risk reveal" style="--d:200ms"><time>Mercredi, 08:31</time><p>Déposé en loge chauffée après 23 heures de transit. Le chocolat a probablement souffert.</p></li>
       <li class="claim reveal" style="--d:300ms"><time>Mercredi, 08:47</time><p>La cliente écrit. Le dîner était la veille. Le SAV découvre le dossier.</p></li>
     </ol>
+    </div>
   </div>
 </section>
 
@@ -185,7 +189,7 @@
   <div class="wrap">
     <h2 class="reveal" style="max-width:18ch">Ce que voit un conseiller, dossier ouvert.</h2>
     <p class="lede reveal" style="margin-top:20px">Écran réel de PULS, avec des données fictives. Parcourez les quatre repères.</p>
-    <div class="demo-tour">
+    <div class="demo-tour" data-tour>
       <ul class="tour-steps reveal" role="tablist" aria-label="Repères de l'écran"><li><button type="button" role="tab" data-spot="queue" aria-selected="true"><b><i class="ph ph-list-numbers"></i>Une file triée par criticité</b><span>Les dossiers remontent selon le risque réel, pas selon l'heure d'arrivée. Ceux détectés avant toute réclamation sont signalés.</span></button></li><li><button type="button" role="tab" data-spot="score" aria-selected="false"><b><i class="ph ph-gauge"></i>Une criticité explicable</b><span>Le score sur 100 se décompose en cinq facteurs visibles : produit, occasion, incident, relation client, émotion.</span></button></li><li><button type="button" role="tab" data-spot="timeline" aria-selected="false"><b><i class="ph ph-path"></i>Fait, risque, action</b><span>Chaque ligne indique sa nature : fait remonté par le transporteur, risque estimé par calcul, ou action proposée.</span></button></li><li><button type="button" role="tab" data-spot="gestures" aria-selected="false"><b><i class="ph ph-hand-heart"></i>Des gestes encadrés</b><span>Stock, zones de coursier, délégation financière : un geste impossible ou hors délégation ne peut pas partir.</span></button></li></ul>
       <div class="tour-stage reveal" style="--d:120ms">
         <div class="frame"><img src="assets/app-desk-tour.jpg" width="1440" height="1300" alt="Dossier ouvert dans le Concierge Desk" loading="lazy"></div>
@@ -250,6 +254,10 @@
     </div>
   </div>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js" defer></script>
+<script src="motion.js" defer></script>
 <script src="config.js"></script>
 <script src="site.js"></script>
 </body>

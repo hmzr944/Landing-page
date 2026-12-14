@@ -54,6 +54,13 @@
     const name = S.companyName || S.workspace || "PULS";
     const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
     ws.innerHTML = `<span class="ws-mark">${esc(initials)}</span><span><b>${esc(name)}</b><span>${esc(S.user)}, ${esc(S.role)}</span></span>`;
+    // Parcours : depuis la démonstration, le passage à un vrai compte est toujours à portée.
+    if (S.mode === "demo" && !document.querySelector(".rail-cta")) {
+      const cta = document.createElement("div");
+      cta.className = "rail-cta";
+      cta.innerHTML = '<p>Données fictives. Créez votre espace pour configurer vos produits, vos règles et votre équipe.</p><a class="btn btn-bx" href="../connexion.html?mode=signup">Créer votre espace</a>';
+      ws.after(cta);
+    }
     const badge = document.querySelector(".sim-badge");
     if (badge) {
       if (S.mode === "demo") badge.innerHTML = '<i class="ph ph-flask"></i>Démonstration, données fictives';

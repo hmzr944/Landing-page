@@ -12,33 +12,33 @@
   src: local("GT Walsheim Bold"), local("GTWalsheim-Bold"), url("fonts/GT-Walsheim-Bold.woff2") format("woff2"); }
 
 :root {
-  --ivory: #F8F4EC;
-  --cream: #EFE8DC;
-  --bordeaux: #7A1D2B;
-  --charcoal: #1E1B18;
+  /* Alias du site vers les jetons partagés (tokens.css). Aucune couleur n'est définie ici. */
+  --ivory: var(--c-ivory);
+  --bordeaux: var(--c-bordeaux);
+  --charcoal: var(--c-charcoal);
+  --paper: var(--surface-raised);
+  --cream: var(--surface-sunken);
+  --cream-2: var(--surface-strong);
+  --gray-1: var(--text-2);
+  --gray-2: var(--text-3);
+  --gray-3: var(--line-2);
+  --line: var(--line-1);
+  --line-2: var(--line-2);
+  --bx-08: var(--accent-wash);
+  --bx-16: var(--accent-tint);
+  --on-dark: var(--text-on-dark-2);
 
-  --paper: color-mix(in srgb, var(--ivory) 65%, white);
-  --cream-2: color-mix(in srgb, var(--charcoal) 6%, var(--cream));
-  --gray-1: color-mix(in srgb, var(--charcoal) 74%, var(--ivory));
-  --gray-2: color-mix(in srgb, var(--charcoal) 58%, var(--ivory));
-  --gray-3: color-mix(in srgb, var(--charcoal) 30%, var(--ivory));
-  --line: color-mix(in srgb, var(--charcoal) 12%, transparent);
-  --line-2: color-mix(in srgb, var(--charcoal) 22%, transparent);
-  --bx-08: color-mix(in srgb, var(--bordeaux) 8%, var(--ivory));
-  --bx-16: color-mix(in srgb, var(--bordeaux) 16%, var(--ivory));
-  --on-dark: color-mix(in srgb, var(--ivory) 70%, var(--charcoal));
-
-  --f-title: "Outfit", system-ui, sans-serif;
-  --f-text: "GT Walsheim", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r-frame: 22px; --r-field: 12px; --r-pill: 999px;
+  --f-title: var(--font-display);
+  --f-text: var(--font-text);
+  --r-frame: var(--radius-frame); --r-field: var(--radius-field); --r-pill: var(--radius-pill);
   --wrap: 1240px;
-  --ease: cubic-bezier(.16, 1, .3, 1);
-  --shadow: 0 1px 0 color-mix(in srgb, var(--charcoal) 4%, transparent), 0 40px 80px -48px color-mix(in srgb, var(--charcoal) 45%, transparent);
+  --ease: var(--ease-out);
+  --shadow: var(--shadow-2);
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ivory); color: var(--charcoal); font-family: var(--f-text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--surface-page); color: var(--charcoal); font-family: var(--f-text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -488,3 +488,43 @@ p { margin: 0; }
 .legal-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
 .legal-card dt { color: var(--gray-2); }
 .legal-card dd { margin: 0; }
+
+/* =========================================================
+   HERO ÉDITORIAL (titre pleine largeur, produit en scène) et chorégraphie GSAP
+   États par défaut = version statique complète : GSAP ne fait que partir d'un état
+   intermédiaire, jamais l'inverse.
+   ========================================================= */
+.hero { padding: 64px 0 0; overflow: hidden; }
+.hero .hero-title { font-size: clamp(42px, 5.3vw, 78px); line-height: 1.04; letter-spacing: -.045em; font-weight: 400; max-width: 20ch; padding-bottom: .06em; }
+.hero-title em { font-weight: 500; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: end; margin-top: 28px; }
+.hero-row .lede { margin: 0; max-width: 46ch; }
+.hero-row .hero-cta { margin-top: 0; }
+.hero-stage { position: relative; margin-top: 56px; padding-bottom: 96px; }
+.hero-frame { position: relative; z-index: 1; will-change: transform; }
+.hero-stage .hero-pulse { left: -40%; right: -40%; top: 18%; margin-top: 0; z-index: 0; width: auto; }
+.hero-stage .hero-pulse path { stroke: var(--accent-tint); stroke-width: 2; stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.hero-stage .float-note { left: -28px; bottom: 140px; z-index: 2; }
+
+.incident-wrap { position: relative; margin-top: 72px; }
+.incident-wrap .incident { margin-top: 0; }
+.incident-progress { position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--bordeaux); transform-origin: left center; z-index: 1; pointer-events: none; }
+.incident li { z-index: 2; }
+.incident li::before { transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.incident li time { transition: color .3s; }
+.incident li.lit time { color: var(--bordeaux); }
+.incident li.lit::before { transform: scale(1.15); }
+
+.demo-tour[data-tour] { align-items: start; }
+.tour-steps button { transition: background .25s, border-color .25s, transform .3s var(--ease); }
+.tour-steps button[aria-selected="true"] { transform: translateX(6px); }
+
+@media (max-width: 1100px) {
+  .hero-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 767px) {
+  .hero { padding-top: 32px; }
+  .hero-stage { margin-top: 36px; padding-bottom: 56px; }
+  .hero-stage .float-note { position: static; margin-top: 16px; }
+  .incident-progress { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; transform-origin: center top; }
+}

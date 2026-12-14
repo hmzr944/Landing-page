@@ -158,11 +158,45 @@ function render(): void {
       </div>
     </header>
     ${demo ? `<div class="caveat cfg-caveat"><i class="ph ph-info"></i>Configuration fictive de l'espace de démonstration, en lecture seule. Ce sont exactement ces politiques qui pilotent les moteurs de la démo. Créez un compte depuis la page de connexion pour configurer votre propre entreprise.</div>` : ""}
-    ${!demo && s.products.length === 0 && store.canAdmin ? `<div class="cfg-seed tile tile-bx"><div><b>Espace vide.</b> Configurez votre catalogue, ou chargez une configuration de démonstration fictive (chocolaterie) pour explorer PULS.</div><button class="btn btn-line" data-cfg="seed"><i class="ph ph-magic-wand"></i>Charger la démonstration</button></div>` : ""}
+    ${!demo && store.canAdmin ? renderFirstSteps(s) : ""}
     <nav class="cfg-tabs" role="tablist">${TABS.map(([k, label, icon]) => `<button role="tab" aria-selected="${vs.tab === k}" data-tab="${k}"><i class="ph ${icon}"></i>${label}</button>`).join("")}</nav>
     <section class="cfg-panel" role="tabpanel">${renderTab()}</section>
   </div>`;
   bind();
+}
+
+/** Premiers pas : calculés sur les données réelles de l'espace, jamais cochés à la main. */
+export function firstSteps(s: ConfigSnapshot, workspaceId: string | null) {
+  const ws = (x: { workspace_id: string }) => x.workspace_id === workspaceId;
+  const activeKinds = new Set(s.policyVersions.filter((v) => v.status === "active")
+    .map((v) => s.policySets.find((p) => p.id === v.policy_set_id)).filter((p): p is PolicySet => !!p && ws(p)).map((p) => p.kind));
+  return [
+    { done: true, label: "Entreprise créée", hint: "Vous en êtes administrateur.", tab: null as Tab | null },
+    { done: s.products.some(ws), label: "Ajouter un produit au catalogue", hint: "Sensibilité, fragilité et conservation ; l'inconnu reste inconnu.", tab: "catalog" as Tab },
+    { done: s.sites.some((x) => ws(x) && x.ships_orders), label: "Déclarer un établissement qui expédie", hint: "Une boutique n'expédie pas tant que ce n'est pas déclaré.", tab: "sites" as Tab },
+    { done: s.carriers.length > 0, label: "Ajouter un transporteur", hint: "Et ses modes de livraison.", tab: "carriers" as Tab },
+    { done: activeKinds.has("authorization"), label: "Activer la délégation financière", hint: "Plafond par rôle : sans elle, aucun geste ne peut partir.", tab: "policies" as Tab },
+    { done: activeKinds.has("resolution"), label: "Activer les solutions autorisées", hint: "Coursier, gestes commerciaux, réexpédition.", tab: "policies" as Tab },
+  ];
+}
+
+function renderFirstSteps(s: ConfigSnapshot): string {
+  const steps = firstSteps(s, vs.workspaceId);
+  const done = steps.filter((x) => x.done).length;
+  if (done === steps.length) return "";
+  const next = steps.find((x) => !x.done);
+  return `<section class="cfg-steps tile" aria-label="Premiers pas">
+    <div class="cfg-steps-head">
+      <div><h3>Premiers pas</h3><p class="muted small">${done} sur ${steps.length}. Les moteurs deviennent utilisables quand tout est coché.</p></div>
+      ${s.products.length === 0 ? `<button class="btn btn-line btn-sm" data-cfg="seed"><i class="ph ph-magic-wand"></i>Charger la démonstration</button>` : ""}
+    </div>
+    <span class="cfg-steps-bar" style="--p:${done / steps.length}" aria-hidden="true"></span>
+    <ol class="cfg-steps-list">${steps.map((x) => `<li class="${x.done ? "done" : ""} ${x === next ? "next" : ""}">
+      <i class="ph ${x.done ? "ph-check-circle" : "ph-circle"}" aria-hidden="true"></i>
+      <span><b>${esc(x.label)}</b><small>${esc(x.hint)}</small></span>
+      ${!x.done && x.tab ? `<button class="btn ${x === next ? "btn-ink" : "btn-line"} btn-sm" data-goto-tab="${x.tab}">${x === next ? "Commencer" : "Ouvrir"}</button>` : ""}
+    </li>`).join("")}</ol>
+  </section>`;
 }
 
 function renderTab(): string {
@@ -451,6 +485,10 @@ async function policyEditor(mode: "new" | "edit", ref: string): Promise<void> {
 
 // ---------------------------------------------------------------- événements
 function bind(scope: ParentNode = root): void {
+  scope.querySelectorAll<HTMLButtonElement>("[data-goto-tab]").forEach((b) => b.addEventListener("click", () => {
+    vs.tab = b.dataset.gotoTab as Tab; render(); void fillAsync();
+    root.querySelector<HTMLElement>(".cfg-tabs")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }));
   scope.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => {
     vs.tab = b.dataset.tab as Tab; render(); void fillAsync();
   }));

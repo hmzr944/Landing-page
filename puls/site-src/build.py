@@ -118,6 +118,7 @@ def page(path, title, desc, body, active="", root="", bare=False, scripts=()):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="{root}tokens.css">
 <link rel="stylesheet" href="{root}site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
 </head>
@@ -127,6 +128,10 @@ def page(path, title, desc, body, active="", root="", bare=False, scripts=()):
     else:
         content = nav(root, active) + f'\n<main id="contenu">{body}</main>\n' + footer(root)
     out = head + content + f"""
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js" defer></script>
+<script src="{root}motion.js" defer></script>
 <script src="{root}config.js"></script>
 """ + "".join(f'<script src="{x}"></script>\n' for x in scripts) + f"""<script src="{root}site.js"></script>
 </body>
@@ -172,21 +177,21 @@ def home():
     spots = "".join(f'<button class="hotspot{"" if i == 0 else " dim"}" type="button" data-spot="{k}" style="left:{HOTSPOTS[k][0]}%;top:{HOTSPOTS[k][1]}%" aria-label="{t}">{i + 1}</button>'
                     for i, (k, _, t, _) in enumerate(TOUR))
     body = f"""
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1 class="reveal">Une livraison ne devrait jamais détruire une <em>expérience.</em></h1>
-      <p class="lede reveal" style="--d:120ms">PULS anticipe les incidents, protège les produits sensibles et aide vos équipes à sauver chaque expérience client.</p>
-      <div class="hero-cta reveal" style="--d:220ms">
-        <a class="btn btn-dark" href="plateforme.html">Découvrir la plateforme <i class="ph ph-arrow-right"></i></a>
+<section class="hero" data-hero>
+  <div class="wrap">
+    <h1 class="hero-title" data-split>Une livraison ne devrait jamais détruire une <em>expérience.</em></h1>
+    <div class="hero-row">
+      <p class="lede" data-hero-fade>PULS anticipe les incidents, protège les produits sensibles et aide vos équipes à sauver chaque expérience client.</p>
+      <div class="hero-cta" data-hero-fade>
         <a class="btn btn-primary" href="demo.html">Demander une démonstration</a>
+        <a class="btn btn-line" href="connexion.html#demo" data-demo-enter>Essayer la démo en ligne <i class="ph ph-arrow-right"></i></a>
       </div>
     </div>
-    <div class="hero-visual reveal" style="--d:180ms">
-      <svg class="hero-pulse" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="{pulse(1600, 120, (0.18,))}"/></svg>
-      <div class="frame"><img src="assets/app-desk.jpg" width="1440" height="1000" alt="Concierge Desk de PULS : file d'urgence triée par criticité et dossier d'un coffret de chocolats livré en retard" fetchpriority="high"></div>
-      <div class="float-note"><b>Détecté avant la réclamation</b>Un colis surgelé est immobilisé au hub : le client est prévenu avant de s'inquiéter.</div>
-    </div>
+  </div>
+  <div class="wrap hero-stage">
+    <svg class="hero-pulse" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="{pulse(1600, 120, (0.12,))}"/></svg>
+    <div class="frame hero-frame" data-hero-frame><img src="assets/app-desk.jpg" width="1440" height="1000" alt="Concierge Desk de PULS : file d'urgence triée par criticité et dossier d'un coffret de chocolats livré en retard" fetchpriority="high"></div>
+    <div class="float-note" data-hero-note><b>Détecté avant la réclamation</b>Un colis surgelé est immobilisé au hub : le client est prévenu avant de s'inquiéter.</div>
   </div>
 </section>
 
@@ -202,12 +207,15 @@ def home():
   <div class="wrap">
     <p class="statement reveal">Un coffret arrivé le lendemain d'un anniversaire n'est pas un retard. <strong>C'est un cadeau perdu.</strong></p>
     <p class="lede reveal" style="margin-top:28px">Pour un produit sensible, l'incident commence bien avant le message du client. Voici la chronologie typique d'une livraison ratée.</p>
+    <div class="incident-wrap" data-incident>
+    <span class="incident-progress" aria-hidden="true"></span>
     <ol class="incident">
       <li class="reveal"><time>Mardi, 09:14</time><p>Le colis quitte le hub. Rien d'anormal.</p></li>
       <li class="reveal" style="--d:100ms"><time>Mardi, 17:52</time><p>Échec de livraison : destinataire absent. Le transporteur l'enregistre.</p></li>
       <li class="risk reveal" style="--d:200ms"><time>Mercredi, 08:31</time><p>Déposé en loge chauffée après 23 heures de transit. Le chocolat a probablement souffert.</p></li>
       <li class="claim reveal" style="--d:300ms"><time>Mercredi, 08:47</time><p>La cliente écrit. Le dîner était la veille. Le SAV découvre le dossier.</p></li>
     </ol>
+    </div>
   </div>
 </section>
 
@@ -292,7 +300,7 @@ def home():
   <div class="wrap">
     <h2 class="reveal" style="max-width:18ch">Ce que voit un conseiller, dossier ouvert.</h2>
     <p class="lede reveal" style="margin-top:20px">Écran réel de PULS, avec des données fictives. Parcourez les quatre repères.</p>
-    <div class="demo-tour">
+    <div class="demo-tour" data-tour>
       <ul class="tour-steps reveal" role="tablist" aria-label="Repères de l'écran">{steps}</ul>
       <div class="tour-stage reveal" style="--d:120ms">
         <div class="frame"><img src="assets/app-desk-tour.jpg" width="1440" height="1300" alt="Dossier ouvert dans le Concierge Desk" loading="lazy"></div>
@@ -327,7 +335,7 @@ def home():
 def platform():
     body = f"""
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">Détecter, comprendre, <em>arbitrer</em>, résoudre.</h1>
+  <h1 data-split>Détecter, comprendre, <em>arbitrer</em>, résoudre.</h1>
   <p class="lede reveal" style="--d:100ms">PULS réunit quatre moteurs et un moteur d'arbitrage économique. Chacun s'appuie sur une règle commune : distinguer ce qui est vérifié, ce qui est estimé et ce qui est recommandé.</p>
   <div class="status-legend reveal" style="--d:180ms"><span class="lvl lvl-fait">Fait vérifié : remonté par une source</span><span class="lvl lvl-risque">Risque estimé : calculé, jamais mesuré</span><span class="lvl lvl-action">Action recommandée : le conseiller décide</span></div>
 </div></section>
@@ -541,7 +549,7 @@ def sectors():
 <section class="page-head"><div class="wrap">
   <p class="crumbs"><a href="index.html">Secteurs</a> / {name}</p>
   <div class="sector-hero">
-    <div><h1 class="reveal">{s["h1"]}</h1><p class="lede reveal" style="--d:100ms">{s["lede"]}</p></div>
+    <div><h1 data-split>{s["h1"]}</h1><p class="lede reveal" style="--d:100ms">{s["lede"]}</p></div>
     <div class="risk-list reveal" style="--d:160ms" aria-label="Profil de risque">{risks}</div>
   </div>
 </div></section>
@@ -562,7 +570,7 @@ def sectors():
 
     body = f"""
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">Un produit, <em>configuré</em> pour chaque métier.</h1>
+  <h1 data-split>Un produit, <em>configuré</em> pour chaque métier.</h1>
   <p class="lede reveal" style="--d:100ms">Chaque entreprise paramètre son catalogue, ses seuils, ses gestes, son ton et ses règles de priorité. Voici comment PULS aborde cinq marchés.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap"><div class="sectors">{sector_rows("../")}</div></div></section>
@@ -594,7 +602,7 @@ def integrations():
       <h3>{t}</h3><p>{d}</p>{f'<ul>{sub}</ul>' if sub else ''}</article>"""
     body = f"""
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">Des connexions annoncées <em>telles qu'elles sont.</em></h1>
+  <h1 data-split>Des connexions annoncées <em>telles qu'elles sont.</em></h1>
   <p class="lede reveal" style="--d:100ms">PULS s'appuie sur des adaptateurs : ajouter un fournisseur ne demande pas de réécrire le cœur du produit. Chaque intégration indique son état réel.</p>
   <div class="status-legend reveal" style="--d:160ms">
     <span><span class="badge badge-ok">Disponible</span> développée et testée</span>
@@ -646,7 +654,7 @@ def security():
                     for ico, t, d, st in SECURITY)
     body = f"""
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">La confiance se construit <em>dans l'architecture.</em></h1>
+  <h1 data-split>La confiance se construit <em>dans l'architecture.</em></h1>
   <p class="lede reveal" style="--d:100ms">PULS traite des données clients, des commandes et des photographies. Voici les principes qui guident sa conception, et l'état réel de chacun.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap">
@@ -674,7 +682,7 @@ def demo():
     opts = "".join(f'<option value="{s}">{n}</option>' for s, n, _, _ in SECTORS)
     body = f"""
 <section class="page-head" style="padding-bottom:48px"><div class="wrap">
-  <h1 class="reveal">Demander une <em>démonstration.</em></h1>
+  <h1 data-split>Demander une <em>démonstration.</em></h1>
   <p class="lede reveal" style="--d:100ms">45 minutes avec votre cas d'usage : vos produits, vos transporteurs, vos règles de geste. Nous revenons vers vous sous deux jours ouvrés.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap form-grid">
@@ -714,7 +722,7 @@ def demo():
 def privacy():
     body = """
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">Confidentialité</h1>
+  <h1 data-split>Confidentialité</h1>
   <p class="lede reveal">Ce que devient l'information que vous nous confiez via ce site.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap" style="max-width:820px">

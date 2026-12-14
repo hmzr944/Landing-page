@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
 </head>
@@ -51,7 +52,7 @@
 </nav>
 <main id="contenu">
 <section class="page-head"><div class="wrap">
-  <h1 class="reveal">Confidentialité</h1>
+  <h1 data-split>Confidentialité</h1>
   <p class="lede reveal">Ce que devient l'information que vous nous confiez via ce site.</p>
 </div></section>
 <section class="section tight" style="padding-top:0"><div class="wrap" style="max-width:820px">
@@ -96,6 +97,10 @@
     </div>
   </div>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js" defer></script>
+<script src="motion.js" defer></script>
 <script src="config.js"></script>
 <script src="site.js"></script>
 </body>

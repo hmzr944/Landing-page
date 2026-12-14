@@ -12,6 +12,8 @@ const BASE = process.env.PULS_BASE || "http://localhost:8765";
     workspace: "Maison Valcour", user: "Inès Valadier", role: "Collaboratrice", roleKey: "agent", mode: "demo",
   })));
   const p = await ctx.newPage();
+  // Horloge figée (13 nov., 11:42) : les captures montrent le coursier disponible, comme le recommande le dossier.
+  await p.clock.setFixedTime(new Date("2026-11-13T11:42:00"));
   await p.goto(BASE + "/app/");
   await p.waitForTimeout(1500);
   await p.mouse.move(0, 0);

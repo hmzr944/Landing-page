@@ -56,7 +56,24 @@
       $$(".hotspot", tour).forEach((h) => h.classList.toggle("dim", h.dataset.spot !== k));
     };
     tour.addEventListener("click", (e) => { const t = e.target.closest("[data-spot]"); if (t) select(t.dataset.spot); });
+    window.PULS_TOUR = { select }; // utilisé par motion.js pour la visite épinglée au défilement
   }
+
+  /* ---------- parcours : entrer directement dans l'espace de démonstration ---------- */
+  const enterDemo = () => {
+    try { sessionStorage.removeItem("puls-auth"); } catch (err) { /* stockage indisponible */ }
+    const session = { mode: "demo", workspace: "Maison Valcour", user: "Inès Valadier", role: "Collaboratrice", roleKey: "agent", at: new Date().toISOString() };
+    try { sessionStorage.setItem("puls-session", JSON.stringify(session)); }
+    catch (err) { alert("Ce navigateur bloque le stockage de session : l'espace de démonstration ne peut pas s'ouvrir."); return; }
+    const base = document.querySelector('link[rel="stylesheet"][href$="site.css"]')?.getAttribute("href").replace("site.css", "") ?? "";
+    location.href = `${base}app/`;
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-demo-enter]");
+    if (!a) return;
+    e.preventDefault();
+    enterDemo();
+  });
 
   /* ---------- simulateur d'arbitrage (exemple fictif) ---------- */
   const arb = $("#arb");
@@ -135,8 +152,9 @@
         <span><b>Économie potentielle</b> par rapport au remboursement total : ${known ? euro(Math.max(0, re - be)) : "non calculable sans coût de revient"}.</span>
         <span>Exemple fictif. Plafonds de délégation : collaborateur 60 €, responsable logistique 150 €, responsable SAV 250 €.</span>`;
     };
-    cSel.addEventListener("change", renderArb);
-    rSel.addEventListener("change", renderArb);
+    const changed = () => { renderArb(); window.PULS_MOTION?.rows($("#arb-body")); };
+    cSel.addEventListener("change", changed);
+    rSel.addEventListener("change", changed);
     renderArb();
   }
 
@@ -209,6 +227,7 @@
         <dl><dt>Entreprise</dt><dd>${esc(d.company)}</dd><dt>Secteur</dt><dd>${esc(sectorLabel)}</dd><dt>Volume</dt><dd>${esc(d.volume)}</dd><dt>Sujet</dt><dd>${esc(topicLabel)}</dd><dt>Contact</dt><dd>${esc(d.email)}</dd></dl>
         ${sent ? "" : `<div class="notice"><i class="ph ph-info"></i><span>Site en préproduction : la demande n'a pas été transmise et n'a pas quitté votre navigateur. Copiez-la pour nous l'adresser directement.</span></div>
         <div class="form-actions"><button class="btn btn-dark" type="button" id="copy-lead"><i class="ph ph-copy"></i>Copier ma demande</button><a class="btn btn-line" href="index.html">Retour à l'accueil</a></div>`}
+        <div class="notice" style="margin-top:24px"><i class="ph ph-play-circle"></i><span>En attendant notre retour, parcourez l'espace de démonstration : données fictives, aucune action réelle. <a href="connexion.html#demo" data-demo-enter>Essayer la démo en ligne</a></span></div>
       </div>`;
       $("#done").focus();
       $("#copy-lead")?.addEventListener("click", async (ev) => {
@@ -228,14 +247,8 @@
     if (params.get("out")) $("#logout-note").hidden = false;
     if (params.get("expired")) note("Votre session a expiré. Reconnectez-vous.");
 
-    demoLogin.addEventListener("submit", (e) => {
-      e.preventDefault();
-      try { sessionStorage.removeItem("puls-auth"); } catch (err) { /* stockage indisponible */ }
-      const session = { mode: "demo", workspace: "Maison Valcour", user: "Inès Valadier", role: "Collaboratrice", roleKey: "agent", at: new Date().toISOString() };
-      try { sessionStorage.setItem("puls-session", JSON.stringify(session)); }
-      catch (err) { alert("Ce navigateur bloque le stockage de session : l'espace de démonstration ne peut pas s'ouvrir."); return; }
-      location.href = "app/";
-    });
+    demoLogin.addEventListener("submit", (e) => { e.preventDefault(); enterDemo(); });
+    if (location.hash === "#demo") demoLogin.querySelector("button[type=submit]")?.focus();
 
     const db = window.PULS && window.PULS.client;
     const form = $("#account-form"), status = $("#account-status"), submit = $("#account-submit");
@@ -271,6 +284,8 @@
         $("#forgot").hidden = m !== "signin";
       };
       $$(".seg-switch button", form).forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode); say(""); }));
+      // Lien profond depuis l'espace de démonstration ou le site : connexion.html?mode=signup
+      if (params.get("mode") === "signup") { setMode("signup"); $("#l-email").focus(); }
 
       // Retour d'un lien reçu par e-mail (confirmation, réinitialisation) : supabase-js lit le jeton dans l'URL.
       db.auth.onAuthStateChange((event, session) => {
