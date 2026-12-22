@@ -167,7 +167,7 @@
     paintSpace();
     $$('[data-nav]').forEach((a) => { if (a.dataset.nav === navOf) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     // la pastille de l'onglet actif glisse vers sa nouvelle place
-    $$('.topnav, .bottom-nav').forEach((n) => n.style.setProperty('--ni', ['home', 'courses', 'progress'].indexOf(navOf)));
+    $$('.topnav, .bottom-nav').forEach((n) => { const i = ['home', 'courses', 'progress'].indexOf(navOf); n.style.setProperty('--ni', i); n.style.setProperty('--nv', i < 0 ? 0 : 1); });
     render(prev);
   }
   const link = (sid, nid, mode = 'fiche') => `#/s/${sid}/${nid}/${mode}`;
@@ -3468,7 +3468,7 @@
   // Arbor 3 : Arbor ne tourne pas autour du PDF. Le bouton permanent mène aux points de départ (sujet, question,
   // objectif, document, conversation) ; l'import d'un document en est un parmi d'autres, dans Explorer.
   $('#importPdfBtn').onclick = () => { location.hash = '#/explorer'; };
-  if (V2.on()) { $('#importPdfBtn span').textContent = 'Nouveau programme'; $('.bottom-nav [data-nav="courses"] span').textContent = 'Programme'; $('.bottom-nav [data-nav="progress"] span').textContent = 'Progrès'; }
+  if (V2.on()) { $('.bottom-nav').append($('.bottom-nav .bn-fab')); $('.bottom-nav .bn-fab').innerHTML = `${ic('plus')}<span>Apprendre</span>`; $('#importPdfBtn span').textContent = 'Nouveau programme'; $('.bottom-nav [data-nav="courses"] span').textContent = 'Programme'; $('.bottom-nav [data-nav="progress"] span').textContent = 'Progrès'; }
   $('#settingsBtn').onclick = settingsModal;
   // Tiroir de l'arbre (mobile) : bouton pour ouvrir, tap à côté pour fermer
   document.addEventListener('click', (e) => {

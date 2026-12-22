@@ -145,10 +145,10 @@
     });
     addEventListener('hashchange', close);
     // Glisser vers le bas pour fermer (depuis la poignée ou l'en-tête)
-    let y0 = null, dy = 0;
-    panel.addEventListener('pointerdown', (e) => { if (!e.target.closest('.m-grab, .m-sheet-h') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; panel.setPointerCapture(e.pointerId); panel.classList.add('drag'); });
-    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
-    const end = () => { if (y0 == null) return; y0 = null; panel.classList.remove('drag'); if (dy > 90) close(); else panel.style.transform = ''; };
+    let y0 = null, dy = 0, py = 0, pt = 0, v = 0; // la feuille suit le doigt ; un geste vif la ferme, même court ; vers le haut, elle résiste
+    panel.addEventListener('pointerdown', (e) => { if (!e.target.closest('.m-grab, .m-sheet-h') || e.target.closest('button')) return; y0 = py = e.clientY; pt = e.timeStamp; dy = v = 0; panel.setPointerCapture(e.pointerId); panel.classList.add('drag'); });
+    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = e.clientY - y0; if (dy < 0) dy = -((1 - 1 / ((-dy * 0.55) / 400 + 1)) * 400); const dt = e.timeStamp - pt; if (dt > 0) { v = (e.clientY - py) / dt; py = e.clientY; pt = e.timeStamp; } panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 == null) return; y0 = null; panel.classList.remove('drag'); if (dy > 24 && (dy > 120 || v > 0.5)) close(); else panel.style.transform = ''; };
     panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end);
   }
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)

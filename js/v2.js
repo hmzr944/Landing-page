@@ -53,6 +53,13 @@
   const jours = (k) => Math.round((new Date(`${k}T00:00`) - new Date(`${SRS.dayKey()}T00:00`)) / SRS.DAY);
   const examen = (s) => { if (!s.examDate || s.examDate < SRS.dayKey()) return ''; const j = jours(s.examDate); return j ? `Échéance dans ${pl(j, 'jour')}` : 'Échéance aujourd’hui'; };
 
+  // La couleur et l'icône du programme : son identité partout (barre, carte du jour, cernes)
+  // (à l'affichage seulement, la palette est ravivée : les données de l'apprenant ne changent pas)
+  const VIF = { '#1E7A57': '#12805A', '#A8455A': '#C93A5E', '#9A5A22': '#B8570B', '#0F766E': '#0B7C88', '#2F6F8F': '#1F6FB8', '#6B5BA8': '#7A4FC0', '#3E5C4B': '#2F6B3F', '#5F7224': '#5B790E' };
+  const teinte = (s) => VIF[s.color] || s.color || '#15694A';
+  const pc = (s) => `style="--pc:${A.esc(teinte(s))}"`;
+  const icone = (s) => `<span class="a-ico" aria-hidden="true">${A.ic(s.icon || 'plant', true)}</span>`;
+
   /* ---------- Barre latérale (ordinateur) ---------- */
   const ESPACES = [['home', '#/', 'sun-horizon', 'Aujourd’hui'], ['courses', '#/cours', 'books', 'Mon programme'], ['progress', '#/progression', 'chart-line-up', 'Mes progrès']];
   const VERS = { explorer: 'courses', studio: 'courses', pratiquer: 'home', connaissance: 'progress', compagnon: 'compagnon' };
@@ -62,7 +69,7 @@
     const subs = A.state().subjects.slice().sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
     const lien = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" title="${l}" ${k === a && !sid ? 'aria-current="page"' : ''}>${A.ic(i, k === a)}<span>${l}</span>${k === 'home' ? '<b class="due-count num" hidden></b>' : ''}</a>`;
     box.innerHTML = `<nav class="sp-nav a-nav" aria-label="Espaces Arbor">${ESPACES.map(lien).join('')}${lien(['compagnon', '#/compagnon', 'magnifying-glass', 'Chercher dans mes cours'])}</nav>
-      ${subs.length ? `<nav class="a-progs" aria-labelledby="aProgsT"><h2 id="aProgsT">Programmes</h2>${subs.slice(0, 12).map((s) => `<a href="${A.link(s.id, s.root.id)}" title="${A.esc(s.title)}" ${s.id === sid ? 'aria-current="page"' : ''}>${cernes(Mastery.notions(s), { size: 24, graine: s.id })}<span>${A.esc(s.title)}</span></a>`).join('')}${subs.length > 12 ? `<a href="#/cours"><span>Voir les ${subs.length} programmes</span></a>` : ''}</nav>` : ''}`;
+      ${subs.length ? `<nav class="a-progs" aria-labelledby="aProgsT"><h2 id="aProgsT">Programmes</h2>${subs.slice(0, 12).map((s) => `<a href="${A.link(s.id, s.root.id)}" title="${A.esc(s.title)}" ${pc(s)} ${s.id === sid ? 'aria-current="page"' : ''}>${icone(s)}<span>${A.esc(s.title)}</span></a>`).join('')}${subs.length > 12 ? `<a href="#/cours"><span>Voir les ${subs.length} programmes</span></a>` : ''}</nav>` : ''}`;
   }
 
   /* ---------- Aujourd'hui ---------- */
@@ -112,7 +119,7 @@
     const td = SRS.today(st.stats), serie = SRS.streak(st.stats), rep = ns.filter(aReprendre).length;
     const nl = (window.Mastery.counts(ns).new);
     app.innerHTML = `<section class="home a-page a-jour" data-focus="${f.kind}">
-      <div class="a-action" aria-labelledby="todayTitle">
+      <div class="a-action" ${pc(x.s)} aria-labelledby="todayTitle">
         <div class="a-action-t"><h1 id="todayTitle">${x.titre}</h1><p>${x.texte}</p><div class="row-btns">${x.b}</div></div>
         <figure><a href="${A.link(x.s.id, x.s.root.id)}">${cernes(ns, { size: 300, graine: x.s.id, trace, label: `${x.s.title} : ${resume(ns).join(', ')}` })}</a>
           <figcaption><b>${esc(x.s.title)}</b> Un cerne par notion.${rep ? ' <span class="k-rep">En brique, ce qui est à reprendre.</span>' : ''}${nl ? ' En pointillé, ce qui reste à découvrir.' : ''}</figcaption></figure>
@@ -147,7 +154,7 @@
       <header class="page-head"><h1>Mon programme</h1><div class="row-btns"><button class="btn ghost" data-act="import-pdf">${ic('file-arrow-up')}<span>Importer un PDF</span></button><button class="btn" data-act="new-subject">${ic('plus')}<span>Nouveau programme</span></button></div></header>
       <ul class="a-programmes">${subs.map((s) => {
         const ns = Mastery.notions(s), suite = A.nextStep(s.root), e = examen(s);
-        return `<li data-open="${s.id}">${cernes(ns, { size: 112, graine: s.id })}
+        return `<li data-open="${s.id}" ${pc(s)}>${cernes(ns, { size: 112, graine: s.id })}
           <div><h2><a href="${link(s.id, s.root.id)}">${esc(s.title)}</a></h2>
           <p>${[...resume(ns), e].filter(Boolean).join(' · ')}</p>
           ${suite ? `<p class="a-suite">Ensuite : <a href="${link(s.id, suite.id)}">${esc(suite.title)}</a></p>` : '<p class="a-suite">Toutes les notions ont été travaillées.</p>'}</div>
@@ -188,7 +195,7 @@
     if (node.children.length) {
       const tete = art.querySelector('.fiche-head'), ns = Mastery.notions(s), sous1 = isRoot ? ns : ns.filter((x) => A.find(node, x.n.id));
       const r = tete.querySelector('.ring'); if (r) r.remove();
-      tete.insertAdjacentHTML('beforeend', cernes(sous1, { size: 96, graine: s.id }));
+      tete.style.setProperty('--pc', teinte(s)); tete.insertAdjacentHTML('beforeend', cernes(sous1, { size: 96, graine: s.id }));
       tete.insertAdjacentHTML('afterend', `<p class="a-meta">${[...resume(sous1), isRoot ? examen(s) : ''].filter(Boolean).join(' · ')}</p>`);
       const g = sous && sous.querySelector('.sub-grid');
       if (g) { g.outerHTML = `<div class="a-sommaire">${sommaire(s, node)}</div>`; sous.querySelector('h2').textContent = isRoot ? 'Sommaire' : 'Notions'; sous.classList.add('a-som'); }
@@ -225,7 +232,7 @@
       <section aria-labelledby="aRepT"><header class="a-tete"><h2 id="aRepT">À reprendre</h2>${faibles.length ? '<button class="btn" data-act="session-start">Réviser maintenant</button>' : ''}</header>
         ${faibles.length ? `<ul class="a-liste">${faibles.slice(0, 6).map((x) => `<li><a href="${link(x.s.id, x.n.id)}"><b>${esc(x.n.title)}</b><span>${esc(x.s.title)}. ${esc(Mastery.reasonOf(x.n, x.state))}</span></a></li>`).join('')}</ul>${faibles.length > 6 ? `<p class="a-note">Et ${pl(faibles.length - 6, 'autre notion', 'autres notions')}.</p>` : ''}` : '<p class="a-note">Rien ne faiblit pour l’instant.</p>'}</section>
       <section aria-labelledby="aPrT"><header class="a-tete"><h2 id="aPrT">Notion par notion</h2><a href="#/connaissance">Voir l’arbre</a></header>
-        ${sum.per.filter((p) => p.c.total).map((p, i) => `<details class="a-preuves" ${i === 0 ? 'open' : ''}><summary>${cernes(p.list, { size: 40, graine: p.s.id })}<b>${esc(p.s.title)}</b><span>${[...resume(p.list), examen(p.s)].filter(Boolean).join(' · ')}</span></summary>
+        ${sum.per.filter((p) => p.c.total).map((p, i) => `<details class="a-preuves" ${pc(p.s)} ${i === 0 ? 'open' : ''}><summary>${cernes(p.list, { size: 40, graine: p.s.id })}<b>${esc(p.s.title)}</b><span>${[...resume(p.list), examen(p.s)].filter(Boolean).join(' · ')}</span></summary>
           <div class="a-tab"><table><thead><tr><th scope="col">Notion</th>${FAITS.map(([, l]) => `<th scope="col">${l}</th>`).join('')}<th scope="col">État</th></tr></thead><tbody>${p.list.map((x) => `<tr><th scope="row"><a href="${link(x.s.id, x.n.id)}">${esc(x.n.title)}</a><small class="a-etat${aReprendre(x) ? ' k-rep' : ''}" aria-hidden="true">${etat(x)}</small></th>${faits(x.n).map(([k, ok]) => `<td class="${ok ? 'oui' : 'non'}"><i aria-hidden="true"></i><span class="sr-only">${ok ? 'oui' : 'pas encore'}</span></td>`).join('')}<td class="${aReprendre(x) ? 'k-rep' : ''}">${etat(x)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</section>
       <section aria-labelledby="aMemT"><header class="a-tete"><h2 id="aMemT">Mémoire</h2><a class="mesure-link" href="#/mesure">${nm ? `${nm > 1 ? `${nm} vérifications` : '1 vérification'} de mémoire à faire` : 'Mesurer ce que j’ai retenu'}</a></header>
         <div class="a-memoire"><div>${outils.memoire}</div>

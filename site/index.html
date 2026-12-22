@@ -5,21 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Arbor · Il t’apprend n’importe quel sujet, pour de vrai</title>
   <meta name="description" content="Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage." />
-  <meta name="theme-color" content="#06251C" />
+  <meta name="theme-color" content="#EEF3EF" />
   <meta property="og:title" content="Arbor · Il t’apprend n’importe quel sujet, pour de vrai" />
   <meta property="og:description" content="Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage." />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
   <meta name="color-scheme" content="light" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- SF Pro sur les appareils Apple (police système) ; Inter, très proche, ailleurs -->
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
+  <!-- Polices : celle du système sur les appareils Apple, Schibsted Grotesk (hébergée ici) ailleurs. Aucun service tiers. -->
   <link rel="stylesheet" href="../assets/phosphor/regular/style.css" />
   <link rel="stylesheet" href="../assets/phosphor/fill/style.css" />
   <link rel="stylesheet" href="site.css" />
   <link rel="stylesheet" href="site-v2.css" />
   <link rel="stylesheet" href="site-v3.css" />
+  <link rel="stylesheet" href="site-verre.css" />
   <link rel="icon" href="../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
@@ -35,12 +32,12 @@
   </header>
   <main id="contenu">
     <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="site-verre.css" />
     <section class="h2-hero v3-hero" data-nav="dark" data-beam>
       <div class="v3-beam" aria-hidden="true"></div>
       <div class="v3-horizon" aria-hidden="true"></div>
       <div class="wrap h2-hero-in v3-hero-in">
         <div class="h2-copy">
-          <p class="v3-pill"><i class="ph ph-cube" aria-hidden="true"></i>Nouveau · ton arbre de savoir en 3D</p>
           <h1>Apprends n’importe quoi. <span class="h2-accent">Garde-le.</span></h1>
           <p class="h2-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier. Il te dit aussi quand tu crois savoir à tort.</p>
           <form class="v3-ask" id="v3Ask" action="../index.html" data-app="../index.html#/">
@@ -77,7 +74,6 @@
     <section class="v3-try" id="essai" aria-labelledby="essaiT">
       <div class="wrap v3-try-in">
         <div class="v3-try-copy">
-          <p class="v3-kicker">Essaie, ici</p>
           <h2 id="essaiT">Une révision dure dix secondes</h2>
           <p>Retourne la carte, réponds de mémoire, puis glisse-la : à droite si tu savais, à gauche si c’est à revoir. Arbor la remet avant que tu l’oublies.</p>
           <p class="v3-small">Exemple sur cette page : rien n’est enregistré.</p>
@@ -100,7 +96,7 @@
 
     <section class="v3-bento" id="bento" aria-labelledby="bentoT">
       <div class="wrap">
-        <div class="v3-bento-h"><p class="v3-kicker">Ce qu’Arbor fait pour toi</p><h2 id="bentoT">Trois gestes, du document au souvenir</h2></div>
+        <div class="v3-bento-h"><h2 id="bentoT">Trois gestes, du document au souvenir</h2></div>
         <div class="v3-grid">
           <article class="v3-tile t-doc" data-depth>
             <h3>Un document devient un cours</h3><p>Un PDF, une photo de tes notes : Arbor en tire les notions, chapitre par chapitre.</p>
@@ -147,22 +143,6 @@
       </div>
     </section>
 
-    <section class="h2-temps" id="temps" aria-labelledby="tempsT">
-      <div class="wrap">
-        <h2 id="tempsT">Comprendre, puis retenir</h2>
-        <p class="h2-temps-sub">Six temps pour chaque notion. Exemple : « Pourquoi le Japon a-t-il des volcans et pas la France ? »</p>
-        <div class="h2-stages-img"><img src="img/stages_c.webp" width="1536" height="285" loading="lazy" decoding="async" alt="Six tranches de bois ; la pousse grandit de l’une à l’autre" /></div>
-        <ol class="h2-stages">
-          <li><b>Situation</b><span>Le Japon compte plus d’une centaine de volcans actifs, la France métropolitaine aucun. Pourquoi ?</span></li>
-          <li><b>Explication</b><span>La plaque océanique, plus dense, plonge sous la plaque continentale. En profondeur, elle fond et le magma remonte.</span></li>
-          <li><b>Exemple qui s’efface</b><span>Arbor montre le raisonnement complet, puis en retire une étape à chaque passage.</span></li>
-          <li><b>Pratique guidée</b><span>Tu réponds et tu dis à quel point tu es sûr·e. La correction arrive tout de suite.</span></li>
-          <li><b>Transfert</b><span>La même idée ailleurs : pourquoi les Andes ont-elles des volcans ?</span></li>
-          <li><b>Bilan</b><span>Ce que tu sais vraiment, et la date de ta prochaine révision.</span></li>
-        </ol>
-      </div>
-    </section>
-
     <section class="h2-mesure">
       <div class="wrap h2-mesure-in">
         <h2>Ce qu’on mesure, et ce qu’on ne prétend pas</h2>
@@ -170,15 +150,6 @@
         <div><b class="wip">Pas encore prouvé</b><p>Aucun pourcentage de progrès n’est annoncé ici. Un premier pilote en entreprise est en préparation ; ses résultats seront publiés tels quels.</p></div>
       </div>
     </section>
-
-    <div class="facts">
-      <div class="wrap facts-row">
-        <p><i class="ph ph-globe-simple" aria-hidden="true"></i><span><b>Sur le Web</b> sans rien installer</span></p>
-        <p><i class="ph ph-desktop" aria-hidden="true"></i><span><b>Windows et macOS</b> dans sa propre fenêtre</span></p>
-        <p><i class="ph ph-device-mobile" aria-hidden="true"></i><span><b>Sur téléphone</b> depuis le navigateur</span></p>
-        <p><i class="ph ph-tag" aria-hidden="true"></i><span>Apprendre seul est gratuit, Business est facturé : <a href="tarifs.html">tarifs</a></span></p>
-      </div>
-    </div>
 
     <section class="sec" id="methode">
       <div class="wrap wide">
@@ -221,7 +192,7 @@
         <div class="bento3">
           <a class="cell web" data-reveal href="../index.html#/">
             <div class="cell-copy"><h3>Arbor Web</h3><p>Sans installation. Tu partages un parcours par un lien et tu administres ton organisation.</p><span class="go">Ouvrir Arbor Web</span></div>
-            <img src="img/desk-explorer.webp" width="1600" height="1000" alt="Arbor Web : en-tête à onglets, Explorer, un sujet, ton niveau et ton intention." loading="lazy" />
+            <img src="img/desk-explorer.webp" width="1600" height="1000" alt="Arbor Web : Explorer, un sujet, ton niveau et ton intention." loading="lazy" />
           </a>
           <a class="cell desk" data-reveal href="telecharger.html">
             <div class="cell-copy"><h3>Arbor Desktop</h3><p>Sa propre fenêtre, les raccourcis Ctrl+1 à 8 et des rappels de révision.</p><span class="go">Télécharger</span></div>
@@ -229,7 +200,7 @@
           </a>
           <a class="cell tel" data-reveal href="mobile.html">
             <div class="cell-copy"><h3>Sur téléphone</h3><p>Les révisions du jour en cinq minutes, et le compagnon à portée de main.</p><span class="go">L’installer</span></div>
-            <div class="phone"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Arbor sur téléphone : la carte du jour, une révision et une notion fragile." loading="lazy" /></div></div>
+            <div class="phone"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Arbor sur téléphone : trois révisions à faire aujourd’hui, puis la suite." loading="lazy" /></div></div>
           </a>
         </div>
         <div class="callout wip sync"><i class="ph ph-info" aria-hidden="true"></i><p><b>Synchronisation entre appareils : en préparation.</b> Aujourd’hui, ton apprentissage personnel reste sur l’appareil où tu apprends ; une sauvegarde le fait passer d’un appareil à l’autre. La synchronisation automatique, chiffrée et facultative, est en préparation. Les espaces d’organisation sont déjà en ligne, sur tous les supports.</p></div>
@@ -244,9 +215,9 @@
         <ol class="story-steps">
             <li><h3>Un exemple concret d’abord</h3><p>Samir déplace une pierre avec une barre. Le cas est montré tel quel, rien à deviner : tu dis seulement si tu découvres la notion ou si tu as déjà des bases.</p><img src="img/phone-situation.webp" width="600" height="1298" alt="Écran Exemple : Samir soulève une pierre avec une barre de fer." loading="lazy" /></li>
             <li><h3>Puis l’explication</h3><p>Formulée pour ton niveau, appuyée sur une source. Si tu découvres, un exemple résolu pas à pas suit, avant tout exercice.</p><img src="img/phone-explication.webp" width="600" height="1298" alt="Écran Explication : le principe du levier." loading="lazy" /></li>
-            <li><h3>La pratique</h3><p>Des questions de formes variées, qui obligent à se servir de la notion plutôt qu’à la réciter.</p><img src="img/phone-pratique.webp" width="600" height="1298" alt="Écran Compréhension : une question à choix, réponse juste." loading="lazy" /></li>
+            <li><h3>La pratique</h3><p>Des questions de formes variées, qui obligent à se servir de la notion plutôt qu’à la réciter.</p><img src="img/phone-pratique.webp" width="600" height="1298" alt="Écran Compréhension : une question à choix." loading="lazy" /></li>
             <li><h3>La vérification</h3><p>Une erreur n’est pas juste notée fausse : Arbor montre la réponse attendue et cherche la confusion qui l’explique.</p><img src="img/phone-verification.webp" width="600" height="1298" alt="Écran de correction : pas tout à fait, avec la réponse attendue." loading="lazy" /></li>
-            <li><h3>La confusion levée</h3><p>Si l’idée fausse revient, Arbor la nomme et la travaille avec un cas ciblé, jusqu’à ce qu’elle tombe.</p><img src="img/phone-adaptation.webp" width="600" height="1298" alt="Écran Vérifier une confusion : le levier ne donne pas de force gratuitement." loading="lazy" /></li>
+            <li><h3>La confusion levée</h3><p>Si l’idée fausse revient, Arbor la nomme et la travaille avec un cas ciblé, jusqu’à ce qu’elle tombe.</p><img src="img/phone-adaptation.webp" width="600" height="1298" alt="Écran Compréhension : une autre question sur le même point, dont les réponses reprennent les idées fausses courantes." loading="lazy" /></li>
             <li><h3>Puis la mémoire</h3><p>La notion revient au moment où tu allais l’oublier. Cinq minutes par jour suffisent.</p><img src="img/phone-revision.webp" width="600" height="1298" alt="Écran Révision du jour." loading="lazy" /></li>
           </ol>
       </div>
