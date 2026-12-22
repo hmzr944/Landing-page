@@ -149,7 +149,7 @@
     const fragile = ns.filter((x) => x.state === 'fragile').slice(0, 6);
     const parcours = ns.filter((x) => x.n.fiche).slice(0, 6);
     const due = (ov && ov.due) || 0;
-    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', 'S’entraîner, pour de vrai', 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
+    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', (window.V2 && V2.on()) ? 'S’entraîner' : 'S’entraîner, pour de vrai', 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
       <div class="dbento">
         ${card('b-w5', 0, 'Révisions du jour', `<div class="b-big"><b class="num">${due}</b><span>${due ? `carte${due > 1 ? 's' : ''} à retrouver de mémoire, au bon moment` : 'rien à réviser maintenant'}</span></div>
           ${due ? '<button type="button" class="btn" data-act="session-start">Commencer</button>' : '<button type="button" class="btn ghost" data-act="quick-start">5 minutes d’entraînement libre</button>'}`)}

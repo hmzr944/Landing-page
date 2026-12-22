@@ -1277,7 +1277,7 @@
     if (isRoot && node.children.length) {
       const ov = overview({ type: 'node', sid: s.id, nid: node.id });
       return `<div class="memory"><span class="mem-text">${ic('cards')}${ov.due ? `${plural(ov.due, 'carte à revoir', 'cartes à revoir')}` : 'Rien à revoir'}${ov.fresh ? `, ${plural(ov.fresh, 'nouvelle', 'nouvelles')}` : ''}</span>
-        <a class="btn sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser ce sujet</a></div>`;
+        <a class="btn sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser ce ${V2.on() ? 'programme' : 'sujet'}</a></div>`;
     }
     const r = SRS.retrievability(node.srs);
     if (r === null) return `<div class="memory"><span class="mem-text">${ic('sparkle')}Jamais révisée</span><a class="btn ghost sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser cette partie</a></div>`;
@@ -2409,7 +2409,7 @@
     app.innerHTML = `
       <section class="trophies">
         <header class="method-head">
-          <a class="back-link" href="#/progression">${ic('arrow-left')}Ma progression</a>
+          <a class="back-link" href="#/progression">${ic('arrow-left')}${V2.on() ? 'Mes progrès' : 'Ma progression'}</a>
           <h1>Trophées</h1>
         </header>
         <div class="bento tr-top">

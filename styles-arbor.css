@@ -189,6 +189,10 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2:not(.in-org) #app .fiche-foot { border-top: 1px solid var(--a-trait) !important; padding-top: 16px !important; }
 .v2:not(.in-org) #app .fiche-foot .btn { border-color: transparent !important; }
 
+.v2:not(.in-org) #app .sp-tiles > .sp-tile:last-child { border-bottom: 0 !important; }
+.v2:not(.in-org) #app .pane-body > .map-wrap { max-width: 880px !important; margin-inline: auto !important; }
+.v2:not(.in-org) #app .progress-page > .page-head { margin-bottom: 0 !important; }
+.v2:not(.in-org) .tp-foot .btn { white-space: nowrap !important; padding-inline: 8px !important; }
 /* ---------- Carte des zones : un fil, des listes, l'état en pastille pleine ---------- */
 .v2:not(.in-org) #app :is(.map-switch, .rv-seg, .seg-ctl, .kt-view, .d2 .seg-row, .kn-tabs) { background: var(--a-creux) !important; border: 0 !important; border-radius: var(--a-r1) !important; padding: 3px !important; box-shadow: none !important; }
 .v2:not(.in-org) #app :is(.map-switch .seg, .kt-view button) { border-radius: 6px !important; color: var(--a-encre-2) !important; background: none !important; box-shadow: none !important; }
