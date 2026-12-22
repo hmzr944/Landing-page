@@ -125,11 +125,17 @@ async function open(browser, { w = 1440, h = 900, signed = false, fresh = false,
         const firstRow = cards.filter((c) => Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 20 || c.classList.contains('featured-price') && Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 20).length;
         const btn = cards.map((c) => c.querySelector('.btn')).filter(Boolean);
         const login = document.querySelector('.s-cta .s-login'); const lc = login ? getComputedStyle(login).color : '';
-        return { gap: Math.round(Math.min(...cards.map((c) => c.getBoundingClientRect().top)) - hero.bottom), cols: firstRow, btns: btn.length, over: btn.some((b) => b.scrollWidth > b.clientWidth + 1), sw: document.documentElement.scrollWidth, lc, vis: cards.every((c) => getComputedStyle(c).opacity === '1') };
+        // Fond réel derrière « Se connecter » : les couches semi-transparentes sont composées jusqu'à la page.
+        const rgba = (s) => { const m = (s.match(/[\d.]+/g) || []).map(Number); return m.length < 3 ? [0, 0, 0, 0] : [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; };
+        const couches = []; for (let e = login; e; e = e.parentElement) couches.push(rgba(getComputedStyle(e).backgroundColor));
+        const fond = couches.reverse().reduce((b, c) => [0, 1, 2].map((i) => c[i] * c[3] + b[i] * (1 - c[3])), [255, 255, 255]);
+        const lum = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        const a = lum(rgba(lc)), z = lum(fond); const ct = +((Math.max(a, z) + .05) / (Math.min(a, z) + .05)).toFixed(2);
+        return { gap: Math.round(Math.min(...cards.map((c) => c.getBoundingClientRect().top)) - hero.bottom), cols: firstRow, btns: btn.length, over: btn.some((b) => b.scrollWidth > b.clientWidth + 1), sw: document.documentElement.scrollWidth, lc, ct, fond: fond.map(Math.round).join(','), vis: cards.every((c) => getComputedStyle(c).opacity === '1') };
       });
       check(`T01 Tarifs ${w}px : les cartes commencent sous le bandeau, jamais sur son fond`, r.gap >= 0, JSON.stringify(r));
       check(`T02 Tarifs ${w}px : ${cols} colonne(s), quatre boutons sans débordement, aucune largeur en trop`, r.cols === cols && r.btns === 4 && !r.over && r.sw <= w && r.vis, JSON.stringify(r));
-      if (w > 900) check(`T03 « Se connecter » est clair sur la barre sombre`, /rgba?\(244, 241, 234/.test(r.lc), r.lc);
+      if (w > 900) check(`T03 « Se connecter » se lit sur la barre (contraste 4,5 au moins)`, r.ct >= 4.5, `${r.lc} sur ${r.fond} : ${r.ct}`);
       check(`T04 Tarifs ${w}px sans erreur JavaScript`, !errs.length, errs.join(' | '));
       await ctx.close();
     }

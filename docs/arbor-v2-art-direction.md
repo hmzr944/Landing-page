@@ -1,85 +1,78 @@
 # Arbor V2 : direction artistique
 
-## L'idée : la coupe de bois
+Version 2, 22 décembre 2026. La première version, à plat, a été jugée monotone, carrée et sans identité. Celle-ci suit la demande du propriétaire :
+un style moderne, proche d'iOS, avec du verre et des dégradés sur la navigation et les boutons.
 
-On lit l'âge et la santé d'un arbre dans sa coupe. Arbor montre un programme de la même façon : **un cerne par notion**, du cœur vers
-l'écorce. Un trait épais tient dans la mémoire, un trait fin s'efface, un pointillé reste à découvrir. Ce dessin existait déjà dans un coin de la page Progression
-(`js/cernes.js`) ; il devient la signature du produit. Il est toujours calculé depuis les réponses de l'apprenant. Sans donnée, il n'y a pas de cerne.
+## L'idée : lumière et verre, et une couleur par programme
 
-- **Produit.** Un programme d'apprentissage qui enseigne, fait pratiquer et revient au bon moment.
-- **Caractère.** Posé, précis, vivant.
-- **Monde.** L'atelier d'un forestier : écorce, lichen, craie de marquage couleur brique.
-- **Moment fort.** L'action du jour, seule surface colorée de l'écran.
-- **Signature.** Les cernes.
+- **Lumière.** La page est une lumière douce, verte, bleue et abricot. Sans elle, le verre n'aurait rien à filtrer.
+- **Verre.** La navigation et les commandes flottent au-dessus. Elles seules sont en verre.
+- **Contenu.** Tout ce qui se lit est posé sur des cartes opaques et arrondies.
+- **Couleur.** Chaque programme a la sienne, avec son icône. On la retrouve dans la barre latérale, sur sa carte et dans la carte du jour.
+- **Signature.** Les cernes : un cerne par notion, calculé depuis les réponses de l'apprenant. Sans donnée, pas de cerne.
 
-## Couleur
+## Les six skills retenus, et leur rôle
 
-Le fond est un gris à peine vert, pas un crème. Une seule surface colorée par écran : **lichen**, réservé à l'action principale. **Forêt** sert aux
-boutons et aux liens. **Brique**, la craie du forestier, dit une seule chose : « à reprendre ».
+| Skill | Rôle ici |
+|---|---|
+| Unslop | Règles de design et d'espacement (grille de 4, rayon intérieur = rayon extérieur moins la marge) |
+| Apple Design (Emil Kowalski) | Gestes, matières, mouvement |
+| Liquid Glass | Construction du verre et ses replis |
+| Gstack `design-review` | Audit visuel noté, puis corrections |
+| Apple Featuring | Préparation à l'App Store |
+| Playwright CLI | Vérification dans un vrai navigateur |
+
+**Conflit assumé.** Unslop et Gstack déconseillent le verre et les boutons en dégradé. Le propriétaire les a demandés. Ils sont donc limités à la
+navigation, aux boutons, à la carte du jour et aux grands panneaux du site. Liquid Glass fixe la limite : du verre sur les commandes, jamais sous un texte long.
+
+## Jetons
+
+Source : `styles-arbor.css` (application) et `site/site-verre.css` (site).
 
 | Jeton | Clair | Sombre | Rôle |
 |---|---|---|---|
-| `--a-fond` | `#F3F5F1` | `#0F1411` | Page |
-| `--a-surface` | `#FFFFFF` | `#171E1A` | Champs, fenêtres, feuille de leçon |
-| `--a-creux` | `#E7ECE4` | `#202924` | Survol, sélection |
-| `--a-trait` | `#D5DCD2` | `#2C3731` | Séparation, bord de champ |
-| `--a-encre` | `#16211A` | `#E8EEE9` | Texte |
-| `--a-encre-2` | `#47554C` | `#B4C0B8` | Texte secondaire |
-| `--a-encre-3` | `#5F6D64` | `#8F9D94` | Légendes |
-| `--a-foret` | `#1B5A3E` | `#BFDDA0` | Action, lien, sélection |
-| `--a-lichen` | `#D3E3BF` | `#22382B` | L'action du jour |
-| `--a-brique` | `#AF3F19` | `#F0916A` | À reprendre |
+| `--a-fond` | `#EEF3EF` | `#0A0F0D` | Page, sous la lumière |
+| `--a-surface` | `#FFFFFF` | `#161D1A` | Cartes, champs |
+| `--a-encre`, `-2`, `-3` | `#16211A` `#47554C` `#5F6D64` | `#E8EEE9` `#B4C0B8` `#8F9D94` | Texte, secondaire, légende |
+| `--a-foret` | `#15694A` | `#7FD9A8` | Lien, sélection |
+| `--a-bouton` | `#23835D` vers `#0F5236` | `#9BECC0` vers `#4DB881` | Bouton principal, onglet actif |
+| `--a-brique` | `#AF3F19` | `#F0916A` | « À reprendre », et rien d'autre |
+| `--a-verre` | blanc à 66 % | vert nuit à 62 % | Navigation, avec flou de 28 px et saturation de 180 % |
+| `--a-reflet` | dégradé à 135° | idem | Liseré de lumière, inégal comme un vrai bord de verre |
 
-Contrastes calculés : le plus faible des couples texte et fond prévus ici est à 4,54:1 (légende sur `--a-creux`), au-dessus du seuil de 4,5.
-Le sombre a ses propres valeurs, il n'est pas une inversion.
+Contraste du texte sur le bouton principal, au point le plus clair : 4,69:1 en clair, 6,40:1 au plus bas en sombre.
+
+Couleurs des programmes : vert, rose, orange, sarcelle, bleu, violet, sapin, olive. Elles sont ravivées **à l'affichage** (`js/v2.js`) ; la couleur
+enregistrée par l'apprenant ne change pas.
+
+## Formes et espace
+
+- Rayons : 12 (petits éléments), 20 (listes), 28 (cartes), 36 (carte du jour), capsule complète pour les boutons.
+- Espacement : pas de 4. Marge de page 16 sur téléphone, 32 et plus sur ordinateur.
+- Zones tactiles : 44 px pour les actions. Exceptions : boutons compacts à 36 px et petites icônes de liste à 32 px.
+- Listes groupées, à la manière des Réglages d'iOS : une carte, des filets fins.
 
 ## Typographie
 
-**Schibsted Grotesk**, une seule famille variable (licence SIL OFL), dessinée pour un groupe de presse : des titres qui ont du poids et un texte
-qui se lit longtemps. Hébergée avec l'application : plus aucun appel à Google ni à Fontshare.
-
-| Rôle | Taille / interligne | Graisse |
-|---|---|---|
-| Titre d'écran | 2,25 rem / 1,12 (téléphone 1,75) | 650 |
-| Titre de section | 1,25 rem / 1,3 | 620 |
-| Texte de leçon | 1,1875 rem / 1,6 | 400 |
-| Texte | 1 rem / 1,5 | 400 |
-| Légende | 0,875 rem / 1,45 | 450 |
-
-Colonne de lecture : 66 caractères au plus. Pas d'italique, pas de capitales, pas de chasse fixe, pas de surtitre.
-
-## Espace, formes, relief
-
-- Pas de 4 : 4, 8, 12, 16, 24, 32, 48, 72.
-- Rayons : 6 (contrôles), 10 (surfaces), 16 (action du jour, fenêtres). Le rond complet est réservé aux points d'état.
-- Relief : aucune ombre à plat. Une seule ombre, pour ce qui flotte (fenêtre, menu, notification). Ni verre, ni flou, ni halo.
-- Une liste est une liste : lignes séparées par un trait, pas des cartes.
-- Points de rupture : 700 (téléphone, tablette) et 1024 (barre latérale).
-
-## Icônes et images
-
-- Phosphor, déjà présent, en 20 px. Une icône accompagne une action ou un état ; jamais un titre.
-- Une image doit expliquer. La première est un **levier à manipuler**, dessiné en SVG pour la leçon de démonstration : on déplace le point
-  d'appui et l'effort change selon la vraie formule. `js/visuels.js` permet d'en ajouter d'autres, notion par notion.
-- Aucune photo d'ambiance, aucune image générée : un générateur payant demanderait une dépense.
-- Pousse reste présent là où il aide : dans la notion et la leçon.
+Dans Safari (iPhone, iPad et Mac) : la police du système, San Francisco. Ailleurs : **Schibsted Grotesk**, hébergée avec Arbor. Titre d'écran 40 px, 32 px
+sur téléphone, graisse 700 ; texte 16 à 17 px. Ni l'application ni le site n'appellent plus Google Fonts ou Fontshare.
 
 ## Mouvement
 
-Courbe de sortie `cubic-bezier(0.23, 1, 0.32, 1)` ; panneaux `cubic-bezier(0.32, 0.72, 0, 1)`.
-
 | Quand | Quoi | Durée |
 |---|---|---|
-| Appui sur un bouton | Échelle 0,97 | 140 ms |
-| Changement d'écran | Fondu, sans glissement | 160 ms |
-| Étape de leçon | La barre avance, le contenu arrive de 6 px | 240 ms |
-| Réponse | Le retour s'ouvre sous le choix | 200 ms |
+| Appui sur un bouton | Échelle 0,96 | 160 ms |
+| Changement d'onglet (téléphone) | La pastille glisse vers l'onglet choisi | 380 ms |
+| Feuille du bas | Suit le doigt ; un geste vif la ferme ; vers le haut, elle résiste | selon le geste |
+| Étape de leçon, réponse | La barre avance, le retour s'ouvre | 200 à 240 ms |
 | Cernes du jour | Se tracent du cœur vers l'écorce, une fois par session | 700 ms au total |
 
-Rien au défilement, rien au clavier, rien en boucle. Retirés : reflet sous la souris, inclinaison, bouton aimanté, onde, fond qui dérive.
-Avec « réduire les animations », il reste les changements de couleur.
+Sur le site, les titres et les blocs ne sont plus cachés puis révélés au défilement.
 
-GSAP reste chargé pour l'espace professionnel et la présentation d'accueil ; ces besoins-ci tiennent en CSS.
+## Accessibilité du verre
+
+Trois replis : « réduire la transparence », « augmenter le contraste », et navigateur sans flou. Le verre devient alors opaque. « Réduire les animations »
+retire les déplacements.
 
 ## Références étudiées
 

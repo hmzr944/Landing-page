@@ -92,7 +92,7 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       await page.click('.al-t a'); await page.waitForTimeout(250);
       check('V18 en quittant la leçon, la navigation revient', await page.isVisible('.bottom-nav'));
       const onglets = await page.locator('.bottom-nav > :is(a, button):visible span').allTextContents();
-      check('V19 téléphone : quatre entrées', onglets.join('|') === 'Aujourd’hui|Programme|Progrès|Plus', onglets.join('|'));
+      check('V19 téléphone : quatre entrées, puis le bouton « + »', onglets.join('|') === 'Aujourd’hui|Programme|Progrès|Plus|Apprendre', onglets.join('|'));
       await page.click('#bnMore'); await page.waitForTimeout(150);
       check('V20 « Plus » donne les autres espaces', await page.locator('#mGrid a').count() === 5);
       await page.keyboard.press('Escape'); await page.waitForTimeout(100);
