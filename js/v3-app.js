@@ -7,7 +7,8 @@
    Mouvement réduit : ni inclinaison, ni aimant, ni onde ; la lumière (opacité seule) reste. */
 (function () {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const V2 = document.documentElement.classList.contains('v2'); // la V2 retire reflet, inclinaison, aimant et onde
+  const fine = !V2 && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const TILES = '#app :is(.b-goal, .b-streak, .b-week, .b-card, .chart, .sp-tile, .door, .subject-card)';
   const HERO = '#app .today .b-hero';
   const MAGNET = '#app .today .b-hero .row-btns .btn.big:first-child';
@@ -41,7 +42,7 @@
   const seenTitle = new Set();
   const app = document.getElementById('app');
   if (app && 'MutationObserver' in window) new MutationObserver(() => {
-    if (reduce() || inOrg()) return;
+    if (V2 || reduce() || inOrg()) return;
     const h = document.querySelector(HEAD), t = h && h.querySelector('h1');
     if (!t) return;
     const k = `${(location.hash || '#/').split('/').slice(0, 2).join('/')}|${t.textContent.trim()}`;
@@ -111,7 +112,8 @@
     const panel = sheet.querySelector('.m-sheet-panel'), grid = document.getElementById('mGrid');
     const fill = () => {
       if (!window.Spaces || grid.childElementCount) return;
-      grid.innerHTML = Spaces.NAV.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
+      const plus = V2 ? Spaces.NAV.filter(([k]) => !['home', 'courses', 'progress'].includes(k)) : Spaces.NAV; // V2 : ces trois-là sont déjà dans la barre
+      grid.innerHTML = plus.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
     };
     const mark = () => { const h = (location.hash || '#/').split('/').slice(0, 2).join('/'); grid.querySelectorAll('a').forEach((a) => { if (a.getAttribute('href') === (h === '#' ? '#/' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
     let opener = null;
@@ -151,7 +153,7 @@
   }
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)
   document.addEventListener('pointerdown', (e) => {
-    if (reduce() || e.button) return;
+    if (V2 || reduce() || e.button) return;
     const b = e.target.closest && e.target.closest('#app .btn:not(.ghost):not(.link-btn), #app .btn.big');
     if (!b || b.disabled) return;
     const r = b.getBoundingClientRect();

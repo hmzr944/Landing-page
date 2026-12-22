@@ -9,7 +9,7 @@
   if (isDesktop) document.documentElement.classList.add('is-desktop-app');
   // Directions v2 : le navigateur reprend la mise en page de l'application (barre latérale en verre, Bento) sur grand écran.
   // L'ancien en-tête à onglets (html.is-web dans styles.css) n'est plus posé ; is-browser sert seulement à distinguer.
-  else document.documentElement.classList.add('is-browser');
+  else if (!(window.Flags && Flags.on('v2'))) document.documentElement.classList.add('is-browser'); // la V2 a sa propre mise en page
 
   // Raccourcis (application et site, ordinateur)
   window.addEventListener('keydown', (e) => {

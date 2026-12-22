@@ -1,0 +1,241 @@
+/* Arbor V2 : trois espaces (Aujourd'hui, Mon programme, Mes progrès) et la barre latérale.
+   Compose les moteurs existants (Mastery, SRS, Obs) sans rien inventer : aucune règle pédagogique n'est définie ici.
+   Direction : docs/arbor-v2-art-direction.md. Architecture : docs/arbor-v2-ux-architecture.md.
+   Interrupteur : Flags « v2 » (?flags=-v2 rend l'interface précédente). */
+(function () {
+  const on = () => !!(window.Flags && Flags.on('v2'));
+  let A = null; // outils prêtés par js/app.js
+  const pl = (n, un, des = `${un}s`) => `${n} ${n > 1 ? des : un}`;
+  const liste = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} et ${xs[xs.length - 1]}`);
+
+  /* ---------- Trois faits distincts, lus dans le journal de preuves ---------- */
+  const FAITS = [
+    ['comprise', 'Comprise', 'au moins deux réponses justes, sans aide', (n) => !!(n.ev && n.ev.ok >= 2)],
+    ['appliquee', 'Appliquée', 'au moins un exercice d’application réussi', (n) => !!(n.ev && (n.ev.app || []).length)],
+    ['retenue', 'Retenue', 'deux rappels justes à 7 jours d’écart ou plus', (n) => !!(n.ev && Mastery.proven(n))],
+  ];
+  const faits = (n) => FAITS.map(([k, , , f]) => [k, f(n)]);
+  const retenue = FAITS[2][3];
+  const aReprendre = (x) => x.state === 'due' || x.state === 'fragile';
+  // L'état d'une notion, en mots : une seule information, la plus utile
+  const etat = (x) => ({ new: 'À découvrir', seen: 'Leçon faite', learning: 'En cours', fragile: 'Fragile', due: 'À réviser', applied: 'Appliquée', memorized: 'Retenue', exercised: 'Retenue', mastered: 'Maîtrisée' }[x.state]);
+
+  /* ---------- Cernes : un par notion, du plus solide (cœur) au plus récent (écorce) ----------
+     Tous les cernes suivent la même forme, propre au programme, comme dans une vraie coupe de bois.
+     Épaisseur = solidité ; couleur brique = à reprendre ; pointillé = à découvrir. */
+  const SOLIDITE = { mastered: 1, exercised: 0.92, memorized: 0.8, applied: 0.62, learning: 0.48, due: 0.34, fragile: 0.34, seen: 0.26, new: 0.16 };
+  const RANG = ['mastered', 'exercised', 'memorized', 'applied', 'learning', 'due', 'fragile', 'seen', 'new'];
+  function cernes(list, { size = 96, graine = '', label = '', trace = false } = {}) {
+    let h = 7; for (const ch of String(graine)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const p1 = (h % 63) / 10, p2 = ((h >> 6) % 63) / 10, p3 = ((h >> 12) % 63) / 10;
+    const forme = (t) => 1 + 0.045 * Math.sin(2 * t + p1) + 0.026 * Math.sin(3 * t + p2) + 0.012 * Math.sin(5 * t + p3);
+    const c = size / 2, R = c * 0.9, coeur = size * 0.035;
+    let items = list.slice().sort((a, b) => RANG.indexOf(a.state) - RANG.indexOf(b.state));
+    const max = Math.max(1, Math.floor((R - coeur) / (size < 60 ? 2.6 : 3.2)));
+    // trop de notions pour la taille : on garde un échantillon régulier, dans le même ordre
+    if (items.length > max) items = Array.from({ length: max }, (_, i) => items[Math.floor((i * items.length) / max)]);
+    const pas = Math.min((R - coeur) / Math.max(1, items.length), size * (size < 60 ? 0.13 : 0.085));
+    const N = size < 60 ? 32 : 72;
+    const traits = items.map((x, i) => {
+      const r = coeur + pas * (i + 1);
+      let d = '';
+      for (let k = 0; k < N; k++) { const t = (k / N) * Math.PI * 2, q = r * forme(t); d += `${k ? 'L' : 'M'}${(c + Math.cos(t) * q).toFixed(1)} ${(c + Math.sin(t) * q).toFixed(1)}`; }
+      const ep = Math.max(size < 60 ? 0.9 : 1.1, pas * SOLIDITE[x.state] * 0.8);
+      const cls = x.state === 'new' ? 'neuf' : aReprendre(x) ? 'reprendre' : retenue(x.n) ? 'tient' : 'encours';
+      return `<path class="cr-${cls}" d="${d}Z" pathLength="100" stroke-width="${ep.toFixed(2)}" style="--k:${i}"/>`;
+    }).join('');
+    return `<svg class="a-cernes${trace ? ' trace' : ''}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${A.esc(label)}"` : 'aria-hidden="true" focusable="false"'}><circle class="cr-coeur" cx="${c}" cy="${c}" r="${(coeur * 0.8).toFixed(1)}"/>${traits}</svg>`;
+  }
+  const resume = (list) => {
+    const r = list.filter((x) => retenue(x.n)).length, t = list.filter(aReprendre).length;
+    return [`${pl(list.length, 'notion')}`, r ? pl(r, 'retenue') : '', t ? `${t} à reprendre` : ''].filter(Boolean);
+  };
+  const jours = (k) => Math.round((new Date(`${k}T00:00`) - new Date(`${SRS.dayKey()}T00:00`)) / SRS.DAY);
+  const examen = (s) => { if (!s.examDate || s.examDate < SRS.dayKey()) return ''; const j = jours(s.examDate); return j ? `Échéance dans ${pl(j, 'jour')}` : 'Échéance aujourd’hui'; };
+
+  /* ---------- Barre latérale (ordinateur) ---------- */
+  const ESPACES = [['home', '#/', 'sun-horizon', 'Aujourd’hui'], ['courses', '#/cours', 'books', 'Mon programme'], ['progress', '#/progression', 'chart-line-up', 'Mes progrès']];
+  const VERS = { explorer: 'courses', studio: 'courses', pratiquer: 'home', connaissance: 'progress', compagnon: 'compagnon' };
+  function cote(actif, sid) {
+    const box = document.getElementById('spNav'); if (!box || !A) return;
+    const a = VERS[actif] || actif;
+    const subs = A.state().subjects.slice().sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
+    const lien = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" title="${l}" ${k === a && !sid ? 'aria-current="page"' : ''}>${A.ic(i, k === a)}<span>${l}</span>${k === 'home' ? '<b class="due-count num" hidden></b>' : ''}</a>`;
+    box.innerHTML = `<nav class="sp-nav a-nav" aria-label="Espaces Arbor">${ESPACES.map(lien).join('')}${lien(['compagnon', '#/compagnon', 'magnifying-glass', 'Chercher dans mes cours'])}</nav>
+      ${subs.length ? `<nav class="a-progs" aria-labelledby="aProgsT"><h2 id="aProgsT">Programmes</h2>${subs.slice(0, 12).map((s) => `<a href="${A.link(s.id, s.root.id)}" title="${A.esc(s.title)}" ${s.id === sid ? 'aria-current="page"' : ''}>${cernes(Mastery.notions(s), { size: 24, graine: s.id })}<span>${A.esc(s.title)}</span></a>`).join('')}${subs.length > 12 ? `<a href="#/cours"><span>Voir les ${subs.length} programmes</span></a>` : ''}</nav>` : ''}`;
+  }
+
+  /* ---------- Aujourd'hui ---------- */
+  function action(f) {
+    const { esc, ic, link } = A, ov = f.ov, plan = f.plan;
+    const all = plan.sum.all;
+    const min = Math.max(2, Math.round((ov.due + Math.min(8, plan.fragile.length) + ov.newToday) * 0.4));
+    const duree = (m) => `Environ ${pl(m, 'minute')}.`;
+    const court = ov.due + ov.newToday > 5 ? `<button class="btn ghost" data-act="quick-start">Seulement 5 cartes</button>` : '';
+    const noms = (xs) => { const n = xs.slice(0, 3).map((x) => esc(x.n.title)); return xs.length > 3 ? `${n.join(', ')} et ${pl(xs.length - 3, 'autre')}` : liste(n); };
+    if (f.kind === 'review') {
+      const dues = all.filter((x) => x.n.srs && x.n.srs.last != null && SRS.isDue(x.n.srs));
+      const par = plan.sum.per.slice().sort((a, b) => b.list.filter(aReprendre).length - a.list.filter(aReprendre).length)[0];
+      return { s: par.s, titre: `${pl(ov.due, 'révision')} à faire aujourd’hui`, texte: `${dues.length ? `${noms(dues)}. ` : ''}${duree(min)}`, b: `<button class="btn big" data-act="session-start">Commencer la révision</button>${court}` };
+    }
+    if (f.kind === 'struggle') return { s: f.s, titre: esc(f.n.title), texte: `Tu l’as manquée plusieurs fois. Pousse te propose une autre explication, un exemple et un exercice ciblé.`, b: `<a class="btn big" href="${link(f.s.id, f.n.id)}">Reprendre avec Pousse</a><button class="btn ghost" data-act="session-start">Ma révision du jour</button>` };
+    if (f.kind === 'lesson') return { s: f.s, titre: esc(f.n.title), texte: `Ta prochaine leçon dans ${esc(f.s.title)}. ${duree(Math.max(2, Lesson.minutes(f.n)))}`, b: `<button class="btn big" data-act="lesson-next">Commencer la leçon</button>` };
+    if (f.kind === 'continue') return { s: A.state().subjects[0], titre: 'Continuer ta session', texte: `${liste(plan.steps.map((x) => esc(x.label)))}. ${duree(min)}`, b: `<button class="btn big" data-act="session-start">Continuer</button>${court}` };
+    if (f.kind === 'resume') return { s: f.s, titre: esc(f.n.title), texte: `Là où tu t’étais arrêté dans ${esc(f.s.title)}.`, b: `<a class="btn big" href="${link(f.s.id, f.n.id)}">Reprendre</a>` };
+    const seul = A.state().subjects[0];
+    let t = Infinity; all.forEach((x) => { if (x.n.srs && x.n.srs.due > Date.now()) t = Math.min(t, x.n.srs.due); });
+    const quand = t === Infinity ? '' : `Prochaine révision ${new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' }).format(Math.max(1, Math.round((t - Date.now()) / SRS.DAY)), 'day')}. `;
+    return { s: seul, titre: 'Tout est à jour', texte: `${quand}Tu peux avancer dans un programme ou en commencer un autre.`, b: `<a class="btn big" href="#/cours">Ouvrir mon programme</a>` };
+  }
+  function suites(f) {
+    const { esc, link } = A, out = [], st = A.state(), p = f.plan;
+    const l = (href, t, s, act) => (act ? `<button type="button" data-act="${act}"><b>${t}</b><span>${s}</span></button>` : `<a href="${href}"><b>${t}</b><span>${s}</span></a>`);
+    const lv = st.lastVisit && st.subjects.find((s) => s.id === st.lastVisit.sid), n = lv && A.find(lv.root, st.lastVisit.nid);
+    if (n && f.kind !== 'resume' && Date.now() - st.lastVisit.at < 14 * SRS.DAY) out.push(l(link(lv.id, n.node.id), esc(n.node.title), 'Reprendre là où tu t’étais arrêté'));
+    if (p.lesson && f.kind !== 'lesson') out.push(l('', esc(p.lesson.n.title), `${p.lesson.late ? 'Leçon en retard' : 'Prochaine leçon'}, ${esc(p.lesson.s.title)}`, 'lesson-next'));
+    const fr = p.fragile.find((x) => x.n !== f.n);
+    if (fr) out.push(l(link(fr.s.id, fr.n.id), esc(fr.n.title), `À consolider. ${esc(Mastery.reasonOf(fr.n, 'fragile'))}`));
+    const ex = st.subjects.filter(examen).sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
+    if (ex) { const ns = Mastery.notions(ex); out.push(l(link(ex.id, ex.root.id), esc(ex.title), `${examen(ex)}, ${ns.filter((x) => x.state === 'new').length} notions à découvrir`)); }
+    return out.slice(0, 3);
+  }
+  // Les autres façons de commencer (js/onboarding.js) : mêmes actions qu'avant, en liens discrets
+  const portes = () => `<div class="a-portes"><button type="button" data-act="import-pdf">${A.ic('file-arrow-up')}Importer un PDF</button>${(window.Onboarding && Onboarding.ENTRIES || []).filter(([k]) => k !== 'importer').map(([k, i, t, s]) => `<button type="button" data-act="door" data-entry="${k}" title="${A.esc(s)}">${A.ic(i)}${{ parler: 'Dicter ce que je sais', scanner: 'Photographier une page', discuter: 'En discuter avec Pousse', tester: 'Me tester d’abord' }[k] || t}</button>`).join('')}</div>`;
+  const demander = () => `<form class="a-demande" role="search"><label for="aQ">Que veux-tu apprendre ?</label><div><input class="input" id="aQ" name="q" maxlength="200" autocomplete="off" placeholder="Un sujet, une question ou un objectif…" /><button class="btn" type="submit">Commencer</button></div></form>`;
+  function brancherDemande(app) {
+    const f = app.querySelector('.a-demande'); if (!f) return;
+    f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.elements.q.value.trim(); if (v) location.hash = `#/explorer/${encodeURIComponent(v)}`; else f.elements.q.focus(); });
+  }
+  let trace = true; // les cernes ne se tracent qu'une fois par ouverture de l'application
+  function jour(app, f) {
+    const { esc, ic } = A, st = A.state(), x = action(f), ns = Mastery.notions(x.s), suite = suites(f);
+    const td = SRS.today(st.stats), serie = SRS.streak(st.stats), rep = ns.filter(aReprendre).length;
+    const nl = (window.Mastery.counts(ns).new);
+    app.innerHTML = `<section class="home a-page a-jour" data-focus="${f.kind}">
+      <div class="a-action" aria-labelledby="todayTitle">
+        <div class="a-action-t"><h1 id="todayTitle">${x.titre}</h1><p>${x.texte}</p><div class="row-btns">${x.b}</div></div>
+        <figure><a href="${A.link(x.s.id, x.s.root.id)}">${cernes(ns, { size: 300, graine: x.s.id, trace, label: `${x.s.title} : ${resume(ns).join(', ')}` })}</a>
+          <figcaption><b>${esc(x.s.title)}</b> Un cerne par notion.${rep ? ' <span class="k-rep">En brique, ce qui est à reprendre.</span>' : ''}${nl ? ' En pointillé, ce qui reste à découvrir.' : ''}</figcaption></figure>
+      </div>
+      <div class="a-deux">
+        <section aria-labelledby="aSuiteT"><h2 id="aSuiteT">${suite.length ? 'Ensuite' : 'À ton rythme'}</h2>
+          ${suite.length ? `<ul class="a-liste">${suite.map((h) => `<li>${h}</li>`).join('')}</ul>` : ''}
+          <p class="a-liens"><a href="#/pratiquer">S’entraîner librement</a><button type="button" data-act="plan-edit">${st.settings.plan ? `Mon plan : ${esc(st.settings.plan.time || st.settings.plan.cue)}` : 'Planifier mes révisions'}</button></p>
+        </section>
+        <section class="a-autre" aria-label="Commencer un autre sujet">${demander()}${portes()}</section>
+      </div>
+      <p class="a-bas">${td.reviews ? `${pl(td.reviews, 'carte révisée', 'cartes révisées')} aujourd’hui, sur ${st.settings.dailyGoal} prévues.` : `Objectif du jour : ${pl(st.settings.dailyGoal, 'carte')}.`}${serie > 1 ? ` ${serie} jours de suite.` : ''} <a href="#/methode">Pourquoi cette méthode</a></p>
+    </section>`;
+    trace = false;
+    brancherDemande(app);
+  }
+
+  /* Premier écran sans aucun sujet */
+  function vide(app) {
+    app.innerHTML = `<section class="home a-page a-vide"><div class="empty-state"><h1>Que veux-tu apprendre ?</h1>
+      <p>Donne un sujet ou un cours. Arbor le découpe en notions, te les explique, te fait pratiquer, puis y revient avant que tu les oublies.</p>
+      ${demander().replace('<label for="aQ">', '<label class="sr-only" for="aQ">')}${portes()}
+      <p class="a-liens"><button type="button" data-act="new-subject">Créer un programme à la main</button><a href="#/apprendre/demo">Essayer une leçon</a></p></div></section>`;
+    brancherDemande(app);
+  }
+
+  /* ---------- Mon programme ---------- */
+  function programmes(app) {
+    const { esc, ic, link } = A;
+    const subs = A.state().subjects.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+    app.innerHTML = `<section class="home a-page courses-page">
+      <header class="page-head"><h1>Mon programme</h1><div class="row-btns"><button class="btn ghost" data-act="import-pdf">${ic('file-arrow-up')}<span>Importer un PDF</span></button><button class="btn" data-act="new-subject">${ic('plus')}<span>Nouveau programme</span></button></div></header>
+      <ul class="a-programmes">${subs.map((s) => {
+        const ns = Mastery.notions(s), suite = A.nextStep(s.root), e = examen(s);
+        return `<li data-open="${s.id}">${cernes(ns, { size: 112, graine: s.id })}
+          <div><h2><a href="${link(s.id, s.root.id)}">${esc(s.title)}</a></h2>
+          <p>${[...resume(ns), e].filter(Boolean).join(' · ')}</p>
+          ${suite ? `<p class="a-suite">Ensuite : <a href="${link(s.id, suite.id)}">${esc(suite.title)}</a></p>` : '<p class="a-suite">Toutes les notions ont été travaillées.</p>'}</div>
+          <button class="icon-btn" data-act="edit-subject" data-id="${s.id}" aria-label="Modifier « ${esc(s.title)} »">${ic('pencil-simple')}</button></li>`;
+      }).join('')}</ul>
+      <section class="a-outils" aria-labelledby="aOutT"><h2 id="aOutT">Construire et découvrir</h2>
+        <ul class="a-liste"><li><a href="#/studio"><b>Construire un parcours</b><span>Depuis un plan, un document ou ce que tu sais déjà</span></a></li>
+        <li><a class="learn-demo-link" href="#/apprendre/demo"><b>Essayer une leçon</b><span>Le levier, de l’exemple à l’exercice. Rien n’est enregistré</span></a></li>
+        <li><a href="#/explorer"><b>Partir d’une question</b><span>Arbor cherche une source ouverte et la cite</span></a></li></ul></section>
+    </section>`;
+  }
+
+  /* Le sommaire d'un programme ou d'un chapitre : chapitres, notions, état en toutes lettres */
+  function sommaire(s, node) {
+    const { esc, link } = A, par = new Map(Mastery.notions(s).map((x) => [x.n.id, x]));
+    const feuille = (n) => { const x = par.get(n.id); return `<li><a class="sub-card" data-id="${n.id}" href="${link(s.id, n.id)}"><span>${esc(n.title)}</span><small class="${x && aReprendre(x) ? 'k-rep' : ''}">${x ? etat(x) : ''}</small></a></li>`; };
+    const plate = (n) => (n.children.length ? n.children.flatMap(plate) : [n]);
+    const groupes = []; let seules = [];
+    node.children.forEach((c) => { if (c.children.length) { if (seules.length) { groupes.push([null, seules]); seules = []; } groupes.push([c, plate(c)]); } else seules.push(c); });
+    if (seules.length) groupes.push([null, seules]);
+    return groupes.map(([c, ns]) => `<section class="a-chap">${c ? `<h3><a class="sub-card" data-id="${c.id}" href="${link(s.id, c.id)}">${esc(c.title)}</a></h3>` : ''}<ul>${ns.map(feuille).join('')}</ul></section>`).join('');
+  }
+
+  /* Réordonne la fiche rendue par app.js : l'essentiel d'abord, le reste sous un pli. Les éléments et leurs actions sont les mêmes. */
+  const plis = {};
+  function fiche(pane, s, node, isRoot, edition) {
+    const art = pane.querySelector('.fiche'); if (!art) return;
+    const secs = [...art.querySelectorAll(':scope > .sec')];
+    const par = (t) => secs.find((x) => { const h = x.querySelector('h2'); return h && h.textContent.trim().startsWith(t); });
+    const pts = par('Points clés'), notes = par('Notes'), exos = par('Exercices'), sous = par('Sous-parties'), foot = art.querySelector('.fiche-foot');
+    const pli = (cle, titre, els, ouvert) => {
+      els = els.filter(Boolean); if (!els.length) return null;
+      const d = document.createElement('details'), k = `${node.id}:${cle}`; d.className = 'a-pli'; d.open = k in plis ? plis[k] : ouvert;
+      d.innerHTML = `<summary>${titre}</summary>`; els.forEach((e) => d.appendChild(e));
+      d.addEventListener('toggle', () => { plis[k] = d.open; }); return d;
+    };
+    if (pts) pts.querySelector('h2').textContent = 'À retenir';
+    if (node.children.length) {
+      const tete = art.querySelector('.fiche-head'), ns = Mastery.notions(s), sous1 = isRoot ? ns : ns.filter((x) => A.find(node, x.n.id));
+      const r = tete.querySelector('.ring'); if (r) r.remove();
+      tete.insertAdjacentHTML('beforeend', cernes(sous1, { size: 96, graine: s.id }));
+      tete.insertAdjacentHTML('afterend', `<p class="a-meta">${[...resume(sous1), isRoot ? examen(s) : ''].filter(Boolean).join(' · ')}</p>`);
+      const g = sous && sous.querySelector('.sub-grid');
+      if (g) { g.outerHTML = `<div class="a-sommaire">${sommaire(s, node)}</div>`; sous.querySelector('h2').textContent = isRoot ? 'Sommaire' : 'Notions'; sous.classList.add('a-som'); }
+      const cours = art.querySelector(':scope > .sec.course, :scope > .sec.write-course');
+      if (sous) (cours || foot).before(sous);
+      const plein = node.keyPoints.length || node.notes.trim() || (node.exercises || []).length;
+      const d = pli('fiche', 'Notes, points clés et exercices', [pts, notes, exos], !!plein || edition); if (d) foot.before(d);
+    } else {
+      const talk = art.querySelector('.practice-card');
+      if (talk) { talk.querySelector('b').textContent = 'Travailler avec Pousse'; talk.querySelector('small').textContent = 'Il explique à partir de ton cours et cite ses sources.';
+        const noms = { socratique: 'M’expliquer', enseigne: 'L’expliquer à Pousse', situation: 'Un cas concret' };
+        talk.querySelectorAll('[data-mode]').forEach((b) => { b.textContent = noms[b.dataset.mode] || b.textContent; b.classList.add('ghost'); }); }
+      const suite = art.querySelector('.next-step'), mem = art.querySelector('.memory'), raison = art.querySelector('.mem-reason');
+      if (raison && suite) suite.before(raison);
+      if (notes && talk) notes.after(talk);
+      if (mem) { const l = art.querySelector('.leech'); const d = pli('memoire', 'Mémoire', [mem], false); if (l) (talk || notes).before(l); if (exos) exos.before(d); else foot.before(d); }
+      const d2 = pli('exos', `Exercices${(node.exercises || []).length ? ` (${node.exercises.length})` : ''}`, [exos], !!(node.exercises || []).length); if (d2) foot.before(d2);
+      const d3 = pli('sous', 'Découper en sous-parties', [sous], false); if (d3) foot.before(d3);
+    }
+  }
+
+  /* ---------- Mes progrès ---------- */
+  function progres(app, outils) {
+    const { esc, ic, link } = A, st = A.state(), sum = Mastery.summary(st), all = sum.all, N = all.length;
+    const compte = FAITS.map(([k, l, def, f]) => ({ k, l, def, n: all.filter((x) => f(x.n)).length }));
+    const faibles = all.filter(aReprendre).sort((a, b) => SRS.retrievability(a.n.srs) - SRS.retrievability(b.n.srs));
+    const fc = Mastery.forecast(st, 7), max = Math.max(1, ...fc.map((d) => d.n)), wd = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+    const cal = (st.stats.calib && st.stats.calib.sure) || [0, 0], lvl = Trophies.levelOf(st.xp), rang = Trophies.RANKS[Trophies.rankOf(lvl.lvl)];
+    const ses = (st.stats.sessions || []).slice(0, 5), dj = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+    const nm = window.Mesure ? Mesure.dues(all.map((x) => x.n)).length : 0;
+    app.innerHTML = `<section class="home a-page progress-page">
+      <header class="page-head"><h1>Mes progrès</h1></header>
+      <dl class="a-faits">${compte.map((c) => `<div data-fait="${c.k}"><dt>${c.l}${c.n > 1 ? 's' : ''}</dt><dd><b class="num">${c.n}</b> sur ${N}</dd><dd class="a-part" aria-hidden="true"><i style="--p:${N ? c.n / N : 0}"></i></dd><dd class="a-def">${c.def.charAt(0).toUpperCase() + c.def.slice(1)}</dd></div>`).join('')}</dl>
+      <section aria-labelledby="aRepT"><header class="a-tete"><h2 id="aRepT">À reprendre</h2>${faibles.length ? '<button class="btn" data-act="session-start">Réviser maintenant</button>' : ''}</header>
+        ${faibles.length ? `<ul class="a-liste">${faibles.slice(0, 6).map((x) => `<li><a href="${link(x.s.id, x.n.id)}"><b>${esc(x.n.title)}</b><span>${esc(x.s.title)}. ${esc(Mastery.reasonOf(x.n, x.state))}</span></a></li>`).join('')}</ul>${faibles.length > 6 ? `<p class="a-note">Et ${pl(faibles.length - 6, 'autre notion', 'autres notions')}.</p>` : ''}` : '<p class="a-note">Rien ne faiblit pour l’instant.</p>'}</section>
+      <section aria-labelledby="aPrT"><header class="a-tete"><h2 id="aPrT">Notion par notion</h2><a href="#/connaissance">Voir l’arbre</a></header>
+        ${sum.per.filter((p) => p.c.total).map((p, i) => `<details class="a-preuves" ${i === 0 ? 'open' : ''}><summary>${cernes(p.list, { size: 40, graine: p.s.id })}<b>${esc(p.s.title)}</b><span>${resume(p.list).join(' · ')}</span></summary>
+          <div class="a-tab"><table><thead><tr><th scope="col">Notion</th>${FAITS.map(([, l]) => `<th scope="col">${l}</th>`).join('')}<th scope="col">État</th></tr></thead><tbody>${p.list.map((x) => `<tr><th scope="row"><a href="${link(x.s.id, x.n.id)}">${esc(x.n.title)}</a><small class="a-etat${aReprendre(x) ? ' k-rep' : ''}" aria-hidden="true">${etat(x)}</small></th>${faits(x.n).map(([k, ok]) => `<td class="${ok ? 'oui' : 'non'}"><i aria-hidden="true"></i><span class="sr-only">${ok ? 'oui' : 'pas encore'}</span></td>`).join('')}<td class="${aReprendre(x) ? 'k-rep' : ''}">${etat(x)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</section>
+      <section aria-labelledby="aMemT"><header class="a-tete"><h2 id="aMemT">Mémoire</h2><a class="mesure-link" href="#/mesure">${nm ? `${pl(nm, 'mesure')} à faire` : 'Mesurer ce que j’ai retenu'}</a></header>
+        <div class="a-memoire"><div>${outils.memoire}</div>
+        <div><h3>Révisions prévues</h3><ol class="a-prevu">${fc.map((d, i) => `<li><span>${i ? wd.format(new Date(`${d.k}T12:00`)) : 'aujourd’hui'}</span><i style="--p:${d.n / max}" aria-hidden="true"></i><b class="num">${d.n}</b></li>`).join('')}</ol>
+        ${cal[1] >= 5 ? `<p class="a-note">Quand tu te dis « certain », tu as raison ${Math.round((cal[0] / cal[1]) * 100)} % du temps.</p>` : ''}</div></div></section>
+      <section aria-labelledby="aActT"><header class="a-tete"><h2 id="aActT">Activité</h2><a href="#/trophees">${rang.name}, niveau ${lvl.lvl} · ${Trophies.owned(st)} trophées sur ${Trophies.total()}</a></header>
+        <p class="a-note">Le temps passé, pas ce que tu sais. Série en cours : ${pl(SRS.streak(st.stats), 'jour')}. Record : ${pl(Math.max(SRS.streak(st.stats), st.stats.bestStreak || 0), 'jour')}.</p>
+        <div class="a-memoire"><div>${outils.calendrier}</div><div>${ses.length ? `<ul class="a-ses">${ses.map((x) => `<li><span>${x.kind === 'lesson' ? `Leçon : ${esc(x.title || '')}` : `Révision de ${pl(x.n, 'carte')}`}</span><small class="num">${x.n ? `${Math.round((x.ok / x.n) * 100)} % juste, ` : ''}${dj.format(new Date(x.at))}</small></li>`).join('')}</ul>` : '<p class="a-note">Tes séances apparaîtront ici.</p>'}</div></div></section>
+    </section>`;
+  }
+
+  window.V2 = { on, use: (o) => { A = o; }, cernes, faits, FAITS, cote, jour, vide, programmes, fiche, progres, ESPACES };
+})();

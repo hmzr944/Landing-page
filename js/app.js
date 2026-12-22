@@ -155,10 +155,14 @@
     }
     const navOf = view.name === 'space' ? { explorer: 'courses', studio: 'courses', pratiquer: 'home', connaissance: 'progress', compagnon: 'home' }[view.sp]
       : { home: 'home', study: 'home', courses: 'courses', subject: 'courses', learn: 'courses', progress: 'progress', trophies: 'progress' }[view.name];
-    if (window.Spaces) Spaces.paintNav(view.name === 'space' ? view.sp : { home: 'home', study: 'pratiquer', courses: 'courses', subject: 'courses', learn: 'pratiquer', progress: 'progress', trophies: 'progress', method: 'home' }[view.name]);
+    if (window.V2 && V2.on()) V2.cote(view.name === 'space' ? view.sp : ({ home: 'home', study: 'home', method: 'home', courses: 'courses', subject: 'courses', learn: 'courses', progress: 'progress', trophies: 'progress', mesure: 'progress' })[view.name], view.name === 'subject' ? view.id : view.sid);
+    else if (window.Spaces) Spaces.paintNav(view.name === 'space' ? view.sp : { home: 'home', study: 'pratiquer', courses: 'courses', subject: 'courses', learn: 'pratiquer', progress: 'progress', trophies: 'progress', method: 'home' }[view.name]);
     // Espace professionnel : les menus de l'espace personnel (cours, niveau, import) disparaissent, rien ne s'y mélange
     const inOrg = view.name === 'org' || view.name === 'join';
     document.documentElement.classList.toggle('in-org', inOrg);
+    document.documentElement.classList.toggle('ecran-lecon', V2.on() && view.name === 'learn');
+    if (V2.on() && ['learn', 'study'].includes(view.name)) { const tp = $('#trophyPop'); if (tp) tp.classList.remove('show'); }
+    document.documentElement.dataset.ecran = view.name; // V2 : Pousse ne flotte que dans la notion, la leçon et la révision
     if (!inOrg && window.Org && Org.space() !== 'personal') Org.setSpace('personal');
     paintSpace();
     $$('[data-nav]').forEach((a) => { if (a.dataset.nav === navOf) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -222,7 +226,7 @@
       else if (view.name === 'trophies') renderTrophies();
       else if (view.name === 'courses') renderCourses();
       else if (view.name === 'mesure') MesureUI.render(app, { esc, ic, saved: () => { touch(); save(); }, notions: () => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n)), journal: (o) => { try { Obs.add({ ...o, at: Date.now() }); } catch (e) { /* journal indisponible */ } } });
-      else if (view.name === 'progress') { renderProgress(); { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces) { const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
+      else if (view.name === 'progress') { renderProgress(); if (!V2.on()) { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces && !V2.on()) { const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
       else if (view.name === 'learn') Learn.render(app, view, learnDeps());
       else if (view.name === 'share') Partage.render(app, view.code, shareDeps());
       else if (view.name === 'billing') Billing.render(app, view, { esc, ic, get welcomeDeps() { return welcomeDeps; } }); // lu au clic : welcomeDeps est déclaré plus bas
@@ -332,8 +336,9 @@
   /* AUJOURD'HUI : ce qu'il faut faire maintenant, en un bouton */
   function renderHome() {
     document.documentElement.style.removeProperty('--accent');
-    if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!state.subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
+    if (V2.on()) { V2.jour(app, f); return; }
     app.innerHTML = `<section class="home" data-focus="${f.kind}">${webBand()}${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
     wireWebBand();
   }
@@ -476,7 +481,8 @@
   function renderCourses() {
     document.documentElement.style.removeProperty('--accent');
     const subjects = state.subjects.slice().sort((a, b) => b.updatedAt - a.updatedAt);
-    if (!subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
+    if (V2.on()) { V2.programmes(app); return; }
     const [first, ...rest] = subjects;
     const fs = stats(first.root);
     const next = nextStep(first.root);
@@ -547,7 +553,8 @@
   /* MA PROGRESSION : ce que tu sais vraiment, et ce qui reste à travailler */
   function renderProgress() {
     document.documentElement.style.removeProperty('--accent');
-    if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!state.subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
+    if (V2.on()) { V2.progres(app, { memoire: Spaces.memoryBlock(state), calendrier: heatmap() }); return; }
     const sum = Mastery.summary(state);
     const c = sum.c;
     const lvl = Trophies.levelOf(state.xp), rank = Trophies.RANKS[Trophies.rankOf(lvl.lvl)];
@@ -659,10 +666,10 @@
     const tab = (mode, icon, label) =>
       `<a class="tab" href="${link(s.id, view.nodeId, mode)}" ${view.mode === mode ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`;
     app.innerHTML = `
-      <section class="subject">
+      <section class="subject ${view.nodeId === s.root.id ? 'a-racine' : ''}">
         <aside class="tree-pane" id="treePane" aria-label="Arborescence du sujet">
           <div class="tp-head">
-            <a class="back-link" href="#/cours">${ic('arrow-left')}Mes cours</a>
+            <a class="back-link" href="#/cours">${ic('arrow-left')}${V2.on() ? 'Mon programme' : 'Mes cours'}</a>
             <div class="tp-title">
               <span class="tile" style="--c:${s.color}">${ic(s.icon, true)}</span>
               <div>
@@ -840,6 +847,7 @@
                <button class="btn danger sm" data-act="del-node">${ic('trash')}Supprimer</button>`}
         </footer>
       </article>`;
+    if (V2.on()) V2.fiche($('#paneBody'), s, node, isRoot, notesMode === 'edit');
     autoGrow($('#titleInput'));
     $$('.ex-q, .ex-a').forEach(autoGrow);
     const ni = $('#notesInput');
@@ -1636,7 +1644,7 @@
         </div>
       </div>`;
     if (n && !study.celebrated) {
-      study.celebrated = true; FX.confetti(undefined, undefined, 110); Mascot.react('finished');
+      study.celebrated = true; if (!V2.on()) FX.confetti(undefined, undefined, 110); Mascot.react('finished');
       logSession({ kind: 'review', n, ok }); save();
     }
   }
@@ -1683,7 +1691,8 @@
   let popping = false;
   function celebrate(item) { pops.push(item); if (!popping) nextPop(); }
   function nextPop() {
-    if (document.documentElement.classList.contains('in-onboarding')) { popping = true; setTimeout(nextPop, 1500); return; }
+    // V2 : une récompense n'interrompt ni une leçon ni une révision, elle attend la sortie
+    if (document.documentElement.classList.contains('in-onboarding') || (V2.on() && ['learn', 'study'].includes(view.name))) { popping = true; setTimeout(nextPop, 1500); return; }
     const item = pops.shift();
     if (!item) { popping = false; return; }
     popping = true;
@@ -1708,7 +1717,7 @@
         <span class="tp-txt"><small>Trophée débloqué</small><b>${esc(f.name)}</b><span>${tier < 0 ? esc(f.desc) : Trophies.TIERS[tier].name} · +${xp} XP</span></span></a>`;
     }
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-    if (!state.settings.calm) FX.confetti(innerWidth / 2, 90, item.kind === 'level' || item.kind === 'batch' ? 140 : item.t.tier >= 2 ? 120 : 60);
+    if (!state.settings.calm && !V2.on()) FX.confetti(innerWidth / 2, 90, item.kind === 'level' || item.kind === 'batch' ? 140 : item.t.tier >= 2 ? 120 : 60);
     setTimeout(() => { el.classList.remove('show'); setTimeout(nextPop, 450); }, 3800);
   }
 
@@ -3459,6 +3468,7 @@
   // Arbor 3 : Arbor ne tourne pas autour du PDF. Le bouton permanent mène aux points de départ (sujet, question,
   // objectif, document, conversation) ; l'import d'un document en est un parmi d'autres, dans Explorer.
   $('#importPdfBtn').onclick = () => { location.hash = '#/explorer'; };
+  if (V2.on()) { $('#importPdfBtn span').textContent = 'Nouveau programme'; $('.bottom-nav [data-nav="courses"] span').textContent = 'Programme'; $('.bottom-nav [data-nav="progress"] span').textContent = 'Progrès'; }
   $('#settingsBtn').onclick = settingsModal;
   // Tiroir de l'arbre (mobile) : bouton pour ouvrir, tap à côté pour fermer
   document.addEventListener('click', (e) => {
@@ -3515,8 +3525,9 @@
     Spaces.use({ esc, ic, go,
       creerSujet: (titre, profil) => { const s = makeSubject(titre.slice(0, 120), { icon: 'compass' }); s.profil = profil; s.root.title = titre.slice(0, 120); state.subjects.unshift(s); save(); return { sid: s.id, nid: s.root.id }; },
       talk: (sid, nid) => { const sj = subjectById(sid), f = sj && find(sj.root, nid); if (f) openTalk(sj, f.node); } });
-    const box = document.getElementById('spNav'); if (box) box.innerHTML = Spaces.sideNav('home');
+    const box = document.getElementById('spNav'); if (box && !V2.on()) box.innerHTML = Spaces.sideNav('home');
   }
+  V2.use({ esc, ic, link, find, nextStep, state: () => state });
   route();
   renderFocusUI();
   if (focus.running && focus.mode === 'work') Mascot.setFocus(true);

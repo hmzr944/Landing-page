@@ -48,7 +48,7 @@ Trois faits distincts, lus dans le journal de preuves, et non une note :
 
 | Colonne | Condition réelle |
 |---|---|
-| Comprise | Au moins une réponse juste enregistrée sur la notion |
+| Comprise | Au moins deux réponses justes, sans aide |
 | Appliquée | Au moins un exercice d'application réussi |
 | Retenue | Deux rappels justes à 7 jours d'écart ou plus, sans confusion ouverte (`Mastery.proven`) |
 
