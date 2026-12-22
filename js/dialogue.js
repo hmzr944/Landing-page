@@ -201,6 +201,7 @@
     el.querySelector('.ls-close').onclick = close;
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     start();
+    if (!el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); } // sinon Échap ne ferme pas l'invitation à se connecter
   }
 
   function close() {

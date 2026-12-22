@@ -203,7 +203,11 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2:not(.in-org) #app .zone-notions { gap: 4px 20px !important; margin-top: 12px !important; }
 .v2:not(.in-org) #app .xn { background: none !important; border: 0 !important; border-radius: 4px !important; padding: 4px 0 !important; box-shadow: none !important; color: var(--a-encre) !important; min-height: 32px !important; }
 .v2:not(.in-org) #app .xn[aria-pressed='true'] { background: none !important; text-decoration: underline !important; text-underline-offset: 4px !important; font-weight: 600 !important; }
-.v2:not(.in-org) #app .xpanel { background: var(--a-surface) !important; border: 1px solid var(--a-trait) !important; }
+.v2:not(.in-org) #app .xpanel { background: var(--a-surface) !important; border: 1px solid var(--a-trait) !important; position: sticky !important; }
+.v2:not(.in-org) #app .xpanel .icon-btn { position: absolute !important; inset: 8px 8px auto auto !important; }
+.v2:not(.in-org) #app .cp-res { padding-left: 0 !important; }
+.v2:not(.in-org) #app .cp-res::before { content: none !important; }
+.v2:not(.in-org) .lcp-seed { display: none !important; }
 
 /* ---------- Arbre de savoir ---------- */
 .v2:not(.in-org) #app .kt-card { background: var(--a-surface) !important; border: 1px solid var(--a-trait) !important; border-radius: var(--a-r3) !important; color: var(--a-encre) !important; box-shadow: none !important; }
@@ -220,6 +224,41 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2:not(.in-org) #app .kt-legend i { box-shadow: none !important; }
 .v2:not(.in-org) #app .kt-keys .t3-k { background: none !important; border: 1px solid var(--a-trait-fort) !important; border-radius: var(--a-r1) !important; box-shadow: none !important; color: var(--a-encre) !important; }
 .v2:not(.in-org) #app .kt-keys .t3-k[aria-pressed='true'] { background: var(--a-encre) !important; color: var(--a-fond) !important; }
+
+/* ---------- Leçon courte (js/lesson.js) ---------- */
+.v2:not(.in-org) .lesson { background: var(--a-fond) !important; --lc: var(--a-foret) !important; }
+.v2:not(.in-org) .ls-bar { height: 6px !important; border-radius: 3px !important; background: var(--a-creux) !important; }
+.v2:not(.in-org) .ls-bar span { background: var(--a-foret) !important; }
+.v2:not(.in-org) .ls-xp { color: var(--a-encre-3) !important; font-weight: 500 !important; }
+.v2:not(.in-org) .ls-xp i { display: none !important; }
+.v2:not(.in-org) .ls-orb { display: none !important; }
+.v2:not(.in-org) .ls-step { color: var(--a-encre-3) !important; font-weight: 450 !important; font-size: .875rem !important; }
+.v2:not(.in-org) .lesson .btn::before, .v2:not(.in-org) .lesson .btn::after { content: none !important; }
+.v2:not(.in-org) .ls-kicker { color: var(--a-encre-3) !important; font-weight: 450 !important; font-size: .875rem !important; text-transform: none !important; letter-spacing: 0 !important; }
+.v2:not(.in-org) .ls-card.intro, .v2:not(.in-org) .ls-card.end { align-items: flex-start !important; text-align: left !important; }
+.v2:not(.in-org) .ls-card h2 { letter-spacing: -.012em !important; font-weight: 650 !important; }
+.v2:not(.in-org) .ls-meta { justify-content: flex-start !important; gap: 24px !important; }
+.v2:not(.in-org) .ls-meta > * { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; flex-direction: row !important; align-items: baseline !important; gap: 6px !important; color: var(--a-encre-2) !important; }
+.v2:not(.in-org) .ls-quote { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; font-size: 1.1875rem !important; line-height: 1.6 !important; }
+.v2:not(.in-org) .ls-idea { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.v2:not(.in-org) .ls-opt { background: var(--a-surface) !important; border: 1px solid var(--a-trait-fort) !important; border-radius: var(--a-r1) !important; box-shadow: none !important; color: var(--a-encre) !important; }
+.v2:not(.in-org) .ls-opt.on { border-color: var(--a-foret) !important; outline: 1px solid var(--a-foret) !important; background: var(--a-surface) !important; box-shadow: none !important; }
+.v2:not(.in-org) .ls-opt.right { background: var(--a-lichen) !important; border-color: var(--a-foret) !important; color: var(--a-lichen-encre) !important; box-shadow: none !important; }
+.v2:not(.in-org) .ls-opt.wrong { background: var(--a-surface) !important; border-color: var(--a-brique) !important; color: var(--a-brique) !important; box-shadow: none !important; animation: none !important; }
+.v2:not(.in-org) .ls-feedback { background: none !important; border: 0 !important; border-top: 1px solid var(--a-trait) !important; border-radius: 0 !important; box-shadow: none !important; padding: 16px 0 0 !important; color: var(--a-encre) !important; }
+.v2:not(.in-org) .ls-fb-ic { display: none !important; }
+.v2:not(.in-org) .lesson .ls-foot .btn { background: var(--a-foret) !important; color: var(--a-sur-foret) !important; border: 0 !important; border-radius: var(--a-r1) !important; box-shadow: none !important; height: 52px !important; font: 600 1rem/1.2 var(--font) !important; text-shadow: none !important; }
+.v2:not(.in-org) .lesson .ls-foot .btn.ghost { background: none !important; color: var(--a-encre) !important; border: 1px solid var(--a-trait-fort) !important; }
+.v2:not(.in-org) .lesson .ls-foot .btn:active { transform: scale(.98) !important; box-shadow: none !important; }
+
+/* ---------- Dialogue avec Pousse ---------- */
+.v2:not(.in-org) .dlg { background: var(--a-fond) !important; }
+.v2:not(.in-org) .dlg .dlg-login, .v2:not(.in-org) .dlg .auth-card, .v2:not(.in-org) .dlg .card { background: none !important; border: 0 !important; box-shadow: none !important; }
+.v2:not(.in-org) .dlg .dlg-form, .v2:not(.in-org) .dlg .dlg-foot, .v2:not(.in-org) .dlg .dlg-in { background: var(--a-fond) !important; box-shadow: none !important; }
+
+/* ---------- Extraits, réponses et citations : un fond, pas de barre à gauche ---------- */
+.v2:not(.in-org) #app :is(.kps-back li, .course-keys, .ls-quote, .dlg-passage, .learn-quote, .exercise-q, .cp-item blockquote, .lcp-ai blockquote), .v2:not(.in-org) .learn-cp blockquote, .v2:not(.in-org) .dlg .dlg-passage { border: 0 !important; border-radius: var(--a-r1) !important; background: var(--a-creux) !important; color: var(--a-encre) !important; padding: 12px 16px !important; }
+.v2:not(.in-org) #app :is(.your-answer) { background: none !important; border: 0 !important; padding: 0 !important; }
 
 /* ---------- Méthode, trophées, abonnement ---------- */
 .v2:not(.in-org) #app .m-shape, .v2:not(.in-org) #app .lvl-orb { display: none !important; }
@@ -245,7 +284,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2:not(.in-org) #app .ranks :is(li.past, li.now) .rk-dot { background: var(--a-foret) !important; color: var(--a-sur-foret) !important; box-shadow: none !important; transform: none !important; animation: none !important; }
 .v2:not(.in-org) #app .ranks li::after { background: var(--a-trait) !important; height: 1px !important; }
 .v2:not(.in-org) #app .ranks li.past::after { background: var(--a-foret) !important; }
-.v2:not(.in-org) #app .bill-kicker { display: none !important; }
+.v2:not(.in-org) #app .bill-kicker { font-size: .875rem !important; font-weight: 450 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--a-encre-3) !important; }
 .v2:not(.in-org) #app .bill-now, .v2:not(.in-org) #app .bill-now:only-child { background: none !important; border: 0 !important; padding: 0 !important; }
 .v2:not(.in-org) #app .bill-best { background: none !important; color: var(--a-foret) !important; position: static !important; padding: 0 !important; font-weight: 600 !important; box-shadow: none !important; }
 .v2:not(.in-org) #app .note-soft, .v2:not(.in-org) #app .d2-empty { background: none !important; border: 0 !important; padding: 0 !important; }
@@ -372,7 +411,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
   .v2:not(.in-org) #app .btn.big { width: 100% !important; }
   .v2:not(.in-org) #app .grades { grid-template-columns: 1fr 1fr !important; }
 }
-@media (prefers-reduced-motion: reduce) {  .v2:not(.in-org) .tree-pane { transition: none !important; } .v2:not(.in-org) .btn, .v2:not(.in-org) .icon-btn, .v2:not(.in-org) .learn-choice, .v2:not(.in-org) .grade { transition: background-color 140ms ease, border-color 140ms ease !important; } .v2:not(.in-org) .btn:active, .v2:not(.in-org) .icon-btn:active, .v2:not(.in-org) .learn-choice:active, .v2:not(.in-org) .grade:active { transform: none !important; }  }
+@media (prefers-reduced-motion: reduce) {  .v2:not(.in-org) .tree-pane, .v2:not(.in-org) .tree-pane.open, .v2:not(.in-org) .a-racine .tree-pane.open { transition: none !important; } .v2:not(.in-org) .btn, .v2:not(.in-org) .icon-btn, .v2:not(.in-org) .learn-choice, .v2:not(.in-org) .grade { transition: background-color 140ms ease, border-color 140ms ease !important; } .v2:not(.in-org) .btn:active, .v2:not(.in-org) .icon-btn:active, .v2:not(.in-org) .learn-choice:active, .v2:not(.in-org) .grade:active { transform: none !important; }  }
 
 }
 
@@ -440,6 +479,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2 .a-portes { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
 .v2 .a-portes button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .v2 .a-portes i { font-size: 1.125rem; }
+.v2 .a-portes i::before { display: inline-block; }
 .v2 .a-bas { color: var(--a-encre-3); font-size: .9375rem; }
 .v2 .a-vide .empty-state { display: block; text-align: left; max-width: 640px; margin: 8vh auto 0; padding: 0; background: none; border: 0; box-shadow: none; }
 .v2 .a-vide h1 { font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem); line-height: 1.08; font-weight: 680; margin: 0; }
@@ -463,6 +503,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2 #app .a-chap li .sub-card { padding: 10px 0; border-bottom: 1px solid var(--a-trait); }
 .v2 #app .a-chap small { flex: none; font-size: .875rem; }
 .v2 #app .a-chap small.k-rep { color: var(--a-brique); }
+.v2 .xmap.has-sel .xn:not([aria-pressed='true']):not([data-rel]) { opacity: .6; }
 .v2 .a-pli { border-top: 1px solid var(--a-trait); padding-top: 4px; }
 .v2 .a-pli > summary { cursor: pointer; padding: 10px 0; font-weight: 600; list-style-position: outside; margin-left: 18px; }
 .v2 .a-pli > summary::marker { color: var(--a-encre-3); }
@@ -485,6 +526,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 .v2 #app .a-lecon .ls-dot { display: block; width: 100%; height: 4px; border-radius: 2px; margin: 0 0 8px; background: var(--a-trait); border: 0; box-shadow: none; overflow: hidden; }
 .v2 #app .a-lecon .ls-dot::before { content: ''; display: block; width: 100%; height: 100%; background: var(--a-foret); transform: scaleX(0); transform-origin: 0 50%; }
 .v2 #app .a-lecon :is(.done, .now) .ls-dot::before { transform: none; }
+.v2 .al-n { color: var(--a-encre-3); font-size: .875rem; margin: 16px 0 0; }
 .v2 .learn-details { margin-top: 48px; color: var(--a-encre-2); font-size: .9375rem; }
 @media (prefers-reduced-motion: no-preference) {
   .v2:not(.calm) .learn:has(.mo-step) .now .ls-dot::before { animation: a-avance 240ms var(--a-sortie) backwards; }
@@ -562,6 +604,9 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
 @media (max-width: 899px) { .v2 :is(.a-deux, .a-memoire) { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
 @media (max-width: 699px) {
   .v2 .a-jour { gap: 36px; }
+  .v2 .a-demande > div:first-of-type { flex-wrap: wrap; }
+  .v2 .a-demande .input { flex-basis: 100%; }
+  .v2 .a-demande .btn { width: 100%; }
   .v2 .a-action { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; margin-inline: -8px; }
   .v2 .a-action-t > p { margin: 12px 0 20px; }
   .v2 .a-action figure { width: auto; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }

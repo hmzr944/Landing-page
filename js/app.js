@@ -839,7 +839,7 @@
 
         <footer class="fiche-foot">
           ${isRoot
-            ? `<button class="btn ghost sm" data-act="edit-subject" data-id="${s.id}">${ic('pencil-simple')}Modifier le sujet</button>
+            ? `<button class="btn ghost sm" data-act="edit-subject" data-id="${s.id}">${ic('pencil-simple')}${V2.on() ? 'Modifier le programme' : 'Modifier le sujet'}</button>
                ${window.Partage ? `<button class="btn ghost sm" data-act="share-subject">${ic('share-network')}Partager</button>` : ''}
                <button class="btn ghost sm" data-act="export-subject">${ic('download-simple')}Exporter</button>`
             : `<button class="btn ghost sm" data-act="move" data-dir="-1">${ic('arrow-up')}Monter</button>
@@ -2667,7 +2667,7 @@
   function newSubjectModal() {
     const sel = { color: PALETTE[state.subjects.length % PALETTE.length], icon: ICONS[state.subjects.length % ICONS.length] };
     openModal(`
-      <h2 id="modalTitle">Nouveau sujet</h2>
+      <h2 id="modalTitle">${V2.on() ? 'Nouveau programme' : 'Nouveau sujet'}</h2>
       <form id="nsForm" class="form">
         <div class="field">
           <label for="nsTitle">Titre</label>
@@ -2680,7 +2680,7 @@
           <p class="hint">Une ligne par partie. Indente une ligne pour en faire une sous-partie.</p>
           <label class="check"><input type="checkbox" id="nsProgram" /> C’est un programme d’examen : faire de chaque partie un module à suivre en 5 étapes</label>
         </div>
-        <div class="row-btns end"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">${ic('plus')}Créer le sujet</button></div>
+        <div class="row-btns end"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">${ic('plus')}${V2.on() ? 'Créer le programme' : 'Créer le sujet'}</button></div>
       </form>`, (el) => {
       bindPickers(el, sel);
       $('[data-close]', el).onclick = closeModal;
@@ -2697,7 +2697,7 @@
         state.subjects.push(s);
         save();
         closeModal();
-        FX.toast('Sujet créé', 'success');
+        FX.toast(V2.on() ? 'Programme créé' : 'Sujet créé', 'success');
         Mascot.react('created');
         mapMode = 'zones'; Explore.reset();
         go(link(s.id, s.root.id, s.root.children.filter((c) => c.children.length).length >= 2 ? 'carte' : 'fiche'));
@@ -2709,7 +2709,7 @@
     const s = subjectById(id);
     const sel = { color: s.color, icon: s.icon };
     openModal(`
-      <h2 id="modalTitle">Modifier le sujet</h2>
+      <h2 id="modalTitle">${V2.on() ? 'Modifier le programme' : 'Modifier le sujet'}</h2>
       <form id="esForm" class="form">
         <div class="field">
           <label for="esTitle">Titre</label>

@@ -108,7 +108,8 @@
         <button type="button" class="btn sm ghost" data-learn-tool="focus" aria-pressed="${focusOn()}">${d.ic(focusOn() ? 'corners-in' : 'corners-out')}${focusOn() ? 'Quitter le plein écran' : 'Plein écran'}</button>`;
     if (window.V2 && V2.on()) return `<header class="learn-rail a-lecon">
       <div class="al-t"><a class="icon-btn" href="${d.back(S.view)}" aria-label="Quitter la leçon">${d.ic('x')}</a><h1 class="learn-title">${d.esc(f.meta.notion)}</h1><div class="learn-tools">${outils}</div></div>
-      <ol class="learn-steps">${ETAPES.map(([k, l], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}" ${i === idx ? 'aria-current="step"' : ''}><span class="ls-dot" aria-hidden="true"></span><span class="ls-l">${l}</span></li>`).join('')}</ol></header>`;
+      <ol class="learn-steps">${ETAPES.map(([k, l], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}" ${i === idx ? 'aria-current="step"' : ''}><span class="ls-dot" aria-hidden="true"></span><span class="ls-l">${l}</span></li>`).join('')}</ol>
+      ${S.demo ? '<p class="al-n">Fiche d’essai. Rien n’est enregistré.</p>' : ''}</header>`;
     return `<aside class="learn-rail">
       <p class="learn-eyebrow">${S.demo ? 'Démonstration' : 'Apprendre'}</p>
       <h1 class="learn-title">${d.esc(f.meta.notion)}</h1>

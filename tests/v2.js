@@ -1,0 +1,147 @@
+/* Arbor V2 : trois espaces, une action, trois faits distincts, leçon, téléphone, accessibilité, retour à l'interface précédente.
+   Lancer depuis la racine du dépôt :  node tests/v2.js   (Playwright requis). */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
+});
+let failed = 0;
+const check = (n, ok, x = '') => { console.log(`${ok ? '✓' : '✗'} ${n}${!ok && x !== '' ? ' : ' + x : ''}`); if (!ok) failed++; };
+
+/* Données d'essai : une notion prouvée, une appliquée sans rappel espacé, une due, une seulement lue, deux jamais ouvertes */
+const J = 864e5, now = Date.now(), jour = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let k = 0;
+const n = (title, x = {}) => ({ id: `n${String(++k).padStart(10, '0')}`, title, notes: `${title} : une notion du cours.`, explain: '', keyPoints: [`${title} : l’idée`], exercises: [], srs: null, status: 'todo', collapsed: false, children: [], ...x });
+const srs = (s, last, due) => ({ s, d: 5, last: now - last * J, due: now + due * J, reps: 4, lapses: 0, lastG: 3 });
+const prouvee = n('Membrane', { srs: srs(40, 3, 30), ev: { n: 6, ok: 6, recall: [jour(now - 30 * J), jour(now - 9 * J)], app: [jour(now - 9 * J)], app4: [], tr: [jour(now - 8 * J)], tr4: [], mis: [], lastOkAt: now - 3 * J } });
+const appliquee = n('Mitochondrie', { srs: srs(9, 2, 6), ev: { n: 3, ok: 3, recall: [jour(now - 2 * J)], app: [jour(now - 2 * J)], app4: [], tr: [], tr4: [], mis: [], lastOkAt: now - 2 * J } });
+const due = n('Fermentation', { srs: srs(4, 6, -2) });
+const lue = n('ATP', { lessonDone: true });
+const root = n('Biologie', { notes: '', keyPoints: [], children: [n('Cellule', { notes: '', keyPoints: [], children: [prouvee, appliquee, due] }), n('Énergie', { notes: '', keyPoints: [], children: [lue, n('Mitose'), n('Méiose')] })] });
+const etat = (subjects, theme = 'light') => JSON.stringify({ subjects, settings: { theme, mascot: true }, stats: { days: {}, calib: {} }, trophies: {}, xp: 0, profile: { done: true, how: 'skip', at: 1 } });
+const SUJET = { id: 'subjbio0001', title: 'Biologie', color: '#0E8F68', icon: 'plant', createdAt: 1, updatedAt: now, root };
+const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/pratiquer', '#/connaissance', '#/compagnon', '#/methode', '#/mesure', '#/trophees', '#/abonnement', '#/reviser', '#/apprendre/demo', `#/s/subjbio0001/${root.id}/fiche`, `#/s/subjbio0001/${due.id}/fiche`, `#/s/subjbio0001/${root.id}/carte`, `#/s/subjbio0001/${root.id}/revision`];
+
+(async () => {
+  await new Promise((r) => server.listen(0, r));
+  const URL0 = `http://localhost:${server.address().port}/index.html`;
+  const browser = await chromium.launch();
+  const erreurs = [], dehors = new Set();
+  async function ouvrir({ w = 1440, h = 900, theme = 'light', subjects = [SUJET], q = '', motion = 'reduce' } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900, serviceWorkers: 'block', reducedMotion: motion });
+    await ctx.addInitScript((d) => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('arbor:v1', d); localStorage.setItem('arbor:welcome', '{"how":"t"}'); localStorage.setItem('arbor:intro', '1'); }, etat(subjects, theme));
+    await ctx.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    const page = await ctx.newPage(); page.setDefaultTimeout(5000);
+    page.on('pageerror', (e) => erreurs.push(`${w} ${page.url().split('#')[1]} ${e.message}`));
+    page.on('request', (r) => { const u = new URL(r.url()); if (!/localhost|supabase\.co/.test(u.host) && u.protocol !== 'data:' && u.protocol !== 'blob:') dehors.add(u.host); });
+    await page.goto(URL0 + q); await page.waitForTimeout(400);
+    return { ctx, page, aller: async (r) => { await page.evaluate((x) => { location.hash = x; }, r); await page.waitForTimeout(220); } };
+  }
+
+  await Promise.all([
+    (async () => { // Ordinateur
+      const { ctx, page, aller } = await ouvrir();
+      check('V01 la V2 est active par défaut et n’appelle aucun serveur de polices', await page.evaluate(() => document.documentElement.classList.contains('v2')) && ![...dehors].some((h) => /fontshare|googleapis|gstatic/.test(h)), [...dehors].join(' '));
+      check('V02 la police embarquée est chargée', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px "Schibsted Grotesk"') && getComputedStyle(document.body).fontFamily.includes('Schibsted'); }));
+      const nav = await page.locator('#spNav .a-nav a > span').allTextContents();
+      check('V03 trois espaces, puis la recherche', nav.join('|') === 'Aujourd’hui|Mon programme|Mes progrès|Chercher dans mes cours', nav.join('|'));
+      check('V04 Aujourd’hui : une seule action principale, tirée de ce qui est dû', await page.locator('.a-action .btn:not(.ghost)').count() === 1 && /1 révision/.test(await page.textContent('.a-action h1')) && /Fermentation/.test(await page.textContent('.a-action')), await page.textContent('.a-action'));
+      const traits = await page.locator('.a-action .a-cernes path').count();
+      check('V05 les cernes viennent des données : un par notion', traits === 6, String(traits));
+      await page.click('.a-action .btn:not(.ghost)'); await page.waitForTimeout(250);
+      check('V06 l’action lance vraiment la révision', /#\/reviser/.test(page.url()) && await page.locator('.study-card').count() === 1);
+      await aller('#/cours');
+      check('V07 Mon programme : la liste mène au programme', await page.locator('.a-programmes li').count() === 1);
+      await page.click('.a-programmes h2 a'); await page.waitForTimeout(250);
+      const som = await page.locator('.a-chap li .sub-card').allTextContents();
+      check('V08 sommaire : chaque notion et son état en un mot', som.length === 6 && /Membrane.*Retenue/.test(som[0].replace(/\s+/g, ' ')) && /À découvrir/.test(som[4]), som.join(' | ').replace(/\s+/g, ' '));
+      await aller('#/progression');
+      const nb = async (f) => (await page.textContent(`[data-fait="${f}"] dd b`)).trim();
+      check('V09 trois faits distincts : comprises 2, appliquées 2, retenue 1', await nb('comprise') === '2' && await nb('appliquee') === '2' && await nb('retenue') === '1', `${await nb('comprise')} ${await nb('appliquee')} ${await nb('retenue')}`);
+      const ligne = await page.evaluate(() => [...document.querySelectorAll('.a-tab tbody tr')].filter((r) => /ATP/.test(r.textContent)).map((r) => r.querySelectorAll('td.oui').length)[0]);
+      check('V10 une leçon seulement terminée ne compte pour aucun des trois faits', ligne === 0, String(ligne));
+      const liens = new Set();
+      for (const r of ['#/', '#/cours', '#/progression', '#/pratiquer', '#/explorer']) { await aller(r); (await page.locator('a[href^="#/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).forEach((x) => liens.add(x)); }
+      const perdus = ['#/explorer', '#/studio', '#/pratiquer', '#/connaissance', '#/compagnon', '#/methode', '#/mesure', '#/trophees'].filter((r) => ![...liens].some((l) => l.startsWith(r)));
+      check('V11 aucun ancien espace n’est orphelin : chacun a un lien', !perdus.length, perdus.join(' '));
+      await aller('#/'); await page.keyboard.press('Tab');
+      const f = await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return `${c.outlineStyle} ${c.outlineWidth}`; });
+      check('V12 le focus au clavier se voit', f === 'solid 2px', f);
+      await ctx.close();
+    })(),
+    (async () => { // Leçon
+      const { ctx, page, aller } = await ouvrir({ w: 390, h: 844 });
+      await aller('#/apprendre/demo');
+      check('V13 leçon sur téléphone : rien d’autre à l’écran, la croix ramène', !(await page.isVisible('.bottom-nav')) && !(await page.isVisible('.topbar')) && await page.isVisible('.al-t a'));
+      check('V14 la démonstration dit qu’elle n’enregistre rien', /Rien n’est enregistré/.test(await page.textContent('.al-n')));
+      await page.getByRole('button', { name: 'Je découvre' }).click(); await page.waitForTimeout(150);
+      const lire = () => page.textContent('.vis-levier figcaption');
+      const a = await lire(); await page.locator('#visL').evaluate((r) => { r.value = 100; r.dispatchEvent(new Event('input')); }); const b = await lire();
+      check('V15 visuel du levier : la relation est juste (40 cm : 20 kg ; au milieu : aucun gain)', /20 kg/.test(a) && /autant/.test(b), `${a} / ${b}`);
+      await page.locator('.learn-stage .btn').last().click(); await page.waitForTimeout(150);
+      check('V16 l’exemple résolu se lit en étapes', await page.locator('ol.a-etapes li').count() === 4);
+      await page.locator('.learn-stage .btn').last().click(); await page.waitForTimeout(150);
+      await page.locator('.learn-choice').first().click(); await page.waitForTimeout(150);
+      check('V17 une réponse reçoit une explication, puis la suite', await page.locator('.learn-fb').count() === 1 && await page.locator('.learn-fb .btn').isVisible());
+      await page.click('.al-t a'); await page.waitForTimeout(250);
+      check('V18 en quittant la leçon, la navigation revient', await page.isVisible('.bottom-nav'));
+      const onglets = await page.locator('.bottom-nav > :is(a, button):visible span').allTextContents();
+      check('V19 téléphone : quatre entrées', onglets.join('|') === 'Aujourd’hui|Programme|Progrès|Plus', onglets.join('|'));
+      await page.click('#bnMore'); await page.waitForTimeout(150);
+      check('V20 « Plus » donne les autres espaces', await page.locator('#mGrid a').count() === 5);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+      await aller(`#/s/subjbio0001/${due.id}/fiche`); await page.click('#toggleTree'); await page.waitForTimeout(100);
+      const t = await page.locator('#treePane').boundingBox();
+      check('V21 le plan du programme s’ouvre en tiroir, sur toute la hauteur', t && t.x === 0 && t.y === 0 && t.height === 844, JSON.stringify(t));
+      await ctx.close();
+    })(),
+    ...[[1440, 900, 'light'], [1280, 800, 'dark'], [768, 1024, 'light'], [390, 844, 'dark'], [375, 812, 'light']].map(async ([w, h, theme]) => { // Toutes les routes
+      const { ctx, page, aller } = await ouvrir({ w, h, theme }); const large = [], petits = [], pales = [];
+      for (const r of ROUTES) {
+        await aller(r);
+        const o = await page.evaluate((tel) => {
+          const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          const rgb = (s) => { const m = s.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+          const fond = (e) => { for (; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.backgroundImage !== 'none') return null; const c = rgb(s.backgroundColor); if (!c) return null; if (c[3] === 1) return c; if (c[3] > 0) return null; } return null; };
+          const pales = new Set();
+          for (const e of document.querySelectorAll('#app *, .topbar *, .bottom-nav *')) {
+            if (![...e.childNodes].some((x) => x.nodeType === 3 && x.data.trim()) || e.closest('svg, .sr-only, .medal, [disabled], .off, .kt-card canvas')) continue;
+            const b = e.getBoundingClientRect(), s = getComputedStyle(e); if (!b.width || b.width < 2 || s.visibility === 'hidden' || +s.opacity < 1) continue;
+            const c = rgb(s.color), f = fond(e); if (!c || !f || c[3] < 1) continue;
+            const [x, y] = [lum(c), lum(f)].sort((p, q) => q - p), k2 = (x + 0.05) / (y + 0.05), gros = parseFloat(s.fontSize) >= 24;
+            if (k2 < (gros ? 3 : 4.5)) pales.add(`${e.tagName}.${String(e.className).slice(0, 24)} ${k2.toFixed(2)}`);
+          }
+          const champs = !tel ? [] : [...document.querySelectorAll('#app :is(input, select, textarea)')].filter((e) => e.offsetWidth && !/checkbox|radio|range|file|color/.test(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.id || e.className);
+          return { d: document.documentElement.scrollWidth - innerWidth, champs, pales: [...pales] };
+        }, w < 900);
+        if (o.d > 1) large.push(`${r} +${o.d}`); o.champs.forEach((c) => petits.push(`${r} ${c}`)); o.pales.forEach((c) => pales.push(`${r} ${c}`));
+      }
+      check(`V22 ${w} ${theme} : aucun débordement horizontal sur ${ROUTES.length} écrans`, !large.length, large.join(' ; '));
+      if (w < 900) check(`V23 ${w} : champs d’au moins 16 px (pas de zoom automatique sur iPhone)`, !petits.length, petits.join(' ; '));
+      check(`V24 ${w} ${theme} : textes lisibles (contraste 4,5, ou 3 pour les grands titres)`, !pales.length, [...new Set(pales)].slice(0, 12).join(' ; '));
+      await ctx.close();
+    }),
+    (async () => { // Premier jour, mouvement réduit, retour à l'interface précédente
+      const vide = await ouvrir({ subjects: [] });
+      check('V25 sans programme : une question, un champ, pas de tableau vide', /Que veux-tu apprendre/.test(await vide.page.textContent('.a-vide h1')) && await vide.page.locator('.a-vide input').count() === 1 && await vide.page.locator('.a-cernes').count() === 0);
+      await vide.ctx.close();
+      const calme = await ouvrir();
+      const m = await calme.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().duration > 1).map((a) => a.animationName || a.transitionProperty));
+      check('V26 mouvement réduit : rien ne bouge à l’arrivée', !m.length, m.join(' '));
+      await calme.ctx.close();
+      const old = await ouvrir({ q: '?flags=-v2' });
+      check('V27 ?flags=-v2 rend l’interface précédente', await old.page.evaluate(() => !document.documentElement.classList.contains('v2') && document.querySelectorAll('#spNav .sp-nav a').length >= 8 && !document.querySelector('.a-jour')));
+      await old.ctx.close();
+    })(),
+  ]).catch((e) => check('déroulement', false, e.message.split('\n')[0]));
+  check('V28 aucune erreur JavaScript', !erreurs.length, erreurs.slice(0, 6).join(' | '));
+  await browser.close(); server.close();
+  console.log(failed ? `\n${failed} test(s) en échec` : '\nTout est bon');
+  process.exit(failed ? 1 : 0);
+})();
