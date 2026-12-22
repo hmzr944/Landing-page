@@ -1,0 +1,77 @@
+# Arbor V2 : architecture de l'expérience
+
+## Trois espaces
+
+| Espace | Question | Contenu |
+|---|---|---|
+| **Aujourd'hui** `#/` | Que faire maintenant ? | Une action, ce qui vient ensuite, commencer un sujet |
+| **Mon programme** `#/cours` | Qu'est-ce que j'apprends ? | Les programmes, leurs chapitres et notions, la leçon, Pousse |
+| **Mes progrès** `#/progression` | Qu'est-ce que je sais ? | Ce qui est compris, appliqué, retenu ; ce qui faiblit ; l'activité, à part |
+
+Sur ordinateur, la barre latérale liste aussi les programmes. Sur téléphone : les trois espaces et « Plus ».
+
+## Où sont passés les huit anciens espaces
+
+| Ancien | Nouvel accès | Route |
+|---|---|---|
+| Mon espace | Aujourd'hui | `#/` |
+| Explorer | « Nouveau programme », et le champ d'Aujourd'hui | `#/explorer` |
+| Mon apprentissage | Mon programme | `#/cours` |
+| Studio pédagogique | Mon programme, « Construire un parcours » | `#/studio` |
+| Pratiquer | Aujourd'hui, « S'entraîner librement » | `#/pratiquer` |
+| Ma connaissance | Mes progrès, « Voir l'arbre » | `#/connaissance` |
+| Compagnon Arbor | « Chercher dans mes cours », Ctrl ou ⌘ + K | `#/compagnon` |
+| Progression | Mes progrès | `#/progression` |
+
+Les adresses et les raccourcis Ctrl ou ⌘ + 1 à 8 ne changent pas.
+
+## Aujourd'hui
+
+L'ordre de priorité existant (`homeFocus()`) est conservé : révisions dues, difficulté durable, leçon suivante, session, reprise, exploration.
+Il s'écrit maintenant en une phrase, avec les notions concernées, la durée estimée et un bouton. Viennent ensuite trois suites au plus, en
+liste, puis le champ « Apprendre autre chose ».
+
+## Programme et notion
+
+Un programme s'ouvre sur son **sommaire** : chapitres, notions et leur état en toutes lettres. Une notion s'ouvre sur la prochaine étape et ce
+qu'il faut retenir. Les notes, exercices et réglages suivent.
+
+Pousse est proposé dans la notion et commence par expliquer. Se faire interroger reste un choix, jamais le passage obligé.
+
+## La leçon
+
+Une colonne de lecture, une barre d'avancement avec le nom de l'étape, un bouton. Les indicateurs internes sont repliés sous « Détails du parcours ».
+
+## Compris, appliqué, retenu
+
+Trois faits distincts, lus dans le journal de preuves, et non une note :
+
+| Colonne | Condition réelle |
+|---|---|
+| Comprise | Au moins une réponse juste enregistrée sur la notion |
+| Appliquée | Au moins un exercice d'application réussi |
+| Retenue | Deux rappels justes à 7 jours d'écart ou plus, sans confusion ouverte (`Mastery.proven`) |
+
+Finir une leçon ne coche rien. La série, l'XP et les trophées sont regroupés sous « Activité », avec la mention que ce n'est pas de la maîtrise.
+
+## Décisions sur les idées de fonctionnalités
+
+| Idée | Existe ? | Décision |
+|---|---|---|
+| Knowledge Engine | Oui (arbre, FSRS, preuves) | Garder |
+| Prerequisite Detector | En partie (ordre du cours) | Garder ; graphe réel : plus tard, les données manquent |
+| Lesson Engine | Oui | Améliorer maintenant |
+| Pousse contextuel | Oui | Améliorer maintenant |
+| Memory Engine | Oui | Garder |
+| Memory Radar | En partie (prévisions, courbe) | Intégré à Mes progrès |
+| Scenario Engine | Oui (mise en situation) | Garder |
+| Confidence Check | Oui (révision) | Garder |
+| Blind Spot Radar | En partie (fausses certitudes) | Dit dans « À reprendre » |
+| Adaptive Difficulty | Oui (niveau, étayage) | Garder |
+| Teach Back | Oui (« Enseigne-moi ») | Garder, mieux nommé |
+| Exam Mode | Non (date d'examen seulement) | Plus tard : il faut assez de questions vérifiées |
+| Course Health Check | Non | Plus tard |
+| Source Integrity | Oui (sources, contrôle des fiches) | Garder |
+| Learning Recovery | Oui (reprise, remèdes) | Garder |
+
+Aucune fonctionnalité pédagogique nouvelle dans cette refonte.
