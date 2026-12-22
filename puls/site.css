@@ -1,8 +1,8 @@
 /* =========================================================
    PULS : site public
-   Mêmes codes que l'application (ivoire, crème, bordeaux, charbon, gris chauds ;
-   Geist et Geist Mono, comme l application), mise en page éditoriale.
-   Rayons : cadres 22px, champs 12px, boutons en pilule.
+   Mêmes jetons que l'application (tokens.css : neutres chauds, noir pour agir,
+   accents désaturés pour signaler ; Geist et Geist Mono), mise en page éditoriale.
+   Rayons : cadres 12 px, boutons et champs 6 px, puces en pilule.
    ========================================================= */
 
 :root {
