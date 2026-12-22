@@ -6,6 +6,7 @@
    - Titre de l'écran : entrée à la première visite seulement ; rien en mouvement réduit.
    Le serveur est simulé (route Playwright) : aucun appel réel, aucune donnée envoyée.
    Lancer depuis la racine du dépôt :  node tests/app-fonction.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');

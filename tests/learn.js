@@ -107,7 +107,7 @@ function etat(fiche) {
       // 9 décembre 2026 (docs/arbor-web-relie-au-site.md) : dans le navigateur, la barre est la pastille du site, en haut ;
       // la barre latérale en verre reste celle de l'application installée.
       const box = await page.evaluate(() => { const t = document.querySelector('.topbar').getBoundingClientRect(); return { w: t.width, h: t.height, top: t.top }; });
-      check(`L10 ${tag} Arbor Web sur ordinateur : la barre du haut du site, en pastille (relié au site, décembre 2026)`, box.w >= 800 && box.h <= 70 && box.top <= 20, JSON.stringify(box));
+      check(`L10 ${tag} Arbor Web sur ordinateur : la barre latérale V2, sur toute la hauteur (la pastille d’avant : tests/web-site-shell.js)`, box.w === 256 && box.h >= 880 && box.top === 0, JSON.stringify(box));
     }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`L11 ${tag} aucun défilement horizontal`, over <= 0, String(over));

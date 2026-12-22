@@ -5,6 +5,7 @@
      numérotées tirées des cours, et (avec un compte) une réponse fondée sur ces seuls passages.
    - Page Compagnon : promesse claire et sources numérotées. Aucune erreur JavaScript, aucun débordement sur téléphone.
    Lancer depuis la racine du dépôt :  node tests/web-lot1.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');

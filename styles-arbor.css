@@ -412,6 +412,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0F14
   .v2:not(.in-org) #app .grades { grid-template-columns: 1fr 1fr !important; }
 }
 @media (prefers-reduced-motion: reduce) {  .v2:not(.in-org) .tree-pane, .v2:not(.in-org) .tree-pane.open, .v2:not(.in-org) .a-racine .tree-pane.open { transition: none !important; } .v2:not(.in-org) .btn, .v2:not(.in-org) .icon-btn, .v2:not(.in-org) .learn-choice, .v2:not(.in-org) .grade { transition: background-color 140ms ease, border-color 140ms ease !important; } .v2:not(.in-org) .btn:active, .v2:not(.in-org) .icon-btn:active, .v2:not(.in-org) .learn-choice:active, .v2:not(.in-org) .grade:active { transform: none !important; }  }
+.v2:not(.in-org) .wel-hero h1 { font-size: clamp(2.05rem, 9.2vw, 2.9rem) !important; }
 
 }
 

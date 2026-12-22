@@ -95,9 +95,9 @@ const COURSE = `<html><head><meta charset="utf-8"><style>body{font-family:Arial;
   {
     const { ctx, page } = await home(base([leaf('nip00000001', 'Le datagramme IP', null)], { lastVisit: { sid: 'subjaaaaa01', nid: 'modaaaaaa01', at: now - 600e3, kind: 'lesson' } }));
     const f = await page.getAttribute('.home', 'data-focus');
-    const act = await page.getAttribute('.b-hero .btn.big', 'data-act');
-    check('B1 juste après une leçon terminée, l’accueil propose la suite (leçon suivante), pas de rouvrir la leçon finie', f === 'lesson' && act === 'lesson-next' && /Le protocole IP/.test(await page.textContent('.b-hero')), `${f} ${act}`);
-    check('B2 le titre de la leçon n’est pas répété dans « ensuite »', !/ensuite : la leçon « Le protocole IP »/.test(await page.textContent('.b-hero')));
+    const act = await page.getAttribute('.a-action .btn.big', 'data-act');
+    check('B1 juste après une leçon terminée, l’accueil propose la suite (leçon suivante), pas de rouvrir la leçon finie', f === 'lesson' && act === 'lesson-next' && /Le protocole IP/.test(await page.textContent('.a-action')), `${f} ${act}`);
+    check('B2 le titre de la leçon n’est pas répété dans « ensuite »', !/ensuite : la leçon « Le protocole IP »/.test(await page.textContent('.a-action')));
     await ctx.close();
   }
   {

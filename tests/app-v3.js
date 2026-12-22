@@ -4,6 +4,7 @@
    - Action principale aimantée ; onde de sève au clic sur un bouton plein, retirée après son passage.
    - Aucune erreur JavaScript, aucun débordement, et la vraie navigation marche toujours.
    Lancer depuis la racine du dépôt :  node tests/app-v3.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');

@@ -2,6 +2,7 @@
    une réussite, modale qui éclôt ou panneau qui monte, pastille qui s'étire, titres mot à mot),
    et tout s'arrête avec « réduire les animations » ou le mode calme. Les cartes ne restent jamais invisibles.
    Lancer depuis la racine du dépôt :  node tests/motion.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

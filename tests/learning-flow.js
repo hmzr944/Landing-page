@@ -65,10 +65,10 @@ function sample() {
   check('A7 les modules ne comptent pas comme des notions', !('modaaaaaa01' in states) && Object.keys(states).length === 9);
 
   /* B. Aujourd'hui : le plan et le bouton unique */
-  const plan = await page.textContent('.b-hero');
-  check('B1 le plan annonce révision, notion fragile et leçon', /1 révision/.test(plan) && /1 notion fragile/.test(plan) && /Virtualisation/.test(plan), plan.replace(/\s+/g, ' ').slice(0, 140));
-  check('B2 les missions proposent la prochaine leçon', /Virtualisation/.test(await page.textContent('.missions').catch(() => '')));
-  await page.click('.b-hero [data-act=session-start]');
+  const plan = await page.textContent('.a-jour');
+  check('B1 le plan annonce révision, notion fragile et leçon', /1 révision/.test(plan) && /À consolider/.test(plan) && /Virtualisation/.test(plan), plan.replace(/\s+/g, ' ').slice(0, 140));
+  check('B2 « Ensuite » propose la prochaine leçon', /Virtualisation/.test(await page.textContent('.a-liste').catch(() => '')));
+  await page.click('.a-action [data-act=session-start]');
   await page.waitForSelector('#paneBody .study-card, #paneBody #studyCard', { timeout: 5000 }).catch(() => {}); await settle(400);
   const q = await page.evaluate(() => location.hash);
   const first = await page.textContent('#paneBody').catch(() => '');
@@ -90,12 +90,12 @@ function sample() {
 
   /* C. Mes cours et Ma progression */
   await page.click('.bottom-nav a[href="#/cours"]'); await settle(900);
-  check('C1 Mes cours liste le sujet avec sa barre d’états', /TSSR/.test(await page.textContent('#app')) && !!(await page.$('.courses-page .state-bar')));
+  check('C1 Mes cours liste le sujet avec ses cernes', /TSSR/.test(await page.textContent('#app')) && !!(await page.$('.a-programmes .a-cernes path')));
   await page.click('.bottom-nav a[href="#/progression"]'); await settle(900);
   const prog = await page.textContent('#app');
-  check('C2 Ma progression compte 1 notion maîtrisée sur 9', /1\s*notion maîtrisée\s*sur 9/.test(prog.replace(/\s+/g, ' ')), prog.replace(/\s+/g, ' ').slice(0, 80));
+  check('C2 Mes progrès : 1 notion retenue sur 9', /Retenue\s*1\s*sur 9/.test(prog.replace(/\s+/g, ' ')), prog.replace(/\s+/g, ' ').slice(0, 80));
   check('C3 « À retravailler » garde la notion fragile ; l’échue, révisée, en sort', /Routage statique/.test(prog) && !/Masque de sous-réseau[^]*À réviser/.test(prog.split('Les plus solides')[0]));
-  check('C4 l’examen et ce qu’il reste à voir sont affichés', /dans 30 jours/.test(prog));
+  check('C4 l’échéance est affichée', /Échéance dans 30 jours/.test(prog));
   check('C5 la navigation marque l’espace courant', (await page.getAttribute('.bottom-nav a[href="#/progression"]', 'aria-current')) === 'page');
 
   /* D. Anciennes adresses toujours valides */

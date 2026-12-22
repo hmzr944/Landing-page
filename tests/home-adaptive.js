@@ -3,6 +3,7 @@
    portes gardent leur place. Une seule erreur ne suffit pas à déclarer une difficulté. FSRS n'est pas modifié :
    la session lancée est celle d'avant.
    Lancer depuis la racine du dépôt :  node tests/home-adaptive.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

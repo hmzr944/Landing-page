@@ -6,6 +6,7 @@
    - Business « Voyez Arbor en action » : écran partagé (bandeau forêt à gauche, formulaire à droite).
    - Téléphone : rien de tout cela (barre d'onglets en bas, pas de bandeau). Mouvement réduit : aucune animation d'entrée.
    Lancer depuis la racine du dépôt :  node tests/web-site-shell.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
