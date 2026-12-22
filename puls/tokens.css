@@ -1,58 +1,82 @@
 /* =========================================================
-   PULS : jetons de design partagés (site public et application)
-   RÈGLE DES 3 COULEURS. Toute couleur affichée dérive de ces trois valeurs,
-   uniquement par color-mix entre elles ou par transparence. Aucun blanc,
-   aucun noir, aucun gris indépendant. Contrastes WCAG mesurés (voir docs/DESIGN-SYSTEM.md).
+   PULS : jetons de design partagés (site public et application), version 2.
+   Direction : neutres chauds, encre noire, accents désaturés au service du sens.
+   Le noir structure et agit ; les accents ne servent qu'à signaler un statut.
+   Contrastes WCAG mesurés : voir docs/DESIGN-SYSTEM.md.
    ========================================================= */
 :root {
-  /* --- Les trois couleurs --- */
-  --c-ivory: #F7F3EC;     /* fond, surfaces : 15,5:1 avec le charbon */
-  --c-bordeaux: #7A1D2B;  /* signature, action principale, urgence : 9,3:1 sur ivoire */
-  --c-charcoal: #1D1B19;  /* texte, structure, surfaces sombres */
+  /* --- Neutres --- */
+  --n-0: #FFFFFF;   /* surface surélevée : panneaux, champs, cartes */
+  --n-50: #F8F8F6;  /* fond de page (blanc chaud) */
+  --n-100: #F2F1ED; /* ivoire doux : zones en retrait, survol */
+  --n-200: #EAE9E5; /* neutre clair : pistes, sélection */
+  --n-300: #E6E5E0; /* bordure douce */
+  --n-400: #DAD9D3; /* bordure secondaire */
+  --n-500: #858580; /* gris discret : décor, icônes inactives ; jamais pour du texte (3,5:1) */
+  --n-600: #696964; /* texte discret : métadonnées (5,2:1 sur fond de page) */
+  --n-700: #555653; /* graphite : texte secondaire (7,0:1) */
+  --n-900: #171717; /* noir : texte, logo, action principale (16,9:1) */
+  --n-950: #171816; /* charbon profond : surfaces sombres */
+  --n-925: #222320; /* graphite sombre : surfaces sombres secondaires */
 
-  /* --- Surfaces (claires vers foncées) --- */
-  --surface-raised: var(--c-ivory);                                          /* cartes, champs, menus */
-  --surface-page: color-mix(in srgb, var(--c-charcoal) 3%, var(--c-ivory));   /* fond de page */
-  --surface-sunken: color-mix(in srgb, var(--c-charcoal) 6%, var(--c-ivory)); /* zones en retrait, onglets */
-  --surface-strong: color-mix(in srgb, var(--c-charcoal) 10%, var(--c-ivory));/* survol, pistes */
-  --surface-inverse: var(--c-charcoal);
+  /* --- Statuts : encre lisible + lavis de fond. Jamais seuls : toujours une forme ou un mot. --- */
+  --critical: #8C4339;       --critical-wash: #F5EDEA;  /* rouge brique éteint : critique (6,6:1) */
+  --attention: #7A5E28;      --attention-wash: #F5F0E4; /* ambre sourd : attention (5,7:1) */
+  --success: #55654F;        --success-wash: #EDF0EA;   /* sauge : rattrapé, conforme (5,9:1) */
+  --info: #5B6873;           --info-wash: #ECEFF1;      /* gris-bleu : information, estimation (5,4:1) */
+  --stone: #8A8378;                                      /* pierre chaude : séries neutres en données */
 
-  /* --- Texte : jamais en dessous de 68 % de charbon (5,6:1 sur ivoire, 5,0:1 sur surface en retrait) --- */
-  --text-1: var(--c-charcoal);
-  --text-2: color-mix(in srgb, var(--c-charcoal) 74%, var(--c-ivory));       /* 6,9:1 */
-  --text-3: color-mix(in srgb, var(--c-charcoal) 68%, var(--c-ivory));       /* 5,6:1 : minimum pour du texte */
-  --text-on-dark: var(--c-ivory);
-  --text-on-dark-2: color-mix(in srgb, var(--c-ivory) 70%, var(--c-charcoal));/* 8,1:1 sur charbon */
+  /* --- Rôles sémantiques --- */
+  --surface-page: var(--n-50);
+  --surface-raised: var(--n-0);
+  --surface-sunken: var(--n-100);
+  --surface-strong: var(--n-200);
+  --surface-inverse: var(--n-950);
+  --text-1: var(--n-900);
+  --text-2: var(--n-700);
+  --text-3: var(--n-600);
+  --text-on-dark: #F8F8F6;
+  --text-on-dark-2: #A3A39E;  /* 7,0:1 sur charbon */
+  --line-1: var(--n-300);
+  --line-2: var(--n-400);
+  --line-on-dark: #33342F;
+  --action: var(--n-900);     /* bouton principal, logo */
+  --action-hover: #2C2C2A;
+  --focus: #5B6873;
 
-  /* --- Traits (décoratifs : non soumis au contraste du texte) --- */
-  --line-1: color-mix(in srgb, var(--c-charcoal) 12%, transparent);
-  --line-2: color-mix(in srgb, var(--c-charcoal) 22%, transparent);
-  --line-on-dark: color-mix(in srgb, var(--c-ivory) 18%, transparent);
+  /* --- Ombres : très faibles, teintées, pour les seules surfaces qui flottent --- */
+  --shadow-1: 0 1px 2px rgb(23 23 23 / .04), 0 1px 1px rgb(23 23 23 / .03);
+  --shadow-2: 0 1px 2px rgb(23 23 23 / .04), 0 12px 32px -12px rgb(23 23 23 / .16);
+  --shadow-3: 0 2px 4px rgb(23 23 23 / .05), 0 24px 64px -16px rgb(23 23 23 / .24);
 
-  /* --- Accent bordeaux --- */
-  --accent: var(--c-bordeaux);
-  --accent-wash: color-mix(in srgb, var(--c-bordeaux) 8%, var(--c-ivory));   /* fond d'alerte : bordeaux dessus 8,1:1 */
-  --accent-tint: color-mix(in srgb, var(--c-bordeaux) 16%, var(--c-ivory));
-  --accent-mid: color-mix(in srgb, var(--c-bordeaux) 60%, var(--c-ivory));   /* traits et pointillés seulement */
-  --accent-on-dark: color-mix(in srgb, var(--c-bordeaux) 45%, var(--c-ivory));/* 6,4:1 sur charbon */
+  /* --- Typographie : une famille, Geist ; Geist Mono pour identifiants et chiffres alignés --- */
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-meta: 12px; --fs-label: 12.5px; --fs-body: 14px; --fs-lead: 15px;
+  --fs-h3: 17px; --fs-h2: 22px; --fs-h1: 28px;
 
-  /* --- Ombres teintées (charbon transparent, jamais de noir pur) --- */
-  --shadow-1: 0 1px 0 color-mix(in srgb, var(--c-charcoal) 4%, transparent), 0 18px 40px -24px color-mix(in srgb, var(--c-charcoal) 28%, transparent);
-  --shadow-2: 0 1px 0 color-mix(in srgb, var(--c-charcoal) 4%, transparent), 0 40px 80px -48px color-mix(in srgb, var(--c-charcoal) 45%, transparent);
+  /* --- Espacement : base 4 --- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
 
-  /* --- Typographie : deux familles --- */
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-text: "GT Walsheim", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* --- Géométrie : sobre, délibérée. Pas tout arrondi. --- */
+  --radius-xs: 4px;     /* badges, touches */
+  --radius-sm: 6px;     /* boutons, champs, lignes sélectionnées */
+  --radius-md: 8px;     /* panneaux, menus */
+  --radius-lg: 12px;    /* cadres produit (site) */
+  --radius-pill: 999px; /* puces de filtre uniquement */
+  --radius-field: var(--radius-sm);
+  --radius-card: var(--radius-md);
+  --radius-frame: var(--radius-lg);
 
-  /* --- Formes : un seul système. Boutons et puces en pilule, champs 10-12 px, cadres 18-22 px --- */
-  --radius-pill: 999px;
-  --radius-field: 11px;
-  --radius-card: 18px;
-  --radius-frame: 22px;
-
-  /* --- Mouvement --- */
+  /* --- Mouvement : durées et courbes. Application sobre, site éditorial. --- */
+  --dur-instant: 100ms;  /* survol, pression */
+  --dur-fast: 160ms;     /* bascules, onglets, menus */
+  --dur-base: 220ms;     /* panneaux, apparitions locales */
+  --dur-slow: 320ms;     /* changements de vue */
+  --dur-reveal: 700ms;   /* site : apparitions éditoriales */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
-  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --dur-ui: 180ms;     /* application : retours locaux, 150 à 200 ms */
-  --dur-reveal: 700ms; /* site : apparitions éditoriales */
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(.2, 0, 0, 1); /* conservé pour compatibilité : plus de rebond */
 }

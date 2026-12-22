@@ -21,13 +21,13 @@ const BASE = process.env.PULS_BASE || "http://localhost:8765";
 
   // Concierge Desk : vue complète pour le hero, et repères de la visite guidée
   await shot("app-desk.jpg", { x: 0, y: 0, width: 1440, height: 1000 });
-  const H = 1300;
+  const H = 1500;
   await p.setViewportSize({ width: 1440, height: H });
   await p.waitForTimeout(400);
   await shot("app-desk-tour.jpg", { x: 0, y: 0, width: 1440, height: H });
   const spots = await p.evaluate((H) => {
     const c = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [+((r.left + r.width / 2) / 14.4).toFixed(1), +((r.top + Math.min(r.height, 160) / 2) / (H / 100)).toFixed(1)]; };
-    return { queue: c(".q-item"), score: c(".c-score .ring"), timeline: c(".c-timeline .timeline"), gestures: c(".c-gestures .gestures") };
+    return { queue: c(".q-item"), score: c(".crit-score"), timeline: c(".facts"), gestures: c("#gestures .dec") };
   }, H);
   console.log("HOTSPOTS", JSON.stringify(spots));
 

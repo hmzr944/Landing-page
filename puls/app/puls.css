@@ -1,45 +1,35 @@
 /* =========================================================
-   CONCIERGE // PULS
-   Règle des 3 couleurs : ivoire, encre, bordeaux.
-   Toutes les autres nuances sont des mélanges de ces trois.
-   Polices : Outfit (titres), GT Walsheim (texte, boutons), repli Figtree.
-   Rayons : tuiles 18px, champs 10px, boutons et puces en pilule.
+   PULS App : styles des modules (version 2 via ../tokens.css).
+   La coquille, le Concierge Desk et les nouveaux composants sont dans app.css.
+   Couleurs, typographie, rayons et durées : uniquement par les jetons.
    ========================================================= */
 
 
-/* GT Walsheim (licence Grilli Type) : fichiers attendus dans puls/fonts/.
-   local() utilise la police si elle est installée sur le poste. */
-@font-face { font-family: "GT Walsheim"; font-weight: 400; font-display: swap;
-  src: local("GT Walsheim Regular"), local("GTWalsheim-Regular"), url("../fonts/GT-Walsheim-Regular.woff2") format("woff2"); }
-@font-face { font-family: "GT Walsheim"; font-weight: 500; font-display: swap;
-  src: local("GT Walsheim Medium"), local("GTWalsheim-Medium"), url("../fonts/GT-Walsheim-Medium.woff2") format("woff2"); }
-@font-face { font-family: "GT Walsheim"; font-weight: 700; font-display: swap;
-  src: local("GT Walsheim Bold"), local("GTWalsheim-Bold"), url("../fonts/GT-Walsheim-Bold.woff2") format("woff2"); }
 
 :root {
-  /* Alias de l'application vers les jetons partagés (../tokens.css). Aucune couleur n'est définie ici. */
-  --ivory: var(--c-ivory);
-  --ink: var(--c-charcoal);
-  --bordeaux: var(--c-bordeaux);
-  --paper: var(--surface-raised);
-  --cream: var(--surface-sunken);
-  --cream-2: var(--surface-strong);
-  --line: var(--line-1);
-  --line-strong: var(--line-2);
-  --ink-70: var(--text-2);
-  --ink-50: var(--text-3);
-  --bx-08: var(--accent-wash);
-  --bx-16: var(--accent-tint);
-  --bx-soft: var(--accent-mid);
+  /* Alias de l'application vers les jetons partagés (../tokens.css), version 2. */
+  --ivory: var(--n-0);
+  --ink: var(--n-900);
+  --bordeaux: var(--critical);        /* dans l'application, l'ancien accent signifie « urgent » */
+  --paper: var(--n-0);
+  --cream: var(--n-100);
+  --cream-2: var(--n-200);
+  --line: var(--n-300);
+  --line-strong: var(--n-400);
+  --ink-70: var(--n-700);
+  --ink-50: var(--n-600);
+  --bx-08: var(--critical-wash);
+  --bx-16: color-mix(in srgb, var(--critical) 14%, var(--n-0));
+  --bx-soft: color-mix(in srgb, var(--critical) 45%, var(--n-0));
 
   --f-title: var(--font-display);
   --f-ui: var(--font-text);
-  --r-tile: var(--radius-card);
-  --r-field: 10px;
+  --r-tile: var(--radius-md);
+  --r-field: var(--radius-sm);
   --r-pill: var(--radius-pill);
   --shadow: var(--shadow-1);
-  --ease: var(--ease-out);
-  --spring: var(--ease-spring);
+  --ease: var(--ease-standard);
+  --spring: var(--ease-standard);
 }
 
 * { box-sizing: border-box; }
@@ -574,143 +564,6 @@ select.select { width: 100%; padding: 10px 12px; border-radius: var(--r-field); 
 .next-step { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
 .next-step p { margin: 0; font-family: var(--f-title); font-size: 20px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; color: var(--bordeaux); }
 .next-step .muted { font-size: 12px; }
-
-/* =========================================================
-   IDENTITÉ ET EFFETS (voir effects.js)
-   ========================================================= */
-:root { --beat: 1.034s; }
-
-/* grain papier, fixe et non interactif */
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---------- logo : un pouls dans le sceau ---------- */
-.brand-mark { position: relative; overflow: hidden; box-shadow: 0 0 0 4px var(--cream), 0 0 0 5px var(--line-strong); }
-.brand-mark svg { width: 30px; height: 14px; overflow: visible; }
-.brand-mark path { fill: none; stroke: var(--ivory); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 26 100; animation: scan calc(var(--beat) * 2) linear infinite; }
-.brand-mark path.base { stroke: color-mix(in srgb, var(--ivory) 38%, var(--ink)); stroke-dasharray: none; animation: none; stroke-width: 1.8; }
-.brand-mark::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--bordeaux); opacity: 0;
-  animation: ping calc(var(--beat) * 2) var(--ease) infinite; }
-.brand-name { font-weight: 500; letter-spacing: -.02em; }
-@keyframes scan { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -100; } }
-
-/* ---------- moniteur « Pouls SAV » ---------- */
-.monitor { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: var(--r-pill);
-  background: var(--ink); color: var(--ivory); white-space: nowrap; transition: background .5s var(--ease); }
-.monitor.alert { background: var(--bordeaux); }
-.monitor-label { display: flex; flex-direction: column; font-size: 10px; font-weight: 600; line-height: 1.2; opacity: .9; }
-.monitor-label b { font-family: var(--f-title); font-size: 15px; font-weight: 500; letter-spacing: -.02em; }
-#pulse-n { display: inline-block; }
-#pulse-n.tick { animation: tick .6s var(--spring); }
-.monitor-strip { width: 120px; height: 24px; overflow: hidden; border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--ivory) 8%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, var(--c-charcoal) 18%, var(--c-charcoal) 82%, transparent); mask-image: linear-gradient(90deg, transparent, var(--c-charcoal) 18%, var(--c-charcoal) 82%, transparent); }
-.monitor-strip svg { display: block; animation: ecg var(--beat) linear infinite; }
-.monitor-strip path { fill: none; stroke: var(--ivory); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-@keyframes ecg { to { transform: translateX(-60px); } }
-@keyframes tick { 0% { transform: translateY(-6px); opacity: 0; } 100% { transform: none; opacity: 1; } }
-
-/* ---------- pastille de navigation glissante ---------- */
-.rail-nav { position: relative; }
-.rail-link { z-index: 1; overflow: hidden; }
-.rail-link.is-active { background: transparent; box-shadow: none; }
-.rail-link.is-active::before { display: none; }
-.rail-pill { position: absolute; top: 0; left: 0; z-index: 0; border-radius: var(--r-field); background: var(--paper); box-shadow: var(--shadow); opacity: 0;
-  transition: transform .6s var(--spring), width .4s var(--ease), height .4s var(--ease), opacity .3s; }
-.rail-pill.ready { opacity: 1; }
-.rail-pill::before { content: ""; position: absolute; left: -18px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--bordeaux); }
-.rail-link.is-active i { animation: tick .5s var(--spring); color: var(--bordeaux); }
-
-/* ---------- titres révélés mot à mot ---------- */
-.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
-.w > span { display: inline-block; animation: wordUp .2s var(--ease) both; animation-delay: calc(var(--w) * 20ms); }
-@keyframes wordUp { from { transform: translateY(105%); } to { transform: none; } }
-@keyframes highlight { to { background-size: 100% 30%; } }
-
-/* ---------- halo sous le curseur ---------- */
-.tile, .q-item, .ship, .gesture { position: relative; isolation: isolate; }
-.tile::after, .q-item::after, .ship::after, .gesture::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .4s;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--bordeaux) 9%, transparent), transparent 70%);
-}
-.tile:hover::after, .q-item:hover::after, .ship:hover::after, .gesture:hover:not(:disabled)::after { opacity: 1; }
-.tile-ink::after, .gesture.is-on::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--ivory) 10%, transparent), transparent 70%); }
-
-/* tuiles encre : lueur bordeaux lente, signature de la maison */
-.tile-ink { overflow: hidden; }
-.tile-ink::before { content: ""; position: absolute; width: 70%; aspect-ratio: 1; right: -25%; top: -30%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--bordeaux) 70%, transparent), transparent 68%); filter: blur(10px);
-  animation: drift 14s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translate(-60%, 70%) scale(1.2); } }
-
-/* monogramme en filigrane dans l'en-tête de dossier */
-.c-hero::before { content: "P"; position: absolute; right: -50px; bottom: -110px; opacity: .7; z-index: -1; pointer-events: none;
-  font-family: var(--f-title); font-size: 300px; font-weight: 200; line-height: 1; color: transparent;
-  -webkit-text-stroke: 1px var(--line); animation: rise .3s var(--ease) both; }
-
-/* ---------- boutons : aimant et onde ---------- */
-.btn, .chip, .seg button, .gesture, .q-item { position: relative; overflow: hidden; }
-.btn { transition: transform .2s var(--ease), translate .35s var(--spring), background .25s, box-shadow .3s var(--ease), opacity .2s; }
-.btn-bx::before, .btn-ink::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--ivory) 22%, transparent) 50%, transparent 70%);
-  transform: translateX(-120%); transition: transform .7s var(--ease); }
-.btn-bx:hover:not(:disabled)::before, .btn-ink:hover:not(:disabled)::before { transform: translateX(120%); }
-.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .16; transform: scale(0); animation: ripple .65s var(--ease) forwards; }
-@keyframes ripple { to { transform: scale(1); opacity: 0; } }
-
-/* ---------- dossiers critiques : un battement ---------- */
-.q-score { position: relative; }
-.q-score.hot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--bordeaux);
-  animation: ping calc(var(--beat) * 1.6) var(--ease) infinite; }
-@keyframes ping { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.45); opacity: 0; } }
-.q-item::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--bordeaux);
-  transform: scaleY(0); transition: transform .4s var(--spring); }
-.q-item:hover::before, .q-item.is-sel::before { transform: scaleY(1); }
-
-/* indice thermique élevé : la jauge frémit */
-.ticks span.on.hot { transform-origin: bottom; animation: heat 1.8s ease-in-out infinite; animation-delay: calc(var(--t, 0) * 70ms); }
-@keyframes heat { 50% { transform: scaleY(.82); } }
-
-/* anneau de criticité : départ lumineux */
-.ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--bordeaux) 50%, transparent);
-  animation: halo calc(var(--beat) * 2) ease-out infinite; pointer-events: none; }
-.ring:not(.hot)::after { animation: none; }
-@keyframes halo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bordeaux) 45%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
-
-/* gestes : l'icône se met en mouvement */
-.gesture:hover:not(:disabled) .g-ico i { animation: tick .5s var(--spring); }
-.gesture.is-on .g-ico { animation: pop .5s var(--spring); }
-
-/* ---------- sceau de résolution ---------- */
-.case { position: relative; }
-.case.sealed > .tile:not(#reply) { transition: opacity .5s, filter .5s; opacity: .45; filter: saturate(.6); }
-.case.sealed #reply > .reply-wrap { transition: opacity .5s; opacity: .35; }
-#reply { overflow: visible; }
-.seal { position: absolute; left: 50%; top: 50%; margin-top: -85px; z-index: 5; width: 170px; height: 170px; margin-left: -85px; display: grid; place-items: center;
-  animation: stamp .3s var(--spring) both; filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--bordeaux) 40%, transparent)); }
-.seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 9s linear infinite; }
-.seal-disc { fill: var(--bordeaux); }
-.seal-in { fill: none; stroke: color-mix(in srgb, var(--ivory) 45%, var(--bordeaux)); stroke-width: 1; stroke-dasharray: 3 4; }
-.seal-text { fill: var(--ivory); font-family: var(--f-ui); font-size: 11.5px; font-weight: 700; letter-spacing: .22em; }
-.seal > i { position: relative; font-size: 46px; color: var(--ivory); animation: pop .5s .35s var(--spring) both; }
-.seal.pending .seal-disc { fill: var(--ink); }
-@keyframes stamp { 0% { transform: scale(2.4) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ---------- toasts : temps restant ---------- */
-.toast { position: relative; overflow: hidden; }
-.toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--bordeaux); transform-origin: left; animation: drain 4.2s linear forwards; }
-@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-
-/* ---------- responsive des effets ---------- */
-@media (max-width: 1280px) { .monitor-label { display: none; } }
-@media (max-width: 1024px) {
-  .rail-pill::before { left: 25%; right: 25%; top: -8px; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
-}
-@media (max-width: 767px) { .monitor { display: none; } .c-hero::before { font-size: 200px; bottom: -60px; } }
-@media (prefers-reduced-motion: reduce) { .seal { display: none; } .w > span { transform: none; } }
 
 /* =========================================================
    ESPACE APPLICATIF (session, workspace, modules à venir)

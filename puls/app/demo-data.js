@@ -169,5 +169,9 @@ window.PULS_DEMO_DATA = (() => {
   ];
 
 
-  return { PRODUCTS, STOCK, CASES, SHIPMENTS, CARRIERS };
+  /* Tarifs logistiques fictifs de la démonstration (€ par envoi). Dans un compte réel, ils viendront
+     des transporteurs configurés ; absents, l'application affiche « tarif non renseigné ». */
+  const COSTS = { reship_standard: 9, reship_express: 24, courier: 45 };
+
+  return { PRODUCTS, STOCK, CASES, SHIPMENTS, CARRIERS, COSTS };
 })();

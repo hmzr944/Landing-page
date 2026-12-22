@@ -1,37 +1,31 @@
 /* =========================================================
    PULS : site public
    Mêmes codes que l'application (ivoire, crème, bordeaux, charbon, gris chauds ;
-   Outfit pour les titres, GT Walsheim pour le texte), mise en page éditoriale.
+   Geist et Geist Mono, comme l application), mise en page éditoriale.
    Rayons : cadres 22px, champs 12px, boutons en pilule.
    ========================================================= */
-@font-face { font-family: "GT Walsheim"; font-weight: 400; font-display: swap;
-  src: local("GT Walsheim Regular"), local("GTWalsheim-Regular"), url("fonts/GT-Walsheim-Regular.woff2") format("woff2"); }
-@font-face { font-family: "GT Walsheim"; font-weight: 500; font-display: swap;
-  src: local("GT Walsheim Medium"), local("GTWalsheim-Medium"), url("fonts/GT-Walsheim-Medium.woff2") format("woff2"); }
-@font-face { font-family: "GT Walsheim"; font-weight: 700; font-display: swap;
-  src: local("GT Walsheim Bold"), local("GTWalsheim-Bold"), url("fonts/GT-Walsheim-Bold.woff2") format("woff2"); }
 
 :root {
-  /* Alias du site vers les jetons partagés (tokens.css). Aucune couleur n'est définie ici. */
-  --ivory: var(--c-ivory);
-  --bordeaux: var(--c-bordeaux);
-  --charcoal: var(--c-charcoal);
-  --paper: var(--surface-raised);
-  --cream: var(--surface-sunken);
-  --cream-2: var(--surface-strong);
-  --gray-1: var(--text-2);
-  --gray-2: var(--text-3);
-  --gray-3: var(--line-2);
-  --line: var(--line-1);
-  --line-2: var(--line-2);
-  --bx-08: var(--accent-wash);
-  --bx-16: var(--accent-tint);
+  /* Alias du site vers les jetons partagés (tokens.css), version 2. Le noir agit, les accents signalent. */
+  --ivory: var(--n-0);
+  --bordeaux: var(--n-900);
+  --charcoal: var(--n-900);
+  --paper: var(--n-0);
+  --cream: var(--n-100);
+  --cream-2: var(--n-200);
+  --gray-1: var(--n-700);
+  --gray-2: var(--n-600);
+  --gray-3: var(--n-400);
+  --line: var(--n-300);
+  --line-2: var(--n-400);
+  --bx-08: var(--n-100);
+  --bx-16: var(--n-200);
   --on-dark: var(--text-on-dark-2);
 
   --f-title: var(--font-display);
   --f-text: var(--font-text);
-  --r-frame: var(--radius-frame); --r-field: var(--radius-field); --r-pill: var(--radius-pill);
-  --wrap: 1240px;
+  --r-frame: var(--radius-lg); --r-field: var(--radius-sm); --r-pill: var(--radius-pill);
+  --wrap: 1200px;
   --ease: var(--ease-out);
   --shadow: var(--shadow-2);
 }
@@ -528,3 +522,120 @@ p { margin: 0; }
   .hero-stage .float-note { position: static; margin-top: 16px; }
   .incident-progress { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; transform-origin: center top; }
 }
+
+/* =========================================================
+   SITE, VERSION 2 : identité commune avec l'application.
+   Noir pour agir, graphite pour nuancer, accents désaturés pour signaler.
+   Géométrie sobre : boutons 6 px, cadres 12 px ; la pilule reste aux puces.
+   ========================================================= */
+body { font-feature-settings: "tnum" 1; letter-spacing: -.005em; }
+h1, h2, h3, h4 { font-weight: 500; letter-spacing: -.03em; }
+h1 em, h2 em, h3 em { color: var(--n-700); font-weight: inherit; }
+.statement { font-weight: 400; letter-spacing: -.03em; }
+.statement strong { color: var(--n-900); font-weight: 600; }
+.lede { color: var(--n-700); }
+.btn { border-radius: var(--radius-sm); padding: 12px 20px; font-size: 15px; font-weight: 500; }
+.btn-sm { padding: 8px 14px; font-size: 14px; }
+.btn-primary, .btn-dark { background: var(--n-900); color: var(--n-0); }
+.btn-primary:hover, .btn-dark:hover { background: var(--action-hover); box-shadow: none; }
+.btn-line { border-color: var(--n-400); background: var(--n-0); }
+.btn-line:hover { border-color: var(--n-900); }
+.logo { font-family: var(--font-display); font-weight: 600; letter-spacing: .04em; color: var(--n-900); }
+.logo-mark { box-shadow: none; background: var(--n-900); }
+.nav-links a:hover, .nav-links button:hover, .nav-links [aria-current="page"] { background: var(--n-100); }
+.dropdown { border-radius: var(--radius-md); }
+.dropdown a { border-radius: var(--radius-sm); }
+.dropdown a i { border-radius: var(--radius-sm); background: var(--n-100); color: var(--n-900); }
+.frame { border-radius: var(--radius-lg); border-color: var(--n-300); box-shadow: var(--shadow-3); }
+.hero .hero-title { font-size: clamp(36px, 4.4vw, 60px); font-weight: 500; letter-spacing: -.045em; max-width: none; }
+.hero-stage .hero-pulse path { stroke: var(--n-300); }
+.float-note { background: var(--n-900); border-radius: var(--radius-md); }
+.float-note .lvl, .compare-col.puls li i { color: var(--text-on-dark-2); }
+.brief { background: var(--n-0); }
+.brief-grid h3 { color: var(--n-600); font-weight: 500; font-size: 13px; }
+.incident li.claim::before { background: var(--critical); box-shadow: 0 0 0 6px var(--critical-wash); }
+.incident li.risk::before { border-color: var(--info); }
+.incident li.lit time, .incident-progress { color: var(--n-900); }
+.incident-progress { background: var(--n-900); }
+.compare-col { border-radius: var(--radius-lg); background: var(--n-0); }
+.compare-col.puls { background: var(--n-950); border-color: var(--n-950); }
+.engine { border-radius: var(--radius-lg); border-color: var(--n-300); background: var(--n-0); }
+.engine.e-desk { background: var(--n-950); border-color: var(--n-950); }
+.engine.e-desk .name { color: var(--text-on-dark-2); }
+.engine.e-thermal, .engine.e-arbitrage { background: var(--n-100); }
+.engine.e-proof { background: var(--n-0); }
+.engine-body .name { color: var(--n-700); }
+.engine-shot img, .engine-shot.flat img, .mini-table { border-radius: var(--radius-md); }
+.mini-table .best { background: var(--n-100); font-weight: 500; }
+.sector-row i.ico { background: var(--n-100); color: var(--n-900); }
+.sector-row:hover i.ico, .sector-row:hover .go { background: var(--n-900); color: var(--n-0); border-color: var(--n-900); }
+.hotspot { background: var(--n-900); }
+.hotspot::after { border-color: var(--n-900); }
+.tour-steps button { border-radius: var(--radius-md); }
+.tour-cta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 32px; }
+.int, .form-card, .arb, .flow li, .final { border-radius: var(--radius-lg); }
+.int.lead { background: var(--n-950); }
+.int i.ico, .sec i, .honest i, .f-list li i, .scenario .label, .feature .name { color: var(--n-900); }
+.badge { border-radius: var(--radius-xs); }
+.badge-ok { background: var(--n-900); }
+.badge-dev { background: var(--attention-wash); color: var(--attention); }
+.honest { background: var(--n-100); border-color: var(--n-300); }
+.scenario { background: var(--n-100); border-radius: var(--radius-md); }
+.final { background: var(--n-950); }
+.final svg path { stroke: var(--n-700); }
+.final .btn-primary { background: var(--n-0); color: var(--n-900); }
+.final .btn-primary:hover { background: var(--n-100); }
+.field input, .field select, .field textarea { border-radius: var(--radius-sm); background: var(--n-0); }
+.field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 0 0 3px var(--n-200); }
+.consent input, .ws-pick input { accent-color: var(--n-900); }
+.ws-pick label { border-radius: var(--radius-md); }
+.ws-pick .m { background: var(--n-900); border-radius: var(--radius-sm); }
+.seg-switch { border-radius: var(--radius-sm); }
+.seg-switch button { border-radius: var(--radius-xs); }
+.login-side { background: var(--n-950); }
+.login-side svg.bg path { stroke: var(--n-700); }
+.login-side .logo-mark { background: var(--n-0); }
+.login-side .logo-mark path { stroke: var(--n-900); }
+.arb-table tr.best td { background: var(--n-100); }
+.status-line.err, .field .err { color: var(--critical); }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--critical); }
+.done .seal { background: var(--n-900); }
+
+/* Le coût caché : pile du visible vers l'invisible */
+.cost-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+.cost-stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--n-300); }
+.cost-stack li { display: grid; grid-template-columns: 130px 1fr; gap: 4px 20px; padding: 18px 0; border-bottom: 1px solid var(--n-300); }
+.cost-stack li b { font-weight: 500; font-size: 17px; }
+.cost-stack li p { grid-column: 2; margin: 0; color: var(--n-700); font-size: 15px; }
+.cost-tag { grid-row: span 2; font-size: 12.5px; font-weight: 500; color: var(--n-600); padding-top: 3px; }
+.cost-stack li:last-child b { color: var(--critical); }
+
+/* Déroulé opérationnel en cinq temps */
+.flow-steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--n-900); }
+.flow-steps li { padding: 24px 20px 0 0; display: grid; gap: 8px; align-content: start; }
+.flow-steps li i { font-size: 22px; color: var(--n-900); }
+.flow-steps li b { font-weight: 500; font-size: 19px; letter-spacing: -.02em; }
+.flow-steps li p { margin: 0; color: var(--n-700); font-size: 15px; }
+
+/* Ce que PULS mesure */
+.impact-table { margin-top: 48px; border: 1px solid var(--n-300); border-radius: var(--radius-lg); overflow: hidden; background: var(--n-0); }
+.it-row { display: grid; grid-template-columns: 1.3fr 140px 1.4fr; gap: 20px; padding: 16px 22px; border-top: 1px solid var(--n-300); font-size: 15px; align-items: center; }
+.it-row:first-child { border-top: 0; }
+.it-head { background: var(--n-50); font-size: 13px; font-weight: 500; color: var(--n-600); }
+.it-row span:last-child { color: var(--n-700); }
+.nat { font-style: normal; font-size: 12.5px; font-weight: 500; padding: 3px 9px; border-radius: var(--radius-xs); }
+.nat-m { background: var(--success-wash); color: var(--success); }
+.nat-e { background: var(--info-wash); color: var(--info); }
+
+@media (max-width: 1100px) {
+  .cost-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+}
+@media (max-width: 767px) {
+  .flow-steps { grid-template-columns: minmax(0, 1fr); }
+  .cost-stack li { grid-template-columns: minmax(0, 1fr); }
+  .cost-stack li p, .cost-tag { grid-column: 1; grid-row: auto; }
+  .it-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .it-head { display: none; }
+}
+.hero .hero-title em { display: block; }

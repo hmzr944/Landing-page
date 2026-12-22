@@ -116,7 +116,7 @@ def page(path, title, desc, body, active="", root="", bare=False, scripts=()):
 <link rel="icon" href="{root}favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <link rel="stylesheet" href="{root}tokens.css">
 <link rel="stylesheet" href="{root}site.css">
@@ -163,12 +163,12 @@ def final_cta(root, title="Voyons ensemble vos incidents de livraison.", text="U
 </div></section>"""
 
 # ================================================================== ACCUEIL
-HOTSPOTS = {"queue": (31.5, 20.4), "score": (89.2, 20.0), "timeline": (57.8, 84.9), "gestures": (84.7, 84.9)}
+HOTSPOTS = {"queue": (28.9, 20.4), "score": (46.9, 47.8), "timeline": (60.6, 25.8), "gestures": (60.6, 76.5)}
 TOUR = [
     ("queue", "ph-list-numbers", "Une file triée par criticité", "Les dossiers remontent selon le risque réel, pas selon l'heure d'arrivée. Ceux détectés avant toute réclamation sont signalés."),
-    ("score", "ph-gauge", "Une criticité explicable", "Le score sur 100 se décompose en cinq facteurs visibles : produit, occasion, incident, relation client, émotion."),
+    ("score", "ph-gauge", "Une criticité explicable", "Le score se décompose en axes séparés (risque produit, urgence logistique, urgence commerciale, relation client), avec sa confiance et ses sources."),
     ("timeline", "ph-path", "Fait, risque, action", "Chaque ligne indique sa nature : fait remonté par le transporteur, risque estimé par calcul, ou action proposée."),
-    ("gestures", "ph-hand-heart", "Des gestes encadrés", "Stock, zones de coursier, délégation financière : un geste impossible ou hors délégation ne peut pas partir."),
+    ("gestures", "ph-scales", "Des décisions comparées", "Huit interventions mises côte à côte : coût, délai, éligibilité, validation. La recommandée n'est pas forcément la moins chère."),
 ]
 
 def home():
@@ -179,12 +179,12 @@ def home():
     body = f"""
 <section class="hero" data-hero>
   <div class="wrap">
-    <h1 class="hero-title" data-split>Une livraison ne devrait jamais détruire une <em>expérience.</em></h1>
+    <h1 class="hero-title" data-split>Chaque livraison compte. <em>Chaque expérience mérite d'être protégée.</em></h1>
     <div class="hero-row">
-      <p class="lede" data-hero-fade>PULS anticipe les incidents, protège les produits sensibles et aide vos équipes à sauver chaque expérience client.</p>
+      <p class="lede" data-hero-fade>PULS détecte les risques de livraison avant la réclamation et aide vos équipes à choisir la bonne intervention.</p>
       <div class="hero-cta" data-hero-fade>
         <a class="btn btn-primary" href="demo.html">Demander une démonstration</a>
-        <a class="btn btn-line" href="connexion.html#demo" data-demo-enter>Essayer la démo en ligne <i class="ph ph-arrow-right"></i></a>
+        <a class="btn btn-line" href="plateforme.html">Découvrir la plateforme <i class="ph ph-arrow-right"></i></a>
       </div>
     </div>
   </div>
@@ -219,6 +219,22 @@ def home():
   </div>
 </section>
 
+<section class="section" id="cout-cache">
+  <div class="wrap cost-grid">
+    <div>
+      <h2 class="reveal" style="max-width:14ch">Le vrai coût d'une livraison ratée ne se voit pas sur la facture.</h2>
+      <p class="lede reveal" style="margin-top:20px">Le remboursement est la partie visible. PULS rend les autres coûts lisibles, dossier par dossier, sans promettre de chiffre qu'il n'a pas mesuré chez vous.</p>
+    </div>
+    <ol class="cost-stack">
+      <li class="reveal"><span class="cost-tag">Visible</span><b>Produit remplacé ou remboursé</b><p>Ce que la comptabilité enregistre déjà.</p></li>
+      <li class="reveal" style="--d:60ms"><span class="cost-tag">Souvent oublié</span><b>Transport du remplacement</b><p>Réexpédition, express ou coursier, payés une seconde fois.</p></li>
+      <li class="reveal" style="--d:120ms"><span class="cost-tag">Rarement suivi</span><b>Gestes commerciaux</b><p>Avoirs et remises accordés au cas par cas, sans plafond partagé.</p></li>
+      <li class="reveal" style="--d:180ms"><span class="cost-tag">Invisible</span><b>Temps des conseillers</b><p>Recherche du suivi, relances, allers-retours avec le transporteur.</p></li>
+      <li class="reveal" style="--d:240ms"><span class="cost-tag">Le plus cher</span><b>Le client qui ne revient pas</b><p>Une occasion manquée efface des années de relation.</p></li>
+    </ol>
+  </div>
+</section>
+
 <section class="section" style="background:var(--cream)" id="trop-tard">
   <div class="wrap">
     <h2 class="reveal" style="max-width:18ch">Les outils traditionnels interviennent <em>trop tard.</em></h2>
@@ -238,7 +254,7 @@ def home():
         <h3>PULS</h3>
         <p class="when">Commence à l'événement transporteur</p>
         <ul>
-          <li><i class="ph ph-radar"></i>Détecte l'incident et prévient le client avant qu'il ne s'inquiète.</li>
+          <li><i class="ph ph-broadcast"></i>Détecte l'incident et prévient le client avant qu'il ne s'inquiète.</li>
           <li><i class="ph ph-thermometer-simple"></i>Pondère chaque dossier par la sensibilité du produit et l'échéance.</li>
           <li><i class="ph ph-scales"></i>Compare les solutions possibles avec leur coût, leur délai et leur faisabilité.</li>
           <li><i class="ph ph-pen-nib"></i>Prépare une réponse au ton de votre maison, relue par un conseiller.</li>
@@ -246,12 +262,19 @@ def home():
         <div class="axis"><b>Événement transporteur : intervention</b><span></span><b>Réclamation évitée</b></div>
       </div>
     </div>
-    <div class="caps">
-      <div class="cap reveal"><b>Anticiper</b><p>Détecter les incidents avant les réclamations.</p></div>
-      <div class="cap reveal" style="--d:80ms"><b>Protéger</b><p>Évaluer les risques pour les produits fragiles, périssables ou thermosensibles.</p></div>
-      <div class="cap reveal" style="--d:160ms"><b>Résoudre</b><p>Recommander et coordonner la meilleure solution.</p></div>
-      <div class="cap reveal" style="--d:240ms"><b>Apprendre</b><p>Identifier les défaillances récurrentes et réduire les pertes.</p></div>
-    </div>
+  </div>
+</section>
+
+<section class="section" id="deroule">
+  <div class="wrap">
+    <h2 class="reveal" style="max-width:20ch">Cinq temps, de l'événement transporteur à la leçon tirée.</h2>
+    <ol class="flow-steps" data-flow>
+      <li class="reveal"><i class="ph ph-broadcast" aria-hidden="true"></i><b>Détecter</b><p>Un événement transporteur, un retard ou un message client ouvre un dossier, souvent avant la réclamation.</p></li>
+      <li class="reveal" style="--d:60ms"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><b>Comprendre</b><p>Faits vérifiés, risques estimés et informations manquantes, distingués et sourcés.</p></li>
+      <li class="reveal" style="--d:120ms"><i class="ph ph-scales" aria-hidden="true"></i><b>Arbitrer</b><p>Chaque intervention possible, avec son coût, son délai, son éligibilité et la validation requise.</p></li>
+      <li class="reveal" style="--d:180ms"><i class="ph ph-check-circle" aria-hidden="true"></i><b>Résoudre</b><p>Le conseiller décide ; au-delà de sa délégation, un responsable valide. Tout est tracé.</p></li>
+      <li class="reveal" style="--d:240ms"><i class="ph ph-chart-line" aria-hidden="true"></i><b>Apprendre</b><p>Transporteurs, hubs et interventions comparés sur des incidents vérifiés, pas sur des impressions.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -261,7 +284,7 @@ def home():
     <p class="lede reveal" style="margin-top:20px">Chaque moteur traite une partie du problème. Le conseiller garde la décision finale.</p>
     <div class="engines">
       <a class="engine e-desk reveal" href="plateforme.html#concierge-desk">
-        <div class="engine-body"><span class="name"><i class="ph ph-crown-simple"></i>Concierge Desk</span><h3>Comprendre et résoudre chaque incident.</h3><p>File d'urgence, contexte client, chronologie transporteur, gestes de résolution et réponse préparée.</p></div>
+        <div class="engine-body"><span class="name"><i class="ph ph-crown-simple"></i>Concierge Desk</span><h3>Le poste de décision du service client.</h3><p>File priorisée, criticité expliquée, interventions comparées, approbation, réponse préparée et chronologie du dossier.</p></div>
         <div class="engine-shot"><img src="assets/app-desk.jpg" alt="Concierge Desk" loading="lazy" width="1440" height="1000"></div>
       </a>
       <a class="engine e-thermal reveal" style="--d:80ms" href="plateforme.html#thermal-guard">
@@ -279,9 +302,9 @@ def home():
       <a class="engine e-arbitrage reveal" style="--d:160ms" href="plateforme.html#arbitrage">
         <div class="engine-body"><span class="name"><i class="ph ph-scales"></i>Arbitrage économique</span><h3>La bonne solution, au juste coût.</h3><p>Chaque option est comparée sur le coût, le délai, le stock et l'autorisation requise.</p></div>
         <div class="mini-table" aria-label="Exemple fictif d'arbitrage">
-          <div><span>Réexpédition express</span><em>demain</em><b>24 €</b></div>
-          <div class="best"><span>Coursier depuis boutique</span><em>avant 16 h 30</em><b>45 €</b></div>
-          <div><span>Remboursement total</span><em>validation</em><b>89 €</b></div>
+          <div><span>Réexpédition express</span><em>délégation</em><b>24 €</b></div>
+          <div class="best"><span>Coursier dédié, recommandé</span><em>délégation</em><b>45 €</b></div>
+          <div><span>Remboursement total</span><em>responsable</em><b>89 €</b></div>
         </div>
       </a>
     </div>
@@ -303,9 +326,26 @@ def home():
     <div class="demo-tour" data-tour>
       <ul class="tour-steps reveal" role="tablist" aria-label="Repères de l'écran">{steps}</ul>
       <div class="tour-stage reveal" style="--d:120ms">
-        <div class="frame"><img src="assets/app-desk-tour.jpg" width="1440" height="1300" alt="Dossier ouvert dans le Concierge Desk" loading="lazy"></div>
+        <div class="frame"><img src="assets/app-desk-tour.jpg" width="1440" height="1500" alt="Dossier ouvert dans le Concierge Desk" loading="lazy"></div>
         {spots}
       </div>
+    </div>
+    <p class="reveal tour-cta"><a class="btn btn-dark" href="connexion.html#demo" data-demo-enter>Essayer la démo en ligne <i class="ph ph-arrow-right"></i></a><span class="muted small">Données fictives, aucune action réelle, sans compte.</span></p>
+  </div>
+</section>
+
+<section class="section" style="background:var(--paper);border-top:1px solid var(--line)" id="impact">
+  <div class="wrap">
+    <h2 class="reveal" style="max-width:20ch">Ce que PULS mesure, et comment il le dit.</h2>
+    <p class="lede reveal" style="margin-top:20px">Chaque indicateur affiche sa nature. Une économie estimée n'est jamais présentée comme une économie réalisée.</p>
+    <div class="impact-table reveal">
+      <div class="it-row it-head"><span>Indicateur</span><span>Nature</span><span>Ce qu'il faut pour le mesurer</span></div>
+      <div class="it-row"><span>Dossiers détectés avant réclamation</span><span><i class="nat nat-m">Mesuré</i></span><span>Événements transporteur connectés</span></div>
+      <div class="it-row"><span>Coût engagé par intervention</span><span><i class="nat nat-m">Mesuré</i></span><span>Décisions enregistrées dans PULS</span></div>
+      <div class="it-row"><span>Délai de première réponse et de résolution</span><span><i class="nat nat-m">Mesuré</i></span><span>Horodatage des dossiers réels</span></div>
+      <div class="it-row"><span>Incidents vérifiés par transporteur et par hub</span><span><i class="nat nat-m">Mesuré</i></span><span>Au moins 30 incidents vérifiés par transporteur</span></div>
+      <div class="it-row"><span>Indemnisations récupérées</span><span><i class="nat nat-m">Mesuré</i></span><span>Retour des réclamations transporteur</span></div>
+      <div class="it-row"><span>Pertes évitées</span><span><i class="nat nat-e">Estimé</i></span><span>Résultat réel de chaque dossier ; toujours affiché comme estimation</span></div>
     </div>
   </div>
 </section>

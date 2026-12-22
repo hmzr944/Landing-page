@@ -52,21 +52,26 @@
     const ws = document.getElementById("workspace");
     if (!ws) return;
     const name = S.companyName || S.workspace || "PULS";
-    const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-    ws.innerHTML = `<span class="ws-mark">${esc(initials)}</span><span><b>${esc(name)}</b><span>${esc(S.user)}, ${esc(S.role)}</span></span>`;
+    const initials = (t) => String(t || "?").replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    ws.innerHTML = `<span class="ws-mark">${esc(initials(name))}</span><span><b>${esc(name)}</b><span>${S.mode === "demo" ? "Espace de démonstration" : esc(S.environment === "demo" ? "Environnement de démonstration" : "Production")}</span></span>`;
+    const crumb = document.getElementById("crumb-ws");
+    if (crumb) crumb.textContent = name;
+    const ui = document.getElementById("user-initials"), uid = document.getElementById("user-id");
+    if (ui) ui.textContent = initials(S.user);
+    if (uid) uid.innerHTML = `<b>${esc(S.user)}</b><span>${esc(S.role)}</span>`;
     // Parcours : depuis la démonstration, le passage à un vrai compte est toujours à portée.
     if (S.mode === "demo" && !document.querySelector(".rail-cta")) {
       const cta = document.createElement("div");
       cta.className = "rail-cta";
-      cta.innerHTML = '<p>Données fictives. Créez votre espace pour configurer vos produits, vos règles et votre équipe.</p><a class="btn btn-bx" href="../connexion.html?mode=signup">Créer votre espace</a>';
-      ws.after(cta);
+      cta.innerHTML = '<p>Données fictives. Créez votre espace pour configurer vos produits, vos règles et votre équipe.</p><a class="btn btn-ink btn-sm" href="../connexion.html?mode=signup">Créer votre espace</a>';
+      document.querySelector(".rail-foot")?.prepend(cta);
     }
     const badge = document.querySelector(".sim-badge");
     if (badge) {
-      if (S.mode === "demo") badge.innerHTML = '<i class="ph ph-flask"></i>Démonstration, données fictives';
+      if (S.mode === "demo") badge.innerHTML = '<i class="ph ph-flask"></i>Démonstration';
       else if (S.environment === "demo") badge.innerHTML = '<i class="ph ph-flask"></i>Environnement de démonstration';
       else badge.hidden = true;
-      badge.title = "Aucune commande, aucun remboursement, aucun message réel n'est déclenché.";
+      badge.title = "Données fictives. Aucune commande, aucun remboursement, aucun message réel n'est déclenché.";
     }
   }
 

@@ -2,10 +2,10 @@
    Règle : seuls les fichiers statiques de l'interface sont mis en cache (HTML, CSS, JS, icônes, polices).
    Les données (dossiers, clients, preuves) ne passent jamais par ce cache : toute requête vers une API,
    toute requête non GET et toute requête vers un autre domaine que ceux listés est ignorée. */
-const VERSION = "puls-app-v3";
+const VERSION = "puls-app-v4";
 // Fichiers partagés avec le site (hors du dossier app) : indispensables hors connexion.
 const SHARED = ["../tokens.css", "../config.js", "../supa.js"];
-const SHELL = [...SHARED, "./", "./index.html", "./puls.css", "./puls.js", "./effects.js", "./shell.js", "./demo-data.js", "./demo-policies.js", "./dist/config/index.js", "./dist/config/view.js", "./dist/config/store.js", "./dist/config/errors.js", "./dist/config/validate.js", "./dist/config/types.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const SHELL = [...SHARED, "./", "./index.html", "./puls.css", "./app.css", "./puls.js", "./shell.js", "./demo-data.js", "./demo-policies.js", "./dist/config/index.js", "./dist/config/view.js", "./dist/config/store.js", "./dist/config/errors.js", "./dist/config/validate.js", "./dist/config/types.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 const STATIC_CDN = ["fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", (e) => {

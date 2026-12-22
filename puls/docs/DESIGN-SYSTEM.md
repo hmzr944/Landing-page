@@ -1,77 +1,97 @@
-# PULS : système de design
+# PULS : système de design (version 2)
 
-Source unique : `puls/tokens.css`, chargé par le site public et par l'application. `site.css` et `app/puls.css` ne définissent aucune couleur : ils renvoient aux jetons.
+Source unique : `puls/tokens.css`, chargé par le site public et par l'application. `site.css`, `app/puls.css` et `app/app.css` ne contiennent aucune couleur en dur ; un test l'impose (`site-src/test-site.cjs`, contrôle « palette »).
 
-## Règle des 3 couleurs
+La version 2 remplace la règle des 3 couleurs (ivoire, bordeaux, charbon) par une palette neutre et des accents désaturés, à la demande du brief de refonte. Les anciens noms de variables (`--bordeaux`, `--cream`, `--ink-*`) restent des alias vers les nouveaux jetons pour ne casser aucun module.
 
-| Couleur | Valeur | Rôle |
+## Principes
+
+1. **Le noir agit, le gris nuance, la couleur signale.** Les actions principales et le logo sont noirs. Les accents ne servent qu'aux états (succès, attention, critique, information), jamais à décorer.
+2. **Un état ne repose jamais sur la couleur seule.** Chaque statut a aussi un libellé ou une icône (« Responsable », « Délégation », « Mesuré », « Non mesuré »).
+3. **La nature d'une information est toujours visible** : fait vérifié, risque estimé, action recommandée, simulé, non mesuré.
+
+## Palette
+
+### Neutres
+
+| Jeton | Valeur | Usage |
 |---|---|---|
-| Ivoire | `#F7F3EC` | Fond et surfaces |
-| Bordeaux | `#7A1D2B` | Signature : action principale, urgence, action recommandée |
-| Charbon | `#1D1B19` | Texte, structure, surfaces sombres |
+| `--n-0` | `#FFFFFF` | surfaces surélevées : cartes, champs, menus |
+| `--n-50` | `#F8F8F6` | fond de page |
+| `--n-100` | `#F2F1ED` | zones en retrait, survol, rail de navigation |
+| `--n-200` | `#EAE9E5` | pistes, élément actif sur mobile |
+| `--n-300` | `#E6E5E0` | bordures principales |
+| `--n-400` | `#DAD9D3` | bordures de champs et de boutons secondaires |
+| `--n-500` | `#858580` | **décoratif uniquement** (icônes inactives) : 3,7:1, insuffisant pour du texte |
+| `--n-600` | `#696964` | texte discret minimum : 5,5:1 sur blanc, 4,9:1 sur `--n-100` |
+| `--n-700` | `#555653` | texte secondaire : 7,4:1 |
+| `--n-900` | `#171717` | texte, logo, action principale : 17,9:1 |
+| `--n-925` / `--n-950` | `#222320` / `#171816` | surfaces sombres |
 
-Toute autre teinte est un mélange de ces trois couleurs (`color-mix`) ou une transparence. Il n'y a ni blanc, ni noir pur, ni gris indépendant. L'ancien « papier » mélangé au blanc et la crème `#EFE8DC` du site, deux couleurs cachées, ont été supprimés : la surface la plus claire est désormais l'ivoire pur, réservé aux éléments surélevés, et le fond de page est l'ivoire teinté de 3 % de charbon.
+Écart avec le brief : le gris `#858580` proposé pour le texte discret n'atteint pas le contraste AA (3,5 à 3,7:1). Il est conservé pour le décor et remplacé par `#696964` pour le texte.
 
-Cette palette est celle demandée explicitement dans le brief (ivoire et crème, bordeaux profond, noir presque charbon). Elle n'est donc pas un choix par défaut.
+### États
 
-### Dérivés et contrastes mesurés (WCAG 2.1)
+| Rôle | Texte | Fond | Contraste | Libellé associé |
+|---|---|---|---|---|
+| Critique (rouge éteint) | `#8C4339` | `#F5EDEA` | 6,1:1 | « Prioritaire », « Responsable » |
+| Attention (ambre) | `#7A5E28` | `#F5F0E4` | 5,3:1 | « Validation requise », « En attente » |
+| Succès (sauge) | `#55654F` | `#EDF0EA` | 5,4:1 | « Délégation », « Mesuré », « Confiance élevée » |
+| Information (bleu-gris) | `#5B6873` | `#ECEFF1` | 5,0:1 | « Détecté », « Estimé », « Simulé » |
+| Pierre | `#8A8378` | | | barres de graphiques uniquement |
 
-| Jeton | Composition | Usage | Contraste |
-|---|---|---|---|
-| `--surface-raised` | ivoire | cartes, champs, menus | |
-| `--surface-page` | charbon 3 % | fond de page | |
-| `--surface-sunken` | charbon 6 % | zones en retrait, onglets | |
-| `--surface-strong` | charbon 10 % | survol, pistes | |
-| `--text-1` | charbon | texte principal | 15,5:1 sur ivoire |
-| `--text-2` | charbon 74 % | texte secondaire | 6,9:1 sur ivoire |
-| `--text-3` | charbon 68 % | **minimum pour tout texte** | 5,6:1 sur ivoire, 5,0:1 sur surface en retrait |
-| `--text-on-dark-2` | ivoire 70 % sur charbon | texte secondaire sur fond sombre | 8,1:1 |
-| `--accent` | bordeaux | texte et boutons d'action | 9,3:1 sur ivoire |
-| `--accent-wash` | bordeaux 8 % | fond d'alerte | bordeaux dessus : 8,1:1 |
-| `--accent-on-dark` | bordeaux 45 % | accent sur fond charbon | 6,4:1 |
-| `--line-1`, `--line-2` | charbon 12 % et 22 % transparents | traits décoratifs | non soumis au contraste du texte |
+Sur fond sombre : texte `#F8F8F6` (16,8:1), texte secondaire `#A3A39E` (7,0:1).
 
-Correction apportée : les textes secondaires étaient à 58-60 % de charbon (4,1 à 4,4:1), sous le seuil AA de 4,5:1. Ils passent à 68 % minimum.
+## Logo
 
-### Règles d'usage
-- **Bordeaux** : une seule action principale par écran ; urgence et criticité ; le losange de l'action recommandée. Jamais en décoration de fond étendue.
-- **Charbon** : structure (tuiles sombres, bulles d'information). Un seul bloc sombre par composition.
-- **Les trois niveaux de vérité** se distinguent par la forme, jamais par une quatrième couleur : pastille pleine (fait vérifié), pastille pointillée (risque estimé), losange bordeaux (action recommandée).
-- **Thème clair uniquement**, choix de marque. Un thème sombre devra dériver des mêmes trois couleurs.
+Le cercle noir contenant le tracé du pouls, en blanc, et le mot PULS en noir. Sur fond sombre (page de connexion), la version inverse : cercle blanc, tracé noir. Aucun dégradé, aucune variante colorée. Le tracé n'est pas animé dans l'application.
 
 ## Typographie
-- **Outfit** pour les titres : graisse 400 à 500, approche serrée (-0,035 à -0,045 em).
-- **GT Walsheim** pour le texte et les boutons (licence à déposer dans `fonts/`), avec Figtree en repli.
-- **Accent dans un titre** : même famille, graisse 500, en bordeaux. Jamais de changement de police.
-- **Titre du hero** : 2 lignes maximum, `clamp(42px, 5.3vw, 78px)`.
 
-## Formes
-Les boutons et les puces sont en pilule. Les champs ont un rayon de 10 à 12 px, les cartes 18 px, les cadres produit 22 px.
+- **Geist** pour les titres et le texte, **Geist Mono** pour les chiffres, références et horodatages (chiffres tabulaires activés partout).
+- Ce choix remplace Outfit et GT Walsheim : une seule famille, plus compacte, mieux adaptée à une interface dense. GT Walsheim n'était de plus pas chargé (police commerciale sans fichier dans le projet).
+- Application : 14 px de base, titres de vue 14 px en gras, titre de dossier 22 px. Site : titres 36 à 60 px, poids 500, interlettrage serré.
+- Emphase dans un titre : même famille, couleur graphite (`--n-700`), jamais une autre police.
+
+## Géométrie
+
+| Élément | Rayon |
+|---|---|
+| Étiquettes, touches | 4 px (`--radius-xs`) |
+| Boutons, champs, lignes de liste | 6 px (`--radius-sm`) |
+| Cartes et panneaux de l'app | 8 px (`--radius-md`) |
+| Cadres du site, captures | 12 px (`--radius-lg`) |
+| Puces de filtre | pilule |
+
+Ombres réservées aux couches réellement superposées (menus, palette, notifications) : `--shadow-3`. Les cartes posées sur la page n'ont qu'une bordure.
 
 ## Mouvement
-| Surface | Intensité | Règle |
+
+| Jeton | Durée | Usage |
 |---|---|---|
-| Application | 3 / 10 | Retours locaux de 150 à 200 ms, aucune transition plein écran |
-| Site | 6 / 10 | GSAP (ScrollTrigger, SplitText), chaque animation est justifiée dans `motion.js` |
+| `--dur-instant` | 100 ms | survol, appui |
+| `--dur-fast` | 160 ms | menus, palette, bandeaux |
+| `--dur-base` | 220 ms | apparition d'un bloc, sortie d'un dossier de la file |
+| `--dur-slow` | 320 ms | barres de score |
+| `--dur-reveal` | 700 ms | révélations du site uniquement |
 
-Animations du site et leur raison :
-- **Titres révélés par lignes** (hiérarchie) : le message passe avant le reste.
-- **Produit qui se redresse au défilement** (narration) : l'outil passe au premier plan.
-- **Frise de l'incident qui progresse** (narration) : chaque étape s'allume quand la ligne l'atteint.
-- **Moteurs en cascade** (hiérarchie) : dans l'ordre de lecture du bento.
-- **Visite épinglée sur grand écran** (narration) : la capture reste fixe pendant que les repères défilent.
-- **Pouls qui se trace** (identité) : une fois dans le hero, au défilement dans l'appel final.
-- **Lignes du simulateur recalculées** (retour d'état) : on voit que le changement a été pris en compte.
+Courbes : `--ease-standard`, `--ease-out` (entrées), `--ease-exit` (sorties). Aucun rebond.
 
-Garde-fous :
-- Les états de départ sont posés par GSAP. Sans la bibliothèque, ou avec `prefers-reduced-motion`, rien n'est masqué.
-- Aucun écouteur `scroll` : tout passe par ScrollTrigger.
+Règles :
+- **Application** : retours locaux seulement. Pas d'animation continue, pas de transition plein écran. Un dossier résolu glisse hors de la file ; un dossier envoyé en validation reste en place, marqué.
+- **Site** (GSAP, ScrollTrigger, SplitText, dans `motion.js`) : titre du hero révélé mot à mot, chronologie de l'incident éclairée au défilement, moteurs révélés dans l'ordre de lecture. Chaque animation a sa raison écrite en commentaire. Aucun détournement du défilement.
+- `prefers-reduced-motion` : tout est visible et statique (testé sur le site et dans l'app).
 
-## Contrôle anti-slop (skill design-taste-frontend)
-Vérifié sur le site :
-- Aucun tiret cadratin.
-- Aucune étiquette en surtitre, aucune numérotation de section.
-- Aucun indicateur de défilement, aucune pastille décorative.
-- Une seule intention par libellé d'action (« Demander une démonstration », « Essayer la démo en ligne », « Découvrir la plateforme »).
-- Captures réelles du produit, aucune fausse interface en `div`.
-- Le hero tient dans l'écran.
+## Composants de l'application
+
+- **Coquille** : rail groupé (Opérations, Pilotage, Espace), fil d'Ariane, déclencheur de palette (Ctrl K), centre de notifications, menu utilisateur. Sur mobile : barre de navigation basse.
+- **Palette de commandes** : modules, dossiers ouverts, actions ; navigation au clavier, `aria-activedescendant`.
+- **Notifications** : uniquement dérivées de l'état (validations en attente, dossiers détectés, expéditions à risque). Aucune notification fictive.
+- **Concierge Desk** : file groupée par priorité avec exposition financière, dossier en deux colonnes (contenu, propriétés), criticité en quatre axes séparés avec bloc de confiance, moteur de décision en tableau, réponse, chronologie en huit étapes.
+- **Intelligence** : registre d'indicateurs où chaque ligne dit sa nature (Mesuré, Simulé, Non mesuré) et sa source.
+
+## Accessibilité
+
+- Cible WCAG 2.2 AA. Contrastes ci-dessus mesurés.
+- Focus visible partout (`--focus`), lien d'évitement, dialogues natifs, menus fermables par Échap avec retour du focus.
+- Raccourcis : Ctrl K, `/`, J et K, 1 à 5, G puis D, T, P, C, I, F.

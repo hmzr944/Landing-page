@@ -25,68 +25,90 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Deux familles : Outfit (titres) et GT Walsheim (texte, boutons).
-       GT Walsheim est une police sous licence (Grilli Type) : déposer les fichiers .woff2 dans puls/fonts/.
-       En leur absence, Figtree (forme géométrique proche) prend le relais. -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Une famille : Geist (texte et titres), Geist Mono (identifiants, chiffres alignés). -->
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="puls.css">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <a class="skip" href="#view">Aller au contenu</a>
   <div class="shell">
-    <aside class="rail" aria-label="Moteurs PULS">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 60 24"><path class="base" id="brand-ecg-base" d=""/><path id="brand-ecg" d=""/></svg></span>
-        <span class="brand-name">PULS<em>Save the experience</em></span>
+    <aside class="rail" aria-label="Navigation principale">
+      <div class="rail-top">
+        <a class="brand" href="../index.html" aria-label="PULS, retour au site">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M0 12 h12 l3 -3 l3 3 h3 l3 -10 l3 18 l3 -8 h4 l4 -4 l4 4 h18"/></svg></span>
+          <span class="brand-name">PULS</span>
+        </a>
       </div>
+      <div class="workspace" id="workspace" aria-label="Espace de travail"></div>
       <nav class="rail-nav">
-        <span class="rail-pill" aria-hidden="true"></span>
-        <button class="rail-link" data-view="desk"><i class="ph ph-crown-simple"></i><span>Concierge Desk</span><kbd>G D</kbd></button>
+        <p class="rail-group">Opérations</p>
+        <button class="rail-link" data-view="desk"><i class="ph ph-tray"></i><span>Concierge Desk</span><kbd>G D</kbd></button>
         <button class="rail-link" data-view="thermal"><i class="ph ph-thermometer-simple"></i><span>Thermal Guard</span><kbd>G T</kbd></button>
-        <button class="rail-link" data-view="proof"><i class="ph ph-camera"></i><span>Proof Studio</span><kbd>G P</kbd></button>
+        <button class="rail-link" data-view="proof"><i class="ph ph-images-square"></i><span>Proof Studio</span><kbd>G P</kbd></button>
         <button class="rail-link" data-view="carrier"><i class="ph ph-truck"></i><span>Carrier Autopsy</span><kbd>G C</kbd></button>
-        <span class="rail-sep" aria-hidden="true"></span>
-        <button class="rail-link is-soon" disabled title="Module en cours de développement"><i class="ph ph-chart-line-up"></i><span>Intelligence</span><span class="soon">Bientôt</span></button>
+        <p class="rail-group">Pilotage</p>
+        <button class="rail-link" data-view="intel"><i class="ph ph-chart-line"></i><span>Intelligence</span><kbd>G I</kbd></button>
+        <p class="rail-group">Espace</p>
         <button class="rail-link" data-view="config"><i class="ph ph-sliders-horizontal"></i><span>Configuration</span><kbd>G F</kbd></button>
       </nav>
       <div class="rail-foot">
-        <div class="legend">
-          <span class="lvl lvl-fait">Fait vérifié</span>
-          <span class="lvl lvl-risque">Risque estimé</span>
-          <span class="lvl lvl-action">Action recommandée</span>
-        </div>
-        <div class="workspace" id="workspace"></div>
-        <div class="rail-actions">
-          <button class="ghost-btn" data-open-help><i class="ph ph-keyboard"></i>Raccourcis <kbd>?</kbd></button>
-          <button class="ghost-btn" id="install-btn" hidden><i class="ph ph-download-simple"></i>Installer</button>
-          <button class="ghost-btn" id="logout-btn"><i class="ph ph-sign-out"></i>Déconnexion</button>
-        </div>
+        <details class="legend-box">
+          <summary>Lire les niveaux de vérité</summary>
+          <div class="legend">
+            <span class="lvl lvl-fait">Fait vérifié</span>
+            <span class="lvl lvl-risque">Risque estimé</span>
+            <span class="lvl lvl-action">Action recommandée</span>
+          </div>
+        </details>
+        <button class="ghost-btn" id="install-btn" hidden><i class="ph ph-download-simple"></i>Installer l'application</button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div class="topbar-title">
+        <div class="crumbs">
+          <span class="crumb-ws" id="crumb-ws">PULS</span>
+          <i class="ph ph-caret-right" aria-hidden="true"></i>
           <h1 id="view-title">Concierge Desk</h1>
-          <p id="view-sub">Décider et résoudre, dossier par dossier.</p>
+          <p id="view-sub" class="sr-only">Décider et résoudre, dossier par dossier.</p>
         </div>
-        <label class="search">
-          <i class="ph ph-magnifying-glass"></i>
-          <span class="sr-only">Rechercher un dossier</span>
-          <input id="search" type="search" placeholder="Client, commande, ville" autocomplete="off">
-          <kbd>/</kbd>
-        </label>
-        <div class="monitor" title="Pouls du SAV : il accélère avec le nombre de dossiers critiques">
-          <span class="monitor-label">Pouls SAV<b><span id="pulse-n">58</span> bpm</b></span>
-          <span class="monitor-strip"><svg viewBox="0 0 300 24" width="300" height="24"><path id="ecg" d=""/></svg></span>
-        </div>
-        <div class="sim-badge" title="Aucune commande, aucun remboursement, aucun message réel n'est déclenché.">
-          <i class="ph ph-flask"></i>Prototype, données fictives
+        <button class="cmdk-trigger" id="cmdk-btn" type="button" aria-haspopup="dialog">
+          <i class="ph ph-magnifying-glass"></i><span>Rechercher ou aller à</span><kbd>Ctrl K</kbd>
+        </button>
+        <div class="topbar-actions">
+          <span class="sim-badge" title="Aucune commande, aucun remboursement, aucun message réel n'est déclenché."><i class="ph ph-flask"></i>Démonstration</span>
+          <div class="pop-wrap">
+            <button class="icon-btn topbar-icon" id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel" aria-label="Notifications">
+              <i class="ph ph-bell"></i><span class="notif-count" id="notif-count" hidden></span>
+            </button>
+            <div class="popover notif-panel" id="notif-panel" role="dialog" aria-label="Notifications" hidden></div>
+          </div>
+          <div class="pop-wrap">
+            <button class="user-btn" id="user-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"><span class="avatar-sm" id="user-initials">?</span></button>
+            <div class="popover user-menu" id="user-menu" role="menu" hidden>
+              <div class="user-id" id="user-id"></div>
+              <button class="menu-item" role="menuitem" data-open-help><i class="ph ph-keyboard"></i>Raccourcis clavier<kbd>?</kbd></button>
+              <a class="menu-item" role="menuitem" href="../index.html"><i class="ph ph-arrow-square-out"></i>Site PULS</a>
+              <button class="menu-item" role="menuitem" id="logout-btn"><i class="ph ph-sign-out"></i>Déconnexion</button>
+            </div>
+          </div>
         </div>
       </header>
       <section id="view" class="view" aria-live="polite"><div class="tile" aria-label="Chargement"><div class="skel"><span></span><span></span><span></span><span></span></div></div></section>
     </main>
+  </div>
+
+  <div class="cmdk" id="cmdk" hidden>
+    <div class="cmdk-scrim" data-cmdk-close></div>
+    <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Rechercher ou aller à">
+      <label class="cmdk-input"><i class="ph ph-magnifying-glass"></i><span class="sr-only">Rechercher</span>
+        <input id="cmdk-input" type="text" placeholder="Dossier, client, module, action" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list"></label>
+      <ul class="cmdk-list" id="cmdk-list" role="listbox"></ul>
+      <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span></div>
+    </div>
   </div>
 
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
@@ -97,8 +119,10 @@
       <div><dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Dossier suivant, précédent</dd></div>
       <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Choisir un geste de résolution</dd></div>
       <div><dt><kbd>R</kbd></dt><dd>Modifier la réponse au client</dd></div>
-      <div><dt><kbd>/</kbd></dt><dd>Rechercher</dd></div>
-      <div><dt><kbd>G</kbd> puis <kbd>D</kbd> <kbd>T</kbd> <kbd>P</kbd> <kbd>C</kbd> <kbd>F</kbd></dt><dd>Changer de moteur, F : configuration</dd></div>
+      <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Rechercher ou aller à</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Filtrer la file</dd></div>
+      <div><dt><kbd>4</kbd> <kbd>5</kbd></dt><dd>Surveiller, relancer le transporteur</dd></div>
+      <div><dt><kbd>G</kbd> puis <kbd>D</kbd> <kbd>T</kbd> <kbd>P</kbd> <kbd>C</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>Changer de module (I : intelligence, F : configuration)</dd></div>
       <div><dt><kbd>Échap</kbd></dt><dd>Fermer, quitter un champ</dd></div>
     </dl>
     <form method="dialog"><button class="btn btn-ink">Compris</button></form>
@@ -109,7 +133,6 @@
   <script src="../supa.js"></script>
   <script src="demo-data.js"></script>
   <script src="demo-policies.js"></script>
-  <script src="effects.js"></script>
   <script src="puls.js"></script>
   <!-- Module TypeScript compilé (src/config -> dist/config) ; il s'enregistre dans window.PULS. -->
   <script type="module" src="dist/config/index.js"></script>

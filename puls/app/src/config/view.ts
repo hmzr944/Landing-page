@@ -312,13 +312,24 @@ function tabPolicies(): string {
 
 function policySummary(set: PolicySet, v: PolicyVersion): string {
   const b = v.body as Record<string, any>;
+  // Règles énoncées en phrases : un opérateur non technique doit pouvoir les relire sans ouvrir le JSON.
   if (set.kind === "authorization" && b.limits) {
-    return `<table class="cfg-table"><thead><tr><th>Rôle</th><th>Plafond engagé sans validation</th></tr></thead><tbody>${(Object.keys(ROLE_LABEL) as Role[]).map((r) =>
-      `<tr><td>${ROLE_LABEL[r]}</td><td>${typeof b.limits[r] === "number" ? euro(b.limits[r]) : unknown}</td></tr>`).join("")}</tbody></table>`;
+    const sentence = (r: Role) => {
+      const v = b.limits[r];
+      if (typeof v !== "number") return `<p class="rule-sentence">${ROLE_LABEL[r]} : plafond ${unknown}.</p>`;
+      if (v === 0) return `<p class="rule-sentence">${ROLE_LABEL[r]} : <b>aucun engagement financier</b> sans validation.</p>`;
+      return `<p class="rule-sentence">${ROLE_LABEL[r]} : engage jusqu'à <b>${euro(v)}</b> seul ; au-delà, un rôle au plafond suffisant valide.</p>`;
+    };
+    return `<div>${(Object.keys(ROLE_LABEL) as Role[]).map(sentence).join("")}</div>`;
   }
   if (set.kind === "resolution" && b.courier) {
-    return `<dl class="kv cfg-kv"><dt>Zones coursier</dt><dd>${esc((b.courier.zones || []).join(", ")) || unknown}</dd><dt>Commande avant</dt><dd>${show(b.courier.order_before_hour, " h")}</dd><dt>Remise avant</dt><dd>${show(b.courier.delivered_before)}</dd>
-      ${b.goodwill ? Object.entries(b.goodwill).map(([k, r]) => `<dt>Geste « ${esc(k)} »</dt><dd>${Math.round(Number(r) * 100)} %</dd>`).join("") : ""}</dl>`;
+    const zones = (b.courier.zones || []).join(", ");
+    const gw = b.goodwill ? Object.entries(b.goodwill).map(([k, r]) => `« ${esc(k)} » ${Math.round(Number(r) * 100)} %`).join(", ") : "";
+    return `<div>
+      <p class="rule-sentence">Coursier possible à <b>${esc(zones) || "aucune zone"}</b>, pour une commande passée avant <b>${show(b.courier.order_before_hour, " h")}</b>, remise avant <b>${show(b.courier.delivered_before)}</b>.</p>
+      ${gw ? `<p class="rule-sentence">Gestes commerciaux autorisés, en part de la valeur de commande : ${gw}.</p>` : ""}
+      ${b.reship ? `<p class="rule-sentence">Réexpédition : <b>${show(b.reship.standard_hours, " h")}</b> en standard, <b>${show(b.reship.express_hours, " h")}</b> en express.</p>` : ""}
+    </div>`;
   }
   return `<pre class="cfg-pre">${esc(JSON.stringify(v.body, null, 2))}</pre>`;
 }

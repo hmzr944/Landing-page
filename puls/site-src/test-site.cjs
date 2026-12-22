@@ -119,6 +119,7 @@ const ok = (cond, msg) => { console.log(`${cond ? "OK  " : "FAIL"} ${msg}`); if 
   ok(cached.every((u) => /\.(html|css|js|png|webmanifest)$|\/$/.test(u)), `PWA : cache limité aux fichiers d'interface (${cached.length} fichiers)`);
   const ls = await p.evaluate(() => Object.keys(localStorage));
   ok(!ls.some((k) => /session|case|dossier/i.test(k)), "app : aucune donnée de session ni de dossier dans localStorage");
+  await p.click("#user-btn");
   await p.click("#logout-btn");
   await p.waitForURL(/connexion\.html\?out=1/);
   ok(await p.isVisible("#logout-note"), "déconnexion : session effacée et message affiché");
@@ -142,8 +143,8 @@ const ok = (cond, msg) => { console.log(`${cond ? "OK  " : "FAIL"} ${msg}`); if 
   const lines = await p.evaluate(() => { const h = document.querySelector(".hero-title"); return Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); });
   ok(lines <= 2, `hero : titre sur ${lines} ligne(s) à 1440 px`);
   ok(await p.evaluate(() => !!window.gsap && !!window.ScrollTrigger && !!window.SplitText), "GSAP, ScrollTrigger et SplitText chargés");
-  const css = await p.evaluate(async () => (await (await fetch("site.css")).text()) + (await (await fetch("app/puls.css")).text()));
-  ok(!/#[0-9a-f]{3,8}\b/i.test(css.replace(/%23[0-9a-f]+/gi, "")) && !/\bwhite\)/.test(css), "palette : aucune couleur en dur hors tokens.css (règle des 3 couleurs)");
+  const css = await p.evaluate(async () => (await (await fetch("site.css")).text()) + (await (await fetch("app/puls.css")).text()) + (await (await fetch("app/app.css")).text()));
+  ok(!/#[0-9a-f]{3,8}\b/i.test(css.replace(/%23[0-9a-f]+/gi, "")) && !/\bwhite\)/.test(css), "palette : aucune couleur en dur hors tokens.css (site, app)");
 
   // 5 quater. mouvement réduit : rien n'est masqué
   const rm = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });

@@ -116,6 +116,34 @@ function mockSupabase(page, log) {
   ok((await d.textContent("[data-send]")).includes("Résoudre"), "démo : avoir de 18 € dans la délégation");
   ok((await d.textContent("#reply")).includes("sans IA"), "démo : le brouillon est présenté comme un modèle de texte, pas comme de l'IA");
   ok((await d.inputValue("textarea.reply")).includes("La Conciergerie Maison Valcour"), "démo : signature lue dans la politique de ton");
+  // Moteur de décision : la recommandation n'est pas l'option la moins chère
+  const reco = await d.evaluate(() => { const r = document.querySelector(".dec-opt .tag-reco")?.closest(".dec-opt"); return r && r.querySelector(".dec-cost").textContent; });
+  ok(reco && !reco.startsWith("0"), `décision : intervention recommandée non choisie au moindre coût (${reco && reco.trim().split(/\s+/)[0]} €)`);
+  ok(await d.locator(".dec-opt").count() >= 8, "décision : réexpédition, coursier, geste, remboursements, transporteur, surveillance comparés");
+  ok((await d.textContent(".cd-props")).includes("Aucune : pas de capteur"), "confiance : la mesure absente du colis est dite, jamais inventée");
+  // Envoi en validation : le dossier reste dans la file, marqué en attente
+  await d.click('[data-opt="full"]');
+  await d.check("#read-ok");
+  await d.click("[data-send]");
+  await d.waitForTimeout(400);
+  ok(await d.locator(".q-item").count() === 7, "validation : le dossier reste dans la file tant qu'un responsable n'a pas validé");
+  await d.click('[data-filter="pending"]');
+  ok(await d.locator(".q-item").count() === 1, "filtre « En validation » : 1 dossier");
+  ok((await d.textContent("#notif-count")).trim() !== "0", "notifications : la validation en attente apparaît");
+  await d.click("#notif-btn");
+  ok((await d.textContent("#notif-panel")).includes("Validation requise"), "notifications : dérivées de l'état réel de la session");
+  await d.keyboard.press("Escape");
+  await d.click('[data-filter="all"]');
+  // Palette de commandes
+  await d.keyboard.press("Control+k");
+  ok(await d.isVisible("#cmdk-input"), "palette : Ctrl K l'ouvre");
+  await d.keyboard.type("intellig");
+  await d.keyboard.press("Enter");
+  await d.waitForSelector(".ledger");
+  ok((await d.textContent("#view-title")) === "Intelligence", "palette : navigation au clavier vers Intelligence");
+  const ledger = await d.textContent(".ledger");
+  ok(ledger.includes("Non mesuré") && ledger.includes("Simulé") && ledger.includes("Mesuré"), "intelligence : chaque indicateur dit sa nature (mesuré, simulé, non mesuré)");
+  ok(/Décisions prises\s*1/.test(ledger.replace(/\s+/g, " ")), "intelligence : la décision de la session est comptée");
   await d.keyboard.press("Escape");
   await d.keyboard.press("g"); await d.keyboard.press("p");
   await d.waitForSelector("[data-sim-photos]");
