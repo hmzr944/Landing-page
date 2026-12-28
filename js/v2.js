@@ -72,6 +72,39 @@
       ${subs.length ? `<nav class="a-progs" aria-labelledby="aProgsT"><h2 id="aProgsT">Programmes</h2>${subs.slice(0, 12).map((s) => `<a href="${A.link(s.id, s.root.id)}" title="${A.esc(s.title)}" ${pc(s)} ${s.id === sid ? 'aria-current="page"' : ''}>${icone(s)}<span>${A.esc(s.title)}</span></a>`).join('')}${subs.length > 12 ? `<a href="#/cours"><span>Voir les ${subs.length} programmes</span></a>` : ''}</nav>` : ''}`;
   }
 
+  /* ---------- Barre du haut (téléphone et tablette) ----------
+     Trois espaces racines : grand titre dans la page. Partout ailleurs : un retour vers le niveau au-dessus.
+     Le titre passe dans la barre quand celui de la page a défilé. */
+  const AUJ = ['#/', 'Aujourd’hui'], PROG = ['#/cours', 'Mon programme'], PRO = ['#/progression', 'Mes progrès'];
+  const DESSUS = { study: AUJ, method: AUJ, billing: AUJ, share: AUJ, trophies: PRO, mesure: PRO, explorer: PROG, studio: PROG, pratiquer: AUJ, compagnon: AUJ, connaissance: PRO };
+  let veille = null;
+  function dessus(v) {
+    if (v.name !== 'subject') return DESSUS[v.name === 'space' ? v.sp : v.name] || null;
+    const s = A.state().subjects.find((x) => x.id === v.sid), r = s && A.find(s.root, v.nid);
+    return r && r.parent ? [A.link(s.id, r.parent.id), r.parent.title] : PROG;
+  }
+  function barre(v) {
+    const tb = document.querySelector('.topbar'), app = document.getElementById('app'), h = document.documentElement; if (!tb || !A) return;
+    let ret = tb.querySelector('.a-retour');
+    if (!ret) {
+      tb.querySelector('.brand').insertAdjacentHTML('afterend', `<a class="icon-btn a-retour" href="#/">${A.ic('caret-left')}</a><span class="a-barre-t" aria-hidden="true"></span>`);
+      tb.querySelector('#settingsBtn').insertAdjacentHTML('beforebegin', `<a class="icon-btn a-cherche" href="#/compagnon" aria-label="Chercher dans mes cours">${A.ic('magnifying-glass')}</a>`);
+      ret = tb.querySelector('.a-retour');
+    }
+    const up = dessus(v), seul = v.name === 'home' && !A.state().subjects.length;
+    ret.hidden = !up; if (up) { ret.href = up[0]; ret.setAttribute('aria-label', `Retour : ${up[1]}`); }
+    h.classList.toggle('barre-racine', !up && !seul); h.classList.toggle('barre-marque', seul); h.classList.remove('barre-titre');
+    const t = [...app.querySelectorAll('.a-date b, h1, textarea.title-input')].find((e) => e.getClientRects().length && !e.closest('.tree-pane'));
+    // carte et révision d'un programme : pas de titre dans la page, il reste donc dans la barre
+    const s = v.name === 'subject' && A.state().subjects.find((x) => x.id === v.sid);
+    tb.querySelector('.a-barre-t').textContent = t ? (t.value || t.textContent).trim() : s ? s.title : '';
+    if (!t && s) h.classList.add('barre-titre');
+    if (veille) veille.disconnect();
+    if (!t || !window.IntersectionObserver) return;
+    veille = new IntersectionObserver(([e]) => h.classList.toggle('barre-titre', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: '-52px 0px 0px 0px' });
+    veille.observe(t);
+  }
+
   /* ---------- Aujourd'hui ---------- */
   function action(f) {
     const { esc, ic, link } = A, ov = f.ov, plan = f.plan;
@@ -96,19 +129,19 @@
   }
   function suites(f) {
     const { esc, link } = A, out = [], st = A.state(), p = f.plan;
-    const l = (href, t, s, act) => (act ? `<button type="button" data-act="${act}"><b>${t}</b><span>${s}</span></button>` : `<a href="${href}"><b>${t}</b><span>${s}</span></a>`);
+    const l = (href, t, s, act, sub, i) => { const x = `<i class="a-ico" ${pc(sub)} aria-hidden="true">${A.ic(i, true)}</i><b>${t}</b><span>${s}</span>`; return act ? `<button type="button" data-act="${act}">${x}</button>` : `<a href="${href}">${x}</a>`; };
     const lv = st.lastVisit && st.subjects.find((s) => s.id === st.lastVisit.sid), n = lv && A.find(lv.root, st.lastVisit.nid);
-    if (n && f.kind !== 'resume' && Date.now() - st.lastVisit.at < 14 * SRS.DAY) out.push(l(link(lv.id, n.node.id), esc(n.node.title), 'Reprendre là où tu t’étais arrêté'));
-    if (p.lesson && f.kind !== 'lesson') out.push(l('', esc(p.lesson.n.title), `${p.lesson.late ? 'Leçon en retard' : 'Prochaine leçon'}, ${esc(p.lesson.s.title)}`, 'lesson-next'));
+    if (n && f.kind !== 'resume' && Date.now() - st.lastVisit.at < 14 * SRS.DAY) out.push(l(link(lv.id, n.node.id), esc(n.node.title), 'Reprendre là où tu t’étais arrêté', '', lv, 'clock-counter-clockwise'));
+    if (p.lesson && f.kind !== 'lesson') out.push(l('', esc(p.lesson.n.title), `${p.lesson.late ? 'Leçon en retard' : 'Prochaine leçon'}, ${esc(p.lesson.s.title)}`, 'lesson-next', p.lesson.s, 'graduation-cap'));
     const fr = p.fragile.find((x) => x.n !== f.n);
-    if (fr) out.push(l(link(fr.s.id, fr.n.id), esc(fr.n.title), `À consolider. ${esc(Mastery.reasonOf(fr.n, 'fragile'))}`));
+    if (fr) out.push(l(link(fr.s.id, fr.n.id), esc(fr.n.title), `À consolider. ${esc(Mastery.reasonOf(fr.n, 'fragile'))}`, '', fr.s, 'first-aid'));
     const ex = st.subjects.filter(examen).sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
-    if (ex) { const ns = Mastery.notions(ex); out.push(l(link(ex.id, ex.root.id), esc(ex.title), `${examen(ex)}, ${ns.filter((x) => x.state === 'new').length} notions à découvrir`)); }
+    if (ex) { const ns = Mastery.notions(ex); out.push(l(link(ex.id, ex.root.id), esc(ex.title), `${examen(ex)}, ${ns.filter((x) => x.state === 'new').length} notions à découvrir`, '', ex, 'calendar')); }
     return out.slice(0, 3);
   }
   // Les autres façons de commencer (js/onboarding.js) : mêmes actions qu'avant, en liens discrets
   const portes = () => `<div class="a-portes"><button type="button" data-act="import-pdf">${A.ic('file-arrow-up')}Importer un PDF</button>${(window.Onboarding && Onboarding.ENTRIES || []).filter(([k]) => k !== 'importer').map(([k, i, t, s]) => `<button type="button" data-act="door" data-entry="${k}" title="${A.esc(s)}">${A.ic(i)}${{ parler: 'Dicter ce que je sais', scanner: 'Photographier une page', discuter: 'En discuter avec Pousse', tester: 'Me tester d’abord' }[k] || t}</button>`).join('')}</div>`;
-  const demander = () => `<form class="a-demande" role="search"><label for="aQ">Que veux-tu apprendre ?</label><div><input class="input" id="aQ" name="q" maxlength="200" autocomplete="off" placeholder="Un sujet, une question ou un objectif…" /><button class="btn" type="submit">Commencer</button></div></form>`;
+  const demander = () => `<form class="a-demande" role="search"><label for="aQ">Que veux-tu apprendre ?</label><div><input class="input" id="aQ" name="q" maxlength="200" autocomplete="off" placeholder="Un sujet, une question ou un objectif…" /><button class="btn" type="submit"><span>Commencer</span>${A.ic('arrow-right')}</button></div></form>`;
   function brancherDemande(app) {
     const f = app.querySelector('.a-demande'); if (!f) return;
     f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.elements.q.value.trim(); if (v) location.hash = `#/explorer/${encodeURIComponent(v)}`; else f.elements.q.focus(); });
@@ -119,10 +152,11 @@
     const td = SRS.today(st.stats), serie = SRS.streak(st.stats), rep = ns.filter(aReprendre).length;
     const nl = (window.Mastery.counts(ns).new);
     app.innerHTML = `<section class="home a-page a-jour" data-focus="${f.kind}">
+      <p class="a-date"><span>${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</span><b>Aujourd’hui</b></p>
       <div class="a-action" ${pc(x.s)} aria-labelledby="todayTitle">
         <div class="a-action-t"><h1 id="todayTitle">${x.titre}</h1><p>${x.texte}</p><div class="row-btns">${x.b}</div></div>
         <figure><a href="${A.link(x.s.id, x.s.root.id)}">${cernes(ns, { size: 300, graine: x.s.id, trace, label: `${x.s.title} : ${resume(ns).join(', ')}` })}</a>
-          <figcaption><b>${esc(x.s.title)}</b> Un cerne par notion.${rep ? ' <span class="k-rep">En brique, ce qui est à reprendre.</span>' : ''}${nl ? ' En pointillé, ce qui reste à découvrir.' : ''}</figcaption></figure>
+          <figcaption><b>${esc(x.s.title)}</b> <span class="k-un">Un cerne par notion.</span>${rep ? ' <span class="k-rep">En brique, ce qui est à reprendre.</span>' : ''}${nl ? ' En pointillé, ce qui reste à découvrir.' : ''}</figcaption></figure>
       </div>
       <div class="a-deux">
         <section aria-labelledby="aSuiteT"><h2 id="aSuiteT">${suite.length ? 'Ensuite' : 'À ton rythme'}</h2>
@@ -157,13 +191,13 @@
         return `<li data-open="${s.id}" ${pc(s)}>${cernes(ns, { size: 112, graine: s.id })}
           <div><h2><a href="${link(s.id, s.root.id)}">${esc(s.title)}</a></h2>
           <p>${[...resume(ns), e].filter(Boolean).join(' · ')}</p>
-          ${suite ? `<p class="a-suite">Ensuite : <a href="${link(s.id, suite.id)}">${esc(suite.title)}</a></p>` : '<p class="a-suite">Toutes les notions ont été travaillées.</p>'}</div>
+          ${suite ? `<p class="a-suite"><span>Ensuite :</span> <a href="${link(s.id, suite.id)}">${esc(suite.title)}</a></p>` : '<p class="a-suite">Toutes les notions ont été travaillées.</p>'}</div>
           <button class="icon-btn" data-act="edit-subject" data-id="${s.id}" aria-label="Modifier « ${esc(s.title)} »">${ic('pencil-simple')}</button></li>`;
       }).join('')}</ul>
       <section class="a-outils" aria-labelledby="aOutT"><h2 id="aOutT">Construire et découvrir</h2>
-        <ul class="a-liste"><li><a href="#/studio"><b>Construire un parcours</b><span>Depuis un plan, un document ou ce que tu sais déjà</span></a></li>
-        <li><a class="learn-demo-link" href="#/apprendre/demo"><b>Essayer une leçon</b><span>Le levier, de l’exemple à l’exercice. Rien n’est enregistré</span></a></li>
-        <li><a href="#/explorer"><b>Partir d’une question</b><span>Arbor cherche une source ouverte et la cite</span></a></li></ul></section>
+        <ul class="a-liste"><li><a href="#/studio"><i class="a-ico" style="--pc:var(--t-1)" aria-hidden="true">${ic('tree-structure', true)}</i><b>Construire un parcours</b><span>Depuis un plan, un document ou ce que tu sais déjà</span></a></li>
+        <li><a class="learn-demo-link" href="#/apprendre/demo"><i class="a-ico" style="--pc:var(--t-2)" aria-hidden="true">${ic('play-circle', true)}</i><b>Essayer une leçon</b><span>Le levier, de l’exemple à l’exercice. Rien n’est enregistré</span></a></li>
+        <li><a href="#/explorer"><i class="a-ico" style="--pc:var(--t-3)" aria-hidden="true">${ic('compass', true)}</i><b>Partir d’une question</b><span>Arbor cherche une source ouverte et la cite</span></a></li></ul></section>
     </section>`;
   }
 
@@ -218,6 +252,8 @@
   }
 
   /* ---------- Mes progrès ---------- */
+  // Trois anneaux, comme trois cernes : comprises (dehors), appliquées, retenues (au cœur)
+  const anneaux = (compte, N) => `<svg class="a-anneaux" viewBox="0 0 132 132" aria-hidden="true" focusable="false">${compte.map((c, i) => { const r = 58 - i * 16; return `<g data-fait="${c.k}"><circle cx="66" cy="66" r="${r}"/>${c.n ? `<circle class="p" cx="66" cy="66" r="${r}" pathLength="100" stroke-dasharray="${((c.n / N) * 100).toFixed(1)} 100" transform="rotate(-90 66 66)"/>` : ''}</g>`; }).join('')}</svg>`;
   function progres(app, outils) {
     const { esc, ic, link } = A, st = A.state(), sum = Mastery.summary(st), all = sum.all, N = all.length;
     const compte = FAITS.map(([k, l, def, f]) => ({ k, l, def, n: all.filter((x) => f(x.n)).length }));
@@ -228,9 +264,9 @@
     const nm = window.Mesure ? Mesure.dues(all.map((x) => x.n)).length : 0;
     app.innerHTML = `<section class="home a-page progress-page">
       <header class="page-head"><h1>Mes progrès</h1></header>
-      <dl class="a-faits">${compte.map((c) => `<div data-fait="${c.k}"><dt>${c.l}${c.n > 1 ? 's' : ''}</dt><dd><b class="num">${c.n}</b> sur ${N}</dd><dd class="a-part" aria-hidden="true"><i style="--p:${N ? c.n / N : 0}"></i></dd><dd class="a-def">${c.def.charAt(0).toUpperCase() + c.def.slice(1)}</dd></div>`).join('')}</dl>
+      <div class="a-bilan">${anneaux(compte, N)}<dl class="a-faits">${compte.map((c) => `<div data-fait="${c.k}"><dt>${c.l}${c.n > 1 ? 's' : ''}</dt><dd><b class="num">${c.n}</b> sur ${N}</dd><dd class="a-part" aria-hidden="true"><i style="--p:${N ? c.n / N : 0}"></i></dd><dd class="a-def">${c.def.charAt(0).toUpperCase() + c.def.slice(1)}</dd></div>`).join('')}</dl></div>
       <section aria-labelledby="aRepT"><header class="a-tete"><h2 id="aRepT">À reprendre</h2>${faibles.length ? '<button class="btn" data-act="session-start">Réviser maintenant</button>' : ''}</header>
-        ${faibles.length ? `<ul class="a-liste">${faibles.slice(0, 6).map((x) => `<li><a href="${link(x.s.id, x.n.id)}"><b>${esc(x.n.title)}</b><span>${esc(x.s.title)}. ${esc(Mastery.reasonOf(x.n, x.state))}</span></a></li>`).join('')}</ul>${faibles.length > 6 ? `<p class="a-note">Et ${pl(faibles.length - 6, 'autre notion', 'autres notions')}.</p>` : ''}` : '<p class="a-note">Rien ne faiblit pour l’instant.</p>'}</section>
+        ${faibles.length ? `<ul class="a-liste">${faibles.slice(0, 6).map((x) => `<li><a href="${link(x.s.id, x.n.id)}">${icone(x.s).replace('<span ', `<i ${pc(x.s)} `).replace(/span>$/, 'i>')}<b>${esc(x.n.title)}</b><span>${esc(x.s.title)}. ${esc(Mastery.reasonOf(x.n, x.state))}</span></a></li>`).join('')}</ul>${faibles.length > 6 ? `<p class="a-note">Et ${pl(faibles.length - 6, 'autre notion', 'autres notions')}.</p>` : ''}` : '<p class="a-note">Rien ne faiblit pour l’instant.</p>'}</section>
       <section aria-labelledby="aPrT"><header class="a-tete"><h2 id="aPrT">Notion par notion</h2><a href="#/connaissance">Voir l’arbre</a></header>
         ${sum.per.filter((p) => p.c.total).map((p, i) => `<details class="a-preuves" ${pc(p.s)} ${i === 0 ? 'open' : ''}><summary>${cernes(p.list, { size: 40, graine: p.s.id })}<b>${esc(p.s.title)}</b><span>${[...resume(p.list), examen(p.s)].filter(Boolean).join(' · ')}</span></summary>
           <div class="a-tab"><table><thead><tr><th scope="col">Notion</th>${FAITS.map(([, l]) => `<th scope="col">${l}</th>`).join('')}<th scope="col">État</th></tr></thead><tbody>${p.list.map((x) => `<tr><th scope="row"><a href="${link(x.s.id, x.n.id)}">${esc(x.n.title)}</a><small class="a-etat${aReprendre(x) ? ' k-rep' : ''}" aria-hidden="true">${etat(x)}</small></th>${faits(x.n).map(([k, ok]) => `<td class="${ok ? 'oui' : 'non'}"><i aria-hidden="true"></i><span class="sr-only">${ok ? 'oui' : 'pas encore'}</span></td>`).join('')}<td class="${aReprendre(x) ? 'k-rep' : ''}">${etat(x)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</section>
@@ -244,5 +280,5 @@
     </section>`;
   }
 
-  window.V2 = { on, use: (o) => { A = o; }, cernes, faits, FAITS, cote, jour, vide, programmes, fiche, progres, ESPACES };
+  window.V2 = { on, use: (o) => { A = o; }, cernes, faits, FAITS, cote, barre, jour, vide, programmes, fiche, progres, ESPACES };
 })();

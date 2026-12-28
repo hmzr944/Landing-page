@@ -259,6 +259,7 @@
       });
       popId = null;
     }
+    if (V2.on() && view.name !== 'org' && view.name !== 'join') V2.barre(view);
     countUp();
   }
 
@@ -945,7 +946,7 @@
         <div class="field-row">
           <div class="field">
             <label for="pgExam">Date d’examen <span class="optional">facultatif</span></label>
-            <input id="pgExam" type="date" />
+            <input id="pgExam" autocomplete="off" type="date" />
           </div>
           <div class="field">
             <label for="pgRhythm">Sans date : un module</label>
@@ -2116,7 +2117,7 @@
           </div>
           <div class="field">
             <label for="planTime">Vers quelle heure</label>
-            <input id="planTime" type="time" value="${esc(p.time || '')}" />
+            <input id="planTime" autocomplete="off" type="time" value="${esc(p.time || '')}" />
           </div>
         </div>
         <p class="hint">Astuce : commence petit. 5 cartes tenues chaque jour valent mieux que 30 abandonnées au bout de trois jours.</p>
@@ -2718,7 +2719,7 @@
         ${pickers(sel.color, sel.icon)}
         <div class="field">
           <label for="esExam">Date d’examen <span class="optional">facultatif</span></label>
-          <input id="esExam" type="date" value="${esc(s.examDate || '')}" />
+          <input id="esExam" autocomplete="off" type="date" value="${esc(s.examDate || '')}" />
           <p class="hint">Arbor te dira combien de nouvelles parties voir chaque jour pour être prêt.</p>
         </div>
         <div class="row-btns spread">

@@ -359,7 +359,15 @@
     } else if (!nouvelle && fb && !vu.fb) {
       st.querySelectorAll('.learn-fb, .learn-choice.ko, .learn-choice.ok').forEach((x) => x.classList.add('mo-just'));
       // le retour et son bouton « Continuer » doivent tenir au-dessus de la barre de navigation flottante (téléphone)
-      const r = st.querySelector('.learn-fb').getBoundingClientRect(), bas = basVisible();
+      const feuille = st.querySelector('.learn-fb');
+      // téléphone (V2) : le retour est une feuille fixe en bas ; on remonte les réponses pour qu'aucune ne reste dessous
+      if (getComputedStyle(feuille).position === 'fixed') {
+        const bons = [...st.querySelectorAll('.learn-choice.ok, .learn-choice.ko')], haut = innerHeight - feuille.offsetHeight - 24;
+        const b = Math.max(0, ...bons.map((x) => x.getBoundingClientRect().bottom));
+        if (b > haut) window.scrollBy({ top: b - haut, behavior: calme() ? 'auto' : 'smooth' });
+        vu = { cle, p, fb }; return;
+      }
+      const r = feuille.getBoundingClientRect(), bas = basVisible();
       if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas + 12, r.top - (parseFloat(getComputedStyle(st).scrollMarginTop) || 0)), behavior: calme() ? 'auto' : 'smooth' });
     }
     vu = { cle, p, fb };

@@ -93,7 +93,7 @@
   /* ---------- Explorer : commencer un nouveau domaine ---------- */
   function explorer(app, state, prefill = '') {
     const subs = state.subjects;
-    app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection&nbsp;: choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
+    app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection&nbsp;: choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
       <form class="ex-start" id="exStart">
         <label class="ex-q"><span>Un sujet, une question ou un objectif</span><input class="input" name="q" required maxlength="200" value="${d.esc(String(prefill || '').slice(0, 200))}" placeholder="Les fractions · Pourquoi le ciel est bleu ? · Apprendre les boucles en Python" autocomplete="off" /></label>
         <label><span>Ton niveau</span><select class="input" name="niveau"><option value="debutant">Je découvre</option><option value="intermediaire">J’ai des bases</option><option value="avance">Je veux approfondir</option></select></label>
