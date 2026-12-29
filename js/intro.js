@@ -1,5 +1,5 @@
-/* Arbor 4 · introduction du téléphone en trois pages (maquette fournie : « Apprendre sans limites »,
-   « Une expérience vivante », « Progresse durablement »), avant l'écran de compte, une seule fois.
+/* Arbor 4 · introduction du téléphone en trois pages (visuels de la maquette fournie ; les textes disent
+   comment Arbor fonctionne : choisir, comprendre, réviser), avant l'écran de compte, une seule fois.
    Mouvement (skill web-motion-design, principes de Disney appliqués au Web, avec GSAP) :
    - mise en scène : le visuel arrive d'abord, puis le titre mot par mot, puis le texte (ordre de lecture) ;
    - anticipation : avant de partir, la page recule de quelques pixels dans l'autre sens ;
@@ -13,9 +13,9 @@
 (function () {
   const FLAG = 'arbor:intro';
   const PAGES = [
-    { img: 'feuilles', d3: 'trio', t: 'Apprendre sans limites', p: 'Comprendre, pratiquer et maîtriser n’importe quel sujet, à ton rythme.', alt: 'Trois feuilles translucides, vert et pêche' },
-    { img: 'experience', t: 'Une expérience vivante', p: 'Des explications claires, des mises en situation et des pratiques concrètes.', alt: 'Une leçon en vidéo entourée d’un livre, d’un éclair et d’un cerveau' },
-    { img: 'arbre', t: 'Progresse durablement', p: 'Suis tes acquis, consolide tes connaissances et va plus loin.', alt: 'Un arbre qui grandit, avec une coche de réussite' },
+    { img: 'feuilles', d3: 'trio', t: 'Choisis ce que tu veux apprendre', p: 'Écris un sujet ou ajoute ton cours. Arbor le découpe en petites leçons.', alt: 'Trois feuilles translucides, vert et pêche' },
+    { img: 'experience', t: 'Comprends, puis entraîne-toi', p: 'Une explication courte, un exemple, puis des questions pour vérifier.', alt: 'Une leçon en vidéo entourée d’un livre, d’un éclair et d’un cerveau' },
+    { img: 'arbre', t: 'Révise au bon moment', p: 'Arbor te repose les questions avant que tu oublies, et ton arbre pousse avec ce que tu retiens.', alt: 'Un arbre qui grandit, avec une coche de réussite' },
   ];
   let el = null, i = 0, fin = null, s3d = null, flotte = null, occupe = false;
   const G = () => (window.gsap && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? window.gsap : null);

@@ -62,9 +62,11 @@
   const ring = (pct, label) => { const r = 44, c = 2 * Math.PI * r; return `<svg class="b-ring" viewBox="0 0 100 100" role="img" aria-label="${label}"><circle cx="50" cy="50" r="${r}" class="r-bg"/><circle cx="50" cy="50" r="${r}" class="r-fg" style="--c:${c.toFixed(1)};--o:${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`; };
 
   async function loadAll(o) {
+    let panne = false;
+    const vital = (p) => p.catch((e) => { if (e.status !== 404) panne = true; return []; }); // 404 : table pas encore installée, ce n’est pas une panne
     const [evs, ks, ms, skills, links, su, revals, changes, sources, oos, units] = await Promise.all([
-      soft(rest('/rest/v1/evidence_events', `?org_id=eq.${q(o.id)}&select=user_id,knowledge_id,skill_id,activity,outcome,confidence,level,context,session_id,evaluator,source_version_id,at&order=at&limit=5000`), []),
-      soft(rest('/rest/v1/knowledge_nodes', `?org_id=eq.${q(o.id)}&select=id,kind,title,page,status,quote,validated_at,created_at,provenance&limit=3000`), []),
+      vital(rest('/rest/v1/evidence_events', `?org_id=eq.${q(o.id)}&select=user_id,knowledge_id,skill_id,activity,outcome,confidence,level,context,session_id,evaluator,source_version_id,at&order=at&limit=5000`)),
+      vital(rest('/rest/v1/knowledge_nodes', `?org_id=eq.${q(o.id)}&select=id,kind,title,page,status,quote,validated_at,created_at,provenance&limit=3000`)),
       soft(rest('/rest/v1/memberships', `?org_id=eq.${q(o.id)}&status=eq.active&select=user_id,role,email,unit_id`), []),
       soft(rest('/rest/v1/skills', `?org_id=eq.${q(o.id)}&select=*`), []),
       soft(rest('/rest/v1/skill_knowledge', `?org_id=eq.${q(o.id)}&select=skill_id,knowledge_id`), []),
@@ -75,7 +77,7 @@
       soft(rest('/rest/v1/out_of_scope_knowledge', `?org_id=eq.${q(o.id)}&select=id,status,claim,created_at&order=created_at.desc&limit=100`), []),
       soft(rest('/rest/v1/org_units', `?org_id=eq.${q(o.id)}&select=id,kind,name`), []),
     ]);
-    return { evs: evs || [], ks: ks || [], ms: ms || [], skills: skills || [], links: links || [], su: su || [], revals: revals || [], changes: changes || [], sources: sources || [], oos: oos || [], units: units || [] };
+    return { panne, evs: evs || [], ks: ks || [], ms: ms || [], skills: skills || [], links: links || [], su: su || [], revals: revals || [], changes: changes || [], sources: sources || [], oos: oos || [], units: units || [] };
   }
   const learnersOf = (ms, evs) => ms.filter((m) => m.role === 'member' || evs.some((e) => e.user_id === m.user_id));
 
@@ -122,6 +124,12 @@
       ...(ms.length < 2 ? [{ icon: 'user-plus', t: 'Faire entrer mon équipe', href: `#/org/${o.id}/equipe`, tone: '' }] : []),
     ].slice(0, 5);
 
+    // Lecture impossible (hors connexion, serveur muet) : on le dit, au lieu de faire croire que l'entreprise est vide
+    if (x.panne) {
+      app.innerHTML = `${head}<div class="d2">${pageHead('', 'Vue d’ensemble', `Les données de ${d.esc(o.name)} n’ont pas pu être chargées. Rien n’est perdu : elles sont sur le serveur.`)}<p><button type="button" class="btn" data-reessayer>Réessayer</button></p></div>`;
+      app.querySelector('[data-reessayer]').onclick = () => cockpit(app, o, head, deps);
+      return;
+    }
     // Organisation qui démarre : pas de tableau de zéros, une mise en route en quatre étapes (état vide utile)
     if (!ks.length && !evs.length) {
       const steps = [

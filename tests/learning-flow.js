@@ -90,7 +90,7 @@ function sample() {
 
   /* C. Mes cours et Ma progression */
   await page.click('.bottom-nav a[href="#/cours"]'); await settle(900);
-  check('C1 Mes cours liste le sujet avec ses cernes', /TSSR/.test(await page.textContent('#app')) && !!(await page.$('.a-programmes .a-cernes path')));
+  check('C1 Mes cours liste le sujet avec son arbre', /TSSR/.test(await page.textContent('#app')) && !!(await page.$('.a-programmes .a-arbre path')));
   await page.click('.bottom-nav a[href="#/progression"]'); await settle(900);
   const prog = await page.textContent('#app');
   check('C2 Mes progrès : 1 notion retenue sur 9', /Retenue\s*1\s*sur 9/.test(prog.replace(/\s+/g, ' ')), prog.replace(/\s+/g, ' ').slice(0, 80));

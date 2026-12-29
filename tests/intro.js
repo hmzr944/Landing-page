@@ -34,36 +34,36 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
   {
     const { ctx, page } = await phone();
     check('I01 premier lancement sur téléphone : la présentation s’ouvre avant l’écran de compte', (await page.$('.arbor-intro')) && !(await page.$('.wel')));
-    check('I02 page 1 : logo, « Apprendre sans limites », bouton Commencer', (await titre(page)) === 'Apprendre sans limites' && !!(await page.$('.intro-brand .logo')) && (await page.textContent('.intro-go')).trim() === 'Commencer');
+    check('I02 page 1 : logo, « Choisis ce que tu veux apprendre », bouton Commencer', (await titre(page)) === 'Choisis ce que tu veux apprendre' && !!(await page.$('.intro-brand .logo')) && (await page.textContent('.intro-go')).trim() === 'Commencer');
     await page.waitForTimeout(1500);
     const vis = await page.$eval('.intro-go', (b) => getComputedStyle(b).opacity === '1' && getComputedStyle(b.parentElement).opacity === '1');
     check('I03 les boutons sont visibles une fois l’entrée animée', vis);
     const d3 = await page.$('.intro-vis .s3d');
     check('I04 les trois feuilles sont rendues en 3D (three.js), l’image reste en repli', d3 ? true : !!(await page.$('.intro-vis img')), d3 ? 'canevas WebGL' : 'repli image (WebGL ou réseau absent)');
     await page.click('.intro-go'); await page.waitForTimeout(1200);
-    check('I05 page 2 : « Une expérience vivante », Retour et Suivant', (await titre(page)) === 'Une expérience vivante' && (await page.textContent('.intro-back')).trim() === 'Retour' && (await page.textContent('.intro-go')).trim() === 'Suivant');
+    check('I05 page 2 : « Comprends, puis entraîne-toi », Retour et Suivant', (await titre(page)) === 'Comprends, puis entraîne-toi' && (await page.textContent('.intro-back')).trim() === 'Retour' && (await page.textContent('.intro-go')).trim() === 'Suivant');
     check('I06 la 3D de la page 1 est arrêtée en la quittant', !(await page.$('.arbor-intro .s3d')));
     await page.click('.intro-back'); await page.waitForTimeout(1200);
-    check('I07 Retour revient à la page 1', (await titre(page)) === 'Apprendre sans limites');
+    check('I07 Retour revient à la page 1', (await titre(page)) === 'Choisis ce que tu veux apprendre');
     // glisser du doigt vers la gauche
     await page.mouse.move(330, 400); await page.mouse.down(); await page.mouse.move(80, 410, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(1200);
-    check('I08 un glissement vers la gauche passe à la page suivante', (await titre(page)) === 'Une expérience vivante');
+    check('I08 un glissement vers la gauche passe à la page suivante', (await titre(page)) === 'Comprends, puis entraîne-toi');
     await page.click('.intro-go'); await page.waitForTimeout(1200);
     const alt = await page.$$eval('.intro-alt [data-i]', (b) => b.map((x) => x.textContent.trim()));
-    check('I09 page 3 : « Progresse durablement », « Créer mon compte » et les autres choix de compte, sans écran intermédiaire', (await titre(page)) === 'Progresse durablement' && (await page.textContent('.intro-go')).trim() === 'Créer mon compte'
+    check('I09 page 3 : « Révise au bon moment », « Créer mon compte » et les autres choix de compte, sans écran intermédiaire', (await titre(page)) === 'Révise au bon moment' && (await page.textContent('.intro-go')).trim() === 'Créer mon compte'
       && JSON.stringify(alt) === JSON.stringify(['J’ai déjà un compte', 'Essayer sans compte', 'J’ai une invitation']), alt.join(' | '));
     const pts = await page.$$eval('.intro-dots i', (d) => d.map((x) => x.classList.contains('on')));
     check('I10 la pastille active suit la page', JSON.stringify(pts) === '[false,false,true]');
     await page.mouse.move(330, 400); await page.mouse.down(); await page.mouse.move(80, 410, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(900);
-    check('I10b au-delà de la dernière page, le glissement ne fait rien (on sort par un choix)', !!(await page.$('.arbor-intro')) && (await titre(page)) === 'Progresse durablement');
+    check('I10b au-delà de la dernière page, le glissement ne fait rien (on sort par un choix)', !!(await page.$('.arbor-intro')) && (await titre(page)) === 'Révise au bon moment');
     await page.click('.intro-go'); await page.waitForTimeout(1200);
     const scr = await page.evaluate(() => ({ h1: (document.querySelector('.wel h1') || {}).textContent || '', landing: !!document.querySelector('.wel-hero') }));
     check('I11 « Créer mon compte » ouvre directement la création de compte (pas l’écran « Tout peut devenir… »)', !(await page.$('.arbor-intro')) && scr.h1 === 'Crée ton compte' && !scr.landing, scr.h1);
     check('I12 la présentation est mémorisée', !!(await page.evaluate(() => localStorage.getItem('arbor:intro'))));
     await page.click('.wel [data-wel="back"]'); await page.waitForTimeout(1200);
-    check('I12b « Retour » depuis la création de compte ramène à la dernière page de la présentation', !(await page.$('.wel.show')) && (await titre(page)) === 'Progresse durablement');
+    check('I12b « Retour » depuis la création de compte ramène à la dernière page de la présentation', !(await page.$('.wel.show')) && (await titre(page)) === 'Révise au bon moment');
     await page.reload(); await page.waitForTimeout(1500);
-    check('I13 relancée sans compte choisi : reprise à la dernière page, jamais l’écran intermédiaire', (await titre(page)) === 'Progresse durablement' && !(await page.$('.wel-hero')));
+    check('I13 relancée sans compte choisi : reprise à la dernière page, jamais l’écran intermédiaire', (await titre(page)) === 'Révise au bon moment' && !(await page.$('.wel-hero')));
     await page.click('.intro-alt [data-i="guest"]'); await page.waitForTimeout(1200);
     check('I13b « Essayer sans compte » ferme tout et ouvre l’app', !(await page.$('.arbor-intro')) && !(await page.$('.wel.show')));
     await page.reload(); await page.waitForTimeout(1200);
@@ -77,7 +77,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     const ok = await page.$eval('.intro-page h1 .w > span', (s) => getComputedStyle(s).transform === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(getComputedStyle(s).transform));
     check('I15 mouvement réduit : le titre est en place sans animation', ok);
     await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
-    check('I16 les flèches du clavier changent de page', (await titre(page)) === 'Une expérience vivante');
+    check('I16 les flèches du clavier changent de page', (await titre(page)) === 'Comprends, puis entraîne-toi');
     await ctx.close();
   }
   // 3. Ordinateur : pas de présentation ; la canopée 3D se pose dans la carte du jour

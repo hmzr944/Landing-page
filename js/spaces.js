@@ -20,6 +20,9 @@
   ];
   const ROUTES = { explorer: 'explorer', studio: 'studio', pratiquer: 'pratiquer', connaissance: 'connaissance', compagnon: 'compagnon', memoire: 'progress' };
   const plural = (n, one, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
+  // V2 : le titre d'un espace est exactement le nom du menu (js/v3-app.js)
+  const NOMS = { explorer: 'Nouveau sujet', studio: 'Créer un parcours', pratiquer: 'S’entraîner', connaissance: 'Mon arbre', compagnon: 'Chercher dans mes cours' };
+  const nom = (k, avant) => (window.V2 && V2.on() ? NOMS[k] : avant);
   const head = (eyebrow, title, sub, right = '') => `<header class="d2-head"><div><p class="d2-eyebrow">${eyebrow}</p><h1>${title}</h1>${sub ? `<p class="d2-sub">${sub}</p>` : ''}</div>${right ? `<div class="d2-head-r">${right}</div>` : ''}</header>`;
   const card = (cls, i, title, body, link = '') => `<section class="b-card ${cls}" style="--i:${i}"><header class="b-h"><h2>${title}</h2>${link}</header>${body}</section>`;
   const empty = (icon, t) => `<p class="b-empty">${d.ic(icon)}<span>${t}</span></p>`;
@@ -93,7 +96,7 @@
   /* ---------- Explorer : commencer un nouveau domaine ---------- */
   function explorer(app, state, prefill = '') {
     const subs = state.subjects;
-    app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection&nbsp;: choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
+    app.innerHTML = `<div class="d2 sp">${head('Explorer', nom('explorer', 'Que veux-tu apprendre ?'), 'Donne un point de départ. Arbor le découpe en notions, te les explique, puis te fait pratiquer.')}
       <form class="ex-start" id="exStart">
         <label class="ex-q"><span>Un sujet, une question ou un objectif</span><input class="input" name="q" required maxlength="200" value="${d.esc(String(prefill || '').slice(0, 200))}" placeholder="Les fractions · Pourquoi le ciel est bleu ? · Apprendre les boucles en Python" autocomplete="off" /></label>
         <label><span>Ton niveau</span><select class="input" name="niveau"><option value="debutant">Je découvre</option><option value="intermediaire">J’ai des bases</option><option value="avance">Je veux approfondir</option></select></label>
@@ -130,7 +133,7 @@
   /* ---------- Studio pédagogique : construire ses propres parcours ---------- */
   function studio(app, state) {
     const withFiche = allNotions(state).filter((x) => x.n.fiche).length;
-    app.innerHTML = `<div class="d2 sp">${head('Studio pédagogique', 'Construis tes parcours', 'Pars d’un plan, d’un document ou d’un programme. Arbor ne sert un parcours guidé que depuis une fiche vérifiée ; le reste reste en lecture et en révision.')}
+    app.innerHTML = `<div class="d2 sp">${head('Studio pédagogique', nom('studio', 'Construis tes parcours'), 'Pars d’un plan, d’un document ou d’un programme. Arbor ne sert un parcours guidé que depuis une fiche vérifiée ; le reste reste en lecture et en révision.')}
       <div class="sp-tiles">
         ${tile('data-act="new-subject"', 'tree-structure', 'Depuis un plan ou un programme', 'Des thèmes, un plan indenté : chaque ligne devient une partie')}
         ${tile('data-act="import-pdf"', 'file-text', 'Depuis un document', 'PDF analysé localement ; les passages hors cours restent à part')}
@@ -149,7 +152,7 @@
     const fragile = ns.filter((x) => x.state === 'fragile').slice(0, 6);
     const parcours = ns.filter((x) => x.n.fiche).slice(0, 6);
     const due = (ov && ov.due) || 0;
-    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', (window.V2 && V2.on()) ? 'S’entraîner' : 'S’entraîner, pour de vrai', 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
+    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', nom('pratiquer', 'S’entraîner, pour de vrai'), 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
       <div class="dbento">
         ${card('b-w5', 0, 'Révisions du jour', `<div class="b-big"><b class="num">${due}</b><span>${due ? `carte${due > 1 ? 's' : ''} à retrouver de mémoire, au bon moment` : 'rien à réviser maintenant'}</span></div>
           ${due ? '<button type="button" class="btn" data-act="session-start">Commencer</button>' : '<button type="button" class="btn ghost" data-act="quick-start">5 minutes d’entraînement libre</button>'}`)}
@@ -192,7 +195,7 @@
   }
   function connaissance(app, state, sel) {
     const subs = state.subjects;
-    if (!subs.length) { app.innerHTML = `<div class="d2 sp">${head('Ma connaissance', 'Ton arbre de savoir', 'Il pousse à mesure que tu apprends.')}${empty('tree', 'Commence un domaine dans Explorer : ton arbre apparaîtra ici.')}</div>`; return; }
+    if (!subs.length) { app.innerHTML = `<div class="d2 sp">${head('Ma connaissance', nom('connaissance', 'Ton arbre de savoir'), 'Il pousse à mesure que tu apprends.')}${empty('tree', 'Commence un domaine dans Explorer : ton arbre apparaîtra ici.')}</div>`; return; }
     const s = subs.find((x) => x.id === sel) || subs[0];
     const ns = Mastery.notions(s), c = Mastery.counts(ns);
     const A = Insight.analyze(s);
@@ -200,14 +203,15 @@
     (A.rel || []).forEach((r) => { if (r.kind === 'prerequis' || r.type === 'prerequis') prereqs.push(r); });
     const stOf = new Map(ns.map((x) => [x.n.id, x.state]));
     const toDeepen = ns.filter((x) => ['fragile', 'due', 'memorized', 'applied', 'learning'].includes(x.state)).slice(0, 6);
-    app.innerHTML = `<div class="d2 sp">${head('Ma connaissance', 'Ton arbre de savoir', 'Chaque branche est un chapitre, chaque bourgeon une notion. Sa couleur dit ce que tes preuves montrent, pas ce que tu as lu.',
+    app.innerHTML = `<div class="d2 sp">${head('Ma connaissance', nom('connaissance', 'Ton arbre de savoir'), 'Chaque branche est un chapitre, chaque feuille une notion. Sa couleur dit ce que tes preuves montrent, pas ce que tu as lu.',
       subs.length > 1 ? `<div class="d2-seg">${subs.slice(0, 5).map((x) => `<a href="#/connaissance/${x.id}" ${x.id === s.id ? 'aria-current="page"' : ''}>${d.esc(x.title).slice(0, 22)}</a>`).join('')}</div>` : '')}
       <section class="kt-card" aria-label="Arbre de savoir">
         <header class="kt-head"><h2>${d.esc(s.title)}</h2><ul class="kt-legend">${['mastered', 'exercised', 'memorized', 'learning', 'fragile', 'new'].map((k) => `<li><i style="--sc:${Mastery.STATES[k].c}"></i>${Mastery.STATES[k].short}<b class="num">${c[k] || 0}</b></li>`).join('')}</ul></header>
         <div class="kt-view" role="group" aria-label="Affichage de l’arbre"><button type="button" data-kt="plan" aria-pressed="true">${d.ic('tree-structure')}Plan</button><button type="button" data-kt="3d" aria-pressed="false">${d.ic('cube')}Vue 3D</button></div>
+        ${window.V2 && V2.on() ? `<div class="kt-moi" style="--pc:${V2.teinte(s)}">${V2.arbre(ns, { size: 260, graine: s.id, label: `${s.title} : une feuille par notion` })}</div>` : ''}
         <div class="kt-scroll">${tree(s)}</div>
         <div class="kt-3d" hidden></div>
-        <div class="kt-keys" hidden><span>Mettre en avant :</span>${[['m', 'Maîtrisées'], ['f', 'À revoir'], ['d', 'En cours ou à découvrir']].map(([k, l]) => `<button type="button" class="t3-k" data-s="${k}" aria-pressed="false"><i class="k-${k}"></i>${l}</button>`).join('')}<small>Survole une feuille pour la nommer, clique pour l’ouvrir. La vue Plan reste la référence au clavier.</small></div>
+        <div class="kt-keys" hidden><span>Mettre en avant :</span>${[['m', 'Maîtrisées'], ['f', 'À revoir'], ['d', 'En cours ou à découvrir']].map(([k, l]) => `<button type="button" class="t3-k" data-s="${k}" aria-pressed="false"><i class="k-${k}"></i>${l}</button>`).join('')}<small>${matchMedia('(hover: hover)').matches ? 'Survole une feuille pour la nommer, clique pour l’ouvrir.' : 'Touche une feuille pour l’ouvrir.'} La vue Plan reste la référence au clavier.</small></div>
       </section>
       <div class="dbento">
         ${card('b-w6', 1, 'À approfondir', toDeepen.length ? `<ul class="sp-list">${toDeepen.map((x) => `<li><a href="#/s/${s.id}/${x.n.id}"><span class="st-dot" style="--sc:${Mastery.STATES[x.state].c}"></span><b>${d.esc(x.n.title)}</b><small>${Mastery.STATES[x.state].label}</small></a></li>`).join('')}</ul>` : empty('check-circle', 'Rien à approfondir pour l’instant.'))}
@@ -273,7 +277,7 @@
   function compagnon(app, state, q = '') {
     const res = q ? chercher(state, q) : [];
     const signed = window.Tutor && Tutor.signedIn();
-    app.innerHTML = `<div class="d2 sp">${head('Compagnon Arbor', 'Pose ta question', 'Le compagnon cherche dans tes cours et tes documents, et cite ses sources. S’il ne trouve rien, il le dit : il n’invente pas.')}
+    app.innerHTML = `<div class="d2 sp">${head('Compagnon Arbor', nom('compagnon', 'Pose ta question'), 'Pose une question : Arbor cherche dans tes cours, cite le passage, et le dit s’il ne trouve rien.')}
       <form class="cp-ask" id="cpAsk"><span class="cp-orb" aria-hidden="true">${d.ic('plant', true)}</span><input class="input" name="q" value="${d.esc(q)}" placeholder="Pose une question sur tes cours…" aria-label="Ta question" autocomplete="off" /><button class="btn">${d.ic('magnifying-glass')}Chercher</button></form>
       <ul class="cp-promise" aria-label="Ce que fait le compagnon"><li>${d.ic('books')}Répond depuis tes cours</li><li>${d.ic('quotes')}Cite chaque source</li><li>${d.ic('prohibit')}N’invente rien</li></ul>
       ${q ? (res.length ? `<section class="cp-res" aria-live="polite"><p class="b-note">${plural(res.length, 'passage')} de tes cours</p>${res.map((r, i) => `<article class="cp-item" style="--i:${i}">
@@ -328,5 +332,5 @@
         <p class="b-note">Si tu ne révises plus rien. Chaque révision au bon moment remonte la courbe et l’aplatit : c’est ce que planifient tes séances.</p>` : empty('brain', 'La courbe apparaîtra après tes premières révisions.')}</section>`;
   }
 
-  window.Spaces = { NAV, ROUTES, sideNav, paintNav, explorer: framed(explorer, 'explorer'), studio: framed(studio, 'studio'), pratiquer: framed(pratiquer, 'pratiquer'), connaissance: framed(connaissance, 'connaissance'), compagnon: framed(compagnon, 'compagnon'), memoryBlock, tree, chercher, rail, use: (deps) => { d = deps; } };
+  window.Spaces = { NAV, NOMS, ROUTES, sideNav, paintNav, explorer: framed(explorer, 'explorer'), studio: framed(studio, 'studio'), pratiquer: framed(pratiquer, 'pratiquer'), connaissance: framed(connaissance, 'connaissance'), compagnon: framed(compagnon, 'compagnon'), memoryBlock, tree, chercher, rail, use: (deps) => { d = deps; } };
 })();

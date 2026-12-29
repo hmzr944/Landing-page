@@ -111,7 +111,7 @@
       io = new IntersectionObserver(([e]) => node.classList.toggle('scrolled', !e.isIntersecting), { root: node });
       io.observe(sentinel);
     } else el.classList.remove('scrolled');
-    const f = s.querySelector('[autofocus]');
+    const f = s.querySelector('[data-focus]');
     if (f && matchMedia('(hover: hover)').matches) f.focus();
     if (land) playSprout(s.querySelector('.wel-lottie'));
     if (s.querySelector('[data-google]')) showGoogle(s);
@@ -166,7 +166,7 @@
   }
 
   const field = (id, label, input, help = '') => `<div class="wel-field"><label for="${id}">${label}</label>${input}<p class="wel-err" id="${id}Err" role="alert"></p>${help}</div>`;
-  const emailInput = (id, auto = true) => `<input id="${id}" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" ${auto ? 'autofocus' : ''} value="${esc(email)}" placeholder="toi@exemple.fr" />`;
+  const emailInput = (id, auto = true) => `<input id="${id}" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" ${auto ? 'data-focus' : ''} value="${esc(email)}" placeholder="toi@exemple.fr" />`;
   const passInput = (id, auto) => `<div class="wel-pass"><input id="${id}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false" /><button type="button" class="wel-eye" data-eye="${id}" aria-label="Afficher le mot de passe" aria-pressed="false">${ic('eye')}</button></div>`;
   const ruleList = `<ul class="wel-rules" aria-live="polite"><li data-rule="len">${ic('check-circle', true)}8 caractères minimum</li><li data-rule="mix">${ic('check-circle', true)}Au moins une lettre et un chiffre</li></ul>`;
   const submit = (label) => `<button type="submit" class="btn big wel-submit">${label}</button>`;
@@ -224,7 +224,7 @@
     code: (o) => `<section class="wel-auth">
         <h1>Connexion par code</h1><p class="wel-lede">${o.sent ? `Code envoyé à <b>${esc(email)}</b>. Il expire au bout d’une heure.` : 'Pratique si ton compte a été créé sans mot de passe.'}</p>
         <form class="wel-form" data-form="${o.sent ? 'verify' : 'send-code'}" novalidate>
-          ${o.sent ? field('welCode', 'Code reçu', '<input id="welCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" autofocus placeholder="123456" />') : field('welEmail', 'E-mail', emailInput('welEmail'))}
+          ${o.sent ? field('welCode', 'Code reçu', '<input id="welCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" data-focus placeholder="123456" />') : field('welEmail', 'E-mail', emailInput('welEmail'))}
           ${formErr}${submit(o.sent ? 'Valider le code' : 'Recevoir le code')}
         </form>
         ${o.sent ? '<p class="wel-alt">Tu peux aussi ouvrir le lien reçu dans l’e-mail.</p>' : ''}

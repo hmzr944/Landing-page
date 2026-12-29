@@ -102,7 +102,7 @@ function measure(opts) {
   const SCREENS = [
     ['accueil', '#/'], ['cours', '#/cours'], ['carte', `#/s/${SID}/rootaaaaa01/carte`], ['fiche', `#/s/${SID}/ndue0000001/fiche`], ['module', `#/s/${SID}/modaaaaaa01/fiche`],
     ['révision', `#/s/${SID}/rootaaaaa01/revision`], ['progression', '#/progression'], ['méthode', '#/methode'], ['trophées', '#/trophees'], ['réviser', '#/reviser'],
-    ['réglages', '#/', '#settingsBtn'], ['nouveau sujet', '#/cours', '[data-act="new-subject"], #newSubject, .new-subject'], ['rejoindre', '#/rejoindre'],
+    ['réglages', '#/', '#settingsBtn'], ['nouveau sujet', '#/explorer', '.sp-tile[data-act="new-subject"]'], ['rejoindre', '#/rejoindre'],
   ];
   const report = [];
   for (const sz of SIZES) {
@@ -145,7 +145,7 @@ function measure(opts) {
     if (await p2.$('.onb')) {
       let issues = await p2.evaluate(measure, { touch: sz.touch });
       if (issues.length) report.push([sz.label, 'introduction : portes d’entrée', issues]);
-      await p2.click('.onb [data-entry="tester"]'); await p2.waitForTimeout(350);
+      await p2.click('.onb [data-onb="precise"]'); await p2.waitForTimeout(350);
       issues = await p2.evaluate(measure, { touch: sz.touch });
       if (issues.length) report.push([sz.label, 'introduction : objectif', issues]);
     }

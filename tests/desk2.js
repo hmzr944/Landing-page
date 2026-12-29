@@ -42,6 +42,18 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     check('K06 aucune erreur JavaScript', !errors.length, errors.join(' | '));
     await ctx.close();
   }
+  { // Données illisibles : on le dit, et « Réessayer » les recharge
+    const { ctx, page, errors } = await open('ana', '');
+    await page.route(/rest\/v1\/(evidence_events|knowledge_nodes)/, (r) => r.abort());
+    await page.evaluate((h) => { location.hash = `${h}/preuves`; }, `#/org/${M.ORG}`); await page.waitForTimeout(700);
+    await page.evaluate((h) => { location.hash = h; }, `#/org/${M.ORG}`); await page.waitForTimeout(1200);
+    const t = await txt(page);
+    check('K07 lecture impossible : l’espace le dit, au lieu de se montrer vide', /n’ont pas pu être chargées/.test(t) && !/Mise en route/.test(t), t.slice(0, 200));
+    await page.unroute(/rest\/v1\/(evidence_events|knowledge_nodes)/);
+    await page.click('[data-reessayer]').catch(() => {}); await page.waitForTimeout(1200);
+    check('K08 « Réessayer » recharge les données', /6 preuves/.test(await txt(page)) && !errors.length, errors.join(' | '));
+    await ctx.close();
+  }
   { // Blind Spots
     const { ctx, page, errors } = await open('ana', '/angles');
     const t = await txt(page);

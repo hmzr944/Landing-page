@@ -7,7 +7,7 @@
     month: { label: 'Mensuel', price: '6,99 €', per: 'par mois', note: 'Sans engagement, résiliable à tout moment.' },
     year: { label: 'Annuel', price: '59 €', per: 'par an', note: 'Soit 4,92 € par mois, environ 30 % de moins.' },
   };
-  const PERKS = ['Génération de parcours et compagnon avec un quota élevé', 'Analyse avancée des documents', 'Tout Learning, sans publicité ni revente de données'];
+  const PERKS = ['Génération de parcours et compagnon avec un quota élevé', 'Tout Learning, sans publicité ni revente de données'];
   const ERR = {
     paiement_non_configure: 'Le paiement n’est pas encore ouvert sur Arbor. Aucune somme ne peut être débitée pour l’instant.',
     prix_non_configures: 'Le paiement n’est pas encore ouvert sur Arbor. Aucune somme ne peut être débitée pour l’instant.',

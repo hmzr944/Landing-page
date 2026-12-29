@@ -1888,27 +1888,28 @@
     dropUntouchedDemo(); save();
     return Onboarding.afterImport(s);
   }
+  const addCourse = (tree, examDate) => {
+    const s = makeSubject(tree.title, { root: normalize(tree), color: PALETTE[state.subjects.filter((x) => !untouchedDemo(x)).length % PALETTE.length], icon: 'globe-hemisphere-west' });
+    if (examDate) s.examDate = examDate;
+    dropUntouchedDemo();
+    state.subjects.push(s); save();
+    return s;
+  };
+  // Un sujet libre : cours construit à partir de sources fiables (serveur Arbor si connecté, sinon Wikipédia seule)
+  async function courseFromTopic(topic, onStatus) {
+    const r = await fetchCourse(topic, '', onStatus);
+    if (!r || !r.notions || !r.notions.length) return null;
+    const s = addCourse({ title: topic.charAt(0).toUpperCase() + topic.slice(1), notes: r.overview || '', children: r.notions });
+    s.root.course = { from: r.from, sources: r.sources || [] }; save();
+    return s;
+  }
   function openOnboarding(entry) {
-    const addCourse = (tree, examDate) => {
-      const s = makeSubject(tree.title, { root: normalize(tree), color: PALETTE[state.subjects.filter((x) => !untouchedDemo(x)).length % PALETTE.length], icon: 'globe-hemisphere-west' });
-      if (examDate) s.examDate = examDate;
-      dropUntouchedDemo();
-      state.subjects.push(s); save();
-      return s;
-    };
     Onboarding.open({
       entry,
       profile: state.profile,
       addCourse,
-      // Un sujet libre : cours construit à partir de sources fiables (serveur Arbor si connecté, sinon Wikipédia seule)
-      async courseFromTopic(topic, onStatus) {
-        const r = await fetchCourse(topic, '', onStatus);
-        if (!r || !r.notions || !r.notions.length) return null;
-        const t = topic.charAt(0).toUpperCase() + topic.slice(1);
-        const s = addCourse({ title: t, notes: r.overview || '', children: r.notions });
-        s.root.course = { from: r.from, sources: r.sources || [] }; save();
-        return s;
-      },
+      courseFromTopic,
+      lecon(s) { go(link(s.id, s.root.id, 'fiche')); const l = Mastery.nextLesson({ ...state, subjects: [s] }, canLesson); if (l) setTimeout(() => runLesson(l.s, l.n), 350); },
       removeCourse(s) { state.subjects = state.subjects.filter((x) => x.id !== s.id); save(); },
       // Notion « à vérifier » : on garde ce que la personne a dit, et on ajoute ce que dit une source fiable
       async completeNotion(s, node, onStatus) {
@@ -2039,7 +2040,7 @@
   }
   function updateBadges() {
     const ov = overview({ type: 'all' });
-    const n = ov.due + ov.newToday;
+    const n = V2.on() ? ov.due : ov.due + ov.newToday; // V2 : la pastille ne compte que ce qui est vraiment à revoir
     $$('.due-count').forEach((b) => { b.textContent = n > 99 ? '99+' : n; b.hidden = !n; });
     Mascot.setThirst && Mascot.setThirst(ov.due);
   }
@@ -2784,8 +2785,6 @@
           <select id="theme" name="theme">
             ${[['auto', 'Automatique (comme le téléphone)'], ['light', 'Jour'], ['dark', 'Nuit']].map(([v, l]) => `<option value="${v}" ${st.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
-          ${window.Feedback ? `<div class="row-btns"><button type="button" class="btn ghost sm fb-link" id="fbOpen">${ic('chat-teardrop-text')}Donner mon avis sur Arbor</button></div>` : ''}
-          <p class="hint">Version ${esc(window.ARBOR_VERSION || '')} <span class="hide-desktop">· <button type="button" class="link-btn" id="onbAgain">Revoir l’introduction</button></span></p>
         </div>
         <div class="field-row">
           <div class="field">
@@ -2839,6 +2838,11 @@
           <p class="hint">Tout l’apprentissage fonctionne ici, sans installation. L’application Windows et macOS ajoute sa propre fenêtre, des raccourcis et des rappels de révision.</p>
           <div class="row-btns"><a class="btn ghost sm" href="site/telecharger.html" target="_blank" rel="noopener">${ic('desktop')}Télécharger Arbor Desktop</a><a class="btn ghost sm" href="site/docs/index.html" target="_blank" rel="noopener">${ic('book-open')}Documentation</a></div>
         </fieldset>`}
+        <fieldset class="field">
+          <legend>À propos</legend>
+          ${window.Feedback ? `<div class="row-btns"><button type="button" class="btn ghost sm fb-link" id="fbOpen">${ic('chat-teardrop-text')}Donner mon avis sur Arbor</button></div>` : ''}
+          <p class="hint">Version ${esc(window.ARBOR_VERSION || '')} <span class="hide-desktop">· <button type="button" class="link-btn" id="onbAgain">Revoir l’introduction</button></span></p>
+        </fieldset>
         <fieldset class="field">
           <legend>Sauvegarde</legend>
           <p class="hint">${state.stats.lastExport ? `Dernier fichier de sauvegarde : ${esc(dayLabelLong(state.stats.lastExport))}.` : 'Tes cours ne sont enregistrés que dans ce navigateur. Télécharge une sauvegarde de temps en temps.'}
@@ -3528,7 +3532,7 @@
       talk: (sid, nid) => { const sj = subjectById(sid), f = sj && find(sj.root, nid); if (f) openTalk(sj, f.node); } });
     const box = document.getElementById('spNav'); if (box && !V2.on()) box.innerHTML = Spaces.sideNav('home');
   }
-  V2.use({ esc, ic, link, find, nextStep, state: () => state });
+  V2.use({ esc, ic, link, find, nextStep, go, courseFromTopic, openModal, state: () => state });
   route();
   renderFocusUI();
   if (focus.running && focus.mode === 'work') Mascot.setFocus(true);

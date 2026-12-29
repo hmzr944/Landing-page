@@ -68,7 +68,7 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
   check('W07 aucun lien vers une boutique d’applications (l’app iPhone n’est pas publiée)', !bad.store.length, bad.store.join(' | '));
   const home = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
   check('W08 « Ouvrir Arbor Web » mène à l’application (../index.html#/)', /href="\.\.\/index\.html#\/"[^>]*>Ouvrir Arbor Web/.test(home));
-  check('W09 l’accueil dit que la synchronisation est en préparation (pas de promesse fausse)', /Synchronisation entre appareils : en préparation/.test(home));
+  check('W09 l’accueil dit que la synchronisation existe et reste facultative', /Synchronisation entre appareils : facultative/.test(home));
 
   // Télécharger : aucune version publiée
   {

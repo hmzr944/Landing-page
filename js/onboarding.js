@@ -89,20 +89,30 @@
     const s = stage(); s.classList.remove('in'); void s.offsetWidth; s.innerHTML = html; s.classList.add('in'); setBar();
     backTo = back || null;
     const b = el.querySelector('[data-onb="back"]'); b.hidden = !backTo; b.onclick = () => backTo && backTo();
-    const f = s.querySelector('[autofocus], .btn'); if (f && matchMedia('(hover: hover)').matches) f.focus();
+    const f = s.querySelector('[data-focus], .btn'); if (f && matchMedia('(hover: hover)').matches) f.focus();
   };
   const $ = (sel) => stage().querySelector(sel);
   const status = (msg) => { const m = $('.onb-status'); if (m) m.textContent = msg; };
 
-  /* ---------- A. Comment souhaites-tu apprendre ? ---------- */
+  /* ---------- A. Que veux-tu apprendre ? Le sujet d'abord ; objectif et niveau restent facultatifs ---------- */
   function s1() {
     step = 0;
-    paint(`<div class="onb-q"><div class="onb-guide">${pousse(56)}<p>Tout peut devenir un point de départ.</p></div>
-      <h2>Comment souhaites-tu apprendre ?</h2><p>Choisis une porte d’entrée, tu pourras utiliser les autres ensuite.</p>
+    paint(`<div class="onb-q"><h2>Que veux-tu apprendre ?</h2><p>Écris un sujet. Arbor prépare un cours à partir d’une source fiable, puis te l’explique notion par notion.</p>
+      <form class="onb-sujet"><label class="sr-only" for="onbStart">Ton sujet</label><input id="onbStart" autocomplete="off" enterkeyhint="go" maxlength="80" placeholder="La photosynthèse, le solfège…" value="${esc(profile.subject || '')}" /><button class="btn big" type="submit" data-onb="start">Créer mon cours</button></form>
+      <p class="onb-status" role="status"></p>
+      <button type="button" class="link-btn" data-onb="precise">Préciser mon objectif et mon niveau</button>
+      <h3 class="onb-ou">Ou commence autrement</h3>
       <div class="onb-entries">${ENTRIES.map(([k, icn, t, sub]) => `<button type="button" class="onb-entry" data-entry="${k}">${ic(icn, true)}<span><b>${t}</b><small>${sub}</small></span>${ic('caret-right')}</button>`).join('')}</div></div>
-      <div class="onb-foot"><button type="button" class="link-btn" data-onb="demo">Ou essaie un cours d’exemple : apprendre efficacement</button>
+      <div class="onb-foot"><button type="button" class="link-btn" data-onb="demo">Essayer un cours d’exemple</button>
         <button type="button" class="link-btn onb-join" data-onb="join">J’ai une invitation de mon organisation</button></div>`);
-    stage().querySelectorAll('[data-entry]').forEach((b) => { b.onclick = () => { profile.entry = b.dataset.entry; s2(); }; });
+    stage().querySelectorAll('[data-entry]').forEach((b) => { b.onclick = () => { garder(); profile.entry = b.dataset.entry; s4(); }; });
+    const garder = () => { profile.subject = $('#onbStart').value.trim().slice(0, 80); };
+    $('[data-onb="precise"]').onclick = () => { garder(); s2(); };
+    $('.onb-sujet').onsubmit = async (e) => {
+      e.preventDefault(); garder();
+      const s = await preparer(profile.subject, $('#onbStart'), $('[data-onb="start"]'));
+      if (s) { profile.entry = 'sujet'; mark('sujet'); wow(s, false); }
+    };
     $('[data-onb="demo"]').onclick = () => { profile.entry = 'exemple'; const s = d.addCourse(DEMO, profile.examDate); mark('exemple'); wow(s, true); };
     // Invité par son entreprise : on passe directement à l'espace professionnel (l'introduction reste disponible dans les réglages)
     $('[data-onb="join"]').onclick = () => { finish('join'); location.hash = '#/rejoindre'; };
@@ -141,8 +151,8 @@
       const lv = stage().querySelector('input[name="onbLvl"]:checked'); profile.level = lv ? lv.value : profile.level || '';
       const ex = $('#onbExam').value; profile.examDate = ex && ex >= new Date().toISOString().slice(0, 10) ? ex : '';
     };
-    $('[data-onb="next"]').onclick = () => { save(); s4(); };
-    $('[data-onb="later"]').onclick = () => s4();
+    $('[data-onb="next"]').onclick = () => { save(); s1(); };
+    $('[data-onb="later"]').onclick = () => s1();
   }
 
   /* ---------- D. Première expérience ---------- */
@@ -153,28 +163,34 @@
   // Note dans le parcours : l'entrée choisie et la première action (jamais le contenu)
   const mark = (entry) => { if (window.Journey) Journey.set({ entry, firstActionAt: Journey.get().firstActionAt || Date.now() }); };
 
+  // Prépare le cours d'un sujet ; null si ce n'est pas possible, avec la raison à l'écran
+  async function preparer(topic, champ, bouton) {
+    if (topic.length < 2) { status('Indique un sujet.'); champ.focus(); return null; }
+    bouton.disabled = true; status('Recherche d’une source fiable…');
+    let s = null;
+    try { s = await d.courseFromTopic(topic, status); if (!s) status('Aucune source fiable trouvée pour ce sujet. Essaie une formulation plus courante.'); }
+    catch (e) { status(e.message || 'Le cours n’a pas pu être préparé. Vérifie ta connexion et réessaie.'); }
+    if (!s) bouton.disabled = false;
+    return s;
+  }
   // Un sujet à explorer : le cours se construit à partir de sources fiables (serveur si connecté, sinon Wikipédia)
   function topicScreen(kind) {
     const talk = kind === 'discuter';
     paint(`<div class="onb-q"><div class="onb-guide">${pousse(56, 'smile')}<p>${talk ? 'De quoi veux-tu parler ?' : 'Sur quel sujet veux-tu te tester ?'}</p></div>
       <h2>${talk ? 'Discuter avec Pousse' : 'Un défi pour commencer'}</h2>
       <p>${talk ? 'Pousse s’appuie sur des sources fiables et te pose des questions, au lieu de réciter.' : 'Tu réponds d’abord ; Arbor t’explique ensuite ce qu’il fallait savoir, puis tu retentes.'}</p>
-      <div class="onb-form"><label for="onbTopic">Sujet</label><input id="onbTopic" autocomplete="off" maxlength="80" placeholder="La photosynthèse, le moteur à 4 temps…" value="${esc(profile.subject || '')}" autofocus /></div>
+      <div class="onb-form"><label for="onbTopic">Sujet</label><input id="onbTopic" autocomplete="off" maxlength="80" placeholder="La photosynthèse, le moteur à 4 temps…" value="${esc(profile.subject || '')}" data-focus /></div>
       ${talk && !signedIn() ? `<p class="onb-note">${ic('info')}Pousse demande un compte. Sans compte, tu peux explorer le sujet et répondre à des questions.</p>` : ''}
       <p class="onb-status" role="status"></p></div>
       <div class="onb-foot"><button class="btn big" data-onb="go">${talk ? (signedIn() ? 'Commencer la discussion' : 'Explorer le sujet') : 'Lancer le défi'}</button>
-        ${talk && !signedIn() && window.Welcome ? '<button type="button" class="link-btn" data-onb="account">Créer un compte pour parler à Pousse</button>' : ''}</div>`, s3);
+        ${talk && !signedIn() && window.Welcome ? '<button type="button" class="link-btn" data-onb="account">Créer un compte pour parler à Pousse</button>' : ''}</div>`, s1);
     const acc = $('[data-onb="account"]');
     if (acc) acc.onclick = () => { hide(); Welcome.auth({ after: () => { show(); topicScreen(kind); } }, 'signup'); };
     $('[data-onb="go"]').onclick = async () => {
       const topic = $('#onbTopic').value.trim();
-      if (topic.length < 2) { status('Indique un sujet.'); $('#onbTopic').focus(); return; }
+      const s = await preparer(topic, $('#onbTopic'), $('[data-onb="go"]'));
+      if (!s) return;
       profile.subject = profile.subject || topic;
-      const b = $('[data-onb="go"]'); b.disabled = true;
-      let s;
-      try { s = await d.courseFromTopic(topic, status); }
-      catch (e) { status(e.message || 'Le cours n’a pas pu être préparé. Vérifie ta connexion et réessaie.'); b.disabled = false; return; }
-      if (!s) { status('Aucune source fiable trouvée pour ce sujet. Essaie une formulation plus courante.'); b.disabled = false; return; }
       mark(kind);
       if (talk && aiOk()) {
         const node = firstNotion(s);
@@ -195,7 +211,7 @@
         <button type="button" class="onb-card" data-onb="manual">${ic('pencil-simple-line', true)}<span><b>Mes propres notes</b><small>Titre, chapitres, notes, à ton rythme</small></span></button>
       </div>
       <div class="onb-form onb-wiki" hidden><label for="onbWiki">Lien ou titre de la page</label><input id="onbWiki" autocomplete="off" placeholder="https://fr.wikipedia.org/wiki/Photosynthèse" /><button class="btn" data-onb="wikigo">Importer</button></div>
-      <p class="onb-status" role="status"></p></div>`, s3);
+      <p class="onb-status" role="status"></p></div>`, s1);
     $('[data-onb="pdf"]').onclick = () => { pending = true; mark('importer'); hide(); d.importPdf(); };
     $('[data-onb="manual"]').onclick = () => { mark('importer'); finish('manual'); d.newCourse(profile.subject); };
     $('[data-onb="wiki"]').onclick = () => { $('.onb-wiki').hidden = false; $('#onbWiki').focus(); };
@@ -224,7 +240,7 @@
       <div class="onb-form"><label for="onbDump">${can ? 'Transcription (modifiable)' : 'Ton explication'}</label><textarea id="onbDump" rows="7" placeholder="Par exemple : la photosynthèse, c’est quand la plante…"></textarea></div>
       <p class="onb-hint">${ic('lock-simple')}${can ? 'La reconnaissance vocale est faite par ton navigateur (selon le navigateur, le son peut passer par ses serveurs). ' : ''}Rien n’est enregistré tant que tu ne l’as pas décidé.</p>
       <p class="onb-status" role="status"></p></div>
-      <div class="onb-foot"><button class="btn big" data-onb="organize">Organiser mes idées</button></div>`, s3);
+      <div class="onb-foot"><button class="btn big" data-onb="organize">Organiser mes idées</button></div>`, s1);
     const ta = $('#onbDump');
     if (can) {
       const mic = $('[data-onb="mic"]');
@@ -258,7 +274,7 @@
       <div class="onb-form" id="onbOcrBox" hidden><label for="onbOcr">Texte lu (corrige-le si besoin)</label><textarea id="onbOcr" rows="7"></textarea></div>
       <p class="onb-hint">${ic('lock-simple')}La lecture se fait sur ton téléphone ; la photo n’est envoyée nulle part.</p>
       <p class="onb-status" role="status"></p></div>
-      <div class="onb-foot"><button class="btn big" data-onb="organize" hidden>Organiser ce texte</button></div>`, s3);
+      <div class="onb-foot"><button class="btn big" data-onb="organize" hidden>Organiser ce texte</button></div>`, s1);
     $('#onbImg').onchange = async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = URL.createObjectURL(f); const img = $('#onbPrev'); img.src = url; img.hidden = false;
@@ -338,7 +354,8 @@
       <h2>${esc(s.title)}</h2>
       <div class="onb-stats"><div><b class="num">${zones.length || s.root.children.length}</b><span>chapitres</span></div><div><b class="num">${notions}</b><span>notions</span></div><div><b class="num">${links}</b><span>liens entre notions</span></div></div>
       <ol class="onb-zones">${(zones.length ? zones.map((z) => [z.theme.icon, z.node.title, z.notions.length]) : s.root.children.map((c) => ['folder', c.title, c.children.length])).slice(0, 6).map(([icon, t, k], i) => `<li style="--i:${i}"><i class="ph-fill ph-${icon}" aria-hidden="true"></i><span>${esc(t)}</span><small class="num">${k}</small></li>`).join('')}</ol></div>
-      <div class="onb-foot"><button class="btn big" data-onb="quiz">On vérifie ce que tu as compris ?</button></div>`);
+      <div class="onb-foot">${demo ? '<button class="btn big" data-onb="quiz">Essayer une question</button>' : '<button class="btn big" data-onb="lecon">Commencer la première leçon</button><button type="button" class="link-btn" data-onb="quiz">Me tester d’abord</button>'}</div>`);
+    const le = stage().querySelector('[data-onb="lecon"]'); if (le) le.onclick = () => { finish('course'); d.lecon(s); };
     stage().querySelector('[data-onb="quiz"]').onclick = () => question(s, demo);
   }
 

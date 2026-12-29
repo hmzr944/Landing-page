@@ -86,7 +86,9 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   const shots = process.env.ARBOR_SHOTS;
   const shot = async (page, n) => { if (shots) await page.screenshot({ path: path.join(shots, `onb-${n}.png`) }); };
   // objectif puis précisions (écrans B et C)
+  // facultatifs, depuis le premier écran ; on y revient ensuite pour choisir la porte
   async function goalAndDetails(page, { subject = '', skipDetails = false } = {}) {
+    await tap(page, '[data-onb="precise"]');
     await tap(page, '.onb-choice[data-k="comprendre"]', 100); await tap(page, '.onb-choice[data-k="pro"]', 100);
     await page.fill('#onbGoalFree', 'comprendre le vivant');
     await tap(page, '[data-onb="next"]');
@@ -101,7 +103,7 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
     const { ctx, page } = await fresh({ scheme });
     const t = `(${scheme})`;
     check(`A1 l'introduction s'ouvre au premier lancement ${t}`, await page.isVisible('.onb'));
-    check(`A2 cinq portes d'entrée : parler, scanner, discuter, se tester, importer ${t}`, (await page.$$('.onb [data-entry]')).length === 5 && /Comment souhaites-tu apprendre/.test(await page.textContent('.onb')));
+    check(`A2 le sujet d'abord, puis cinq portes d'entrée : parler, scanner, discuter, se tester, importer ${t}`, (await page.$$('.onb [data-entry]')).length === 5 && /Que veux-tu apprendre/.test(await page.textContent('.onb')));
     check(`A3 pas de débordement horizontal ${t}`, await noOverflow(page));
     await shot(page, `entrees-${scheme}`);
     await tap(page, '[data-onb="demo"]', 700);
@@ -123,7 +125,7 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   /* B. Objectif libre et précisions facultatives, retour en arrière */
   {
     const { ctx, page } = await fresh();
-    await tap(page, '[data-entry="tester"]');
+    await tap(page, '[data-onb="precise"]');
     check('B1 « Qu’aimerais-tu accomplir ? » : six choix et une réponse libre', (await page.$$('.onb .onb-choice')).length === 6 && await page.isVisible('#onbGoalFree'));
     await shot(page, 'objectif');
     await tap(page, '.onb-choice[data-k="examen"]', 100);
@@ -138,8 +140,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   /* C. Se tester : un défi, le retour, la notion à lire, une nouvelle tentative */
   {
     const { ctx, page } = await fresh({ signed: true });
-    await tap(page, '[data-entry="tester"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="tester"]');
     await page.fill('#onbTopic', 'photosynthèse');
     await shot(page, 'defi-sujet');
     await tap(page, '[data-onb="go"]', 1800);
@@ -168,8 +170,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   /* D. Discuter : connecté, la conversation avec Pousse s'ouvre sur le cours construit */
   {
     const { ctx, page } = await fresh({ signed: true });
-    await tap(page, '[data-entry="discuter"]');
     await goalAndDetails(page, { subject: 'photosynthèse' });
+    await tap(page, '[data-entry="discuter"]');
     check('D1 le sujet donné en précision est repris', (await page.inputValue('#onbTopic')) === 'photosynthèse');
     await tap(page, '[data-onb="go"]', 2200);
     check('D2 Pousse ouvre la discussion par une question (pédagogie socratique)', await page.isVisible('.dlg') && /Selon toi/.test(await page.textContent('.dlg')));
@@ -179,8 +181,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   }
   {
     const { ctx, page } = await fresh({ signed: false });
-    await tap(page, '[data-entry="discuter"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="discuter"]');
     check('D4 sans compte : on le dit, avec la possibilité d’en créer un ou d’explorer sans Pousse', /demande un compte/.test(await page.textContent('.onb')) && await page.isVisible('.onb [data-onb="account"]') && /Explorer le sujet/.test(await page.textContent('.onb [data-onb="go"]')));
     await ctx.close();
   }
@@ -188,8 +190,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   /* E. Parler : dictée, organisation, notions « à vérifier », comparaison avec une source */
   {
     const { ctx, page } = await fresh({ signed: true, speech: 'fake' });
-    await tap(page, '[data-entry="parler"]');
     await goalAndDetails(page, { subject: 'photosynthèse' });
+    await tap(page, '[data-entry="parler"]');
     check('E1 brain dump : micro, minuteur (30 s à 2 min) et transcription modifiable', await page.isVisible('.onb-mic') && /30 secondes à 2 minutes/.test(await page.textContent('.onb')) && await page.isVisible('#onbDump'));
     await page.click('.onb-mic'); await page.waitForTimeout(700);
     check('E2 la dictée remplit la transcription', /Je crois que ça se passe/.test(await page.inputValue('#onbDump')), await page.inputValue('#onbDump'));
@@ -215,8 +217,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   }
   {
     const { ctx, page } = await fresh({ signed: false, speech: 'none' });
-    await tap(page, '[data-entry="parler"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="parler"]');
     check('E9 sans dictée dans le navigateur : on le dit et on écrit à la place (pas de faux micro)', !(await page.$('.onb-mic')) && /pas disponible/.test(await page.textContent('.onb')) && await page.isVisible('#onbDump'));
     await page.fill('#onbDump', DICTEE);
     await tap(page, '[data-onb="organize"]', 700);
@@ -234,8 +236,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
       await p2.screenshot({ path: img }); await p2.close();
     }
     const { ctx, page } = await fresh({ signed: true });
-    await tap(page, '[data-entry="scanner"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="scanner"]');
     check('F1 l’écran photo ouvre l’appareil photo du téléphone (ou la galerie), et dit que la photo reste sur l’appareil', (await page.getAttribute('#onbImg', 'capture')) === 'environment' && /n’est envoyée nulle part/.test(await page.textContent('.onb')));
     await page.setInputFiles('#onbImg', img);
     await page.waitForFunction(() => { const s = document.querySelector('.onb-status'); return s && /Texte lu|difficile|n’a pas pu|a échoué/.test(s.textContent); }, null, { timeout: 120000 }).catch(() => {});
@@ -258,8 +260,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   /* G. Importer : PDF (chemin existant), page Wikipédia, notes ; une page web quelconque est refusée honnêtement */
   {
     const { ctx, page } = await fresh({ signed: true });
-    await tap(page, '[data-entry="importer"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="importer"]');
     check('G1 trois façons d’importer : PDF, page Wikipédia, notes', await page.isVisible('.onb [data-onb="pdf"]') && await page.isVisible('.onb [data-onb="wiki"]') && await page.isVisible('.onb [data-onb="manual"]'));
     await tap(page, '[data-onb="wiki"]');
     await page.fill('#onbWiki', 'https://exemple.fr/article');
@@ -272,8 +274,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
   }
   {
     const { ctx, page } = await fresh();
-    await tap(page, '[data-entry="importer"]');
     await goalAndDetails(page, { skipDetails: true });
+    await tap(page, '[data-entry="importer"]');
     await tap(page, '[data-onb="pdf"]', 600);
     check('G4 « Un PDF » ouvre l’import PDF existant', await page.isVisible('#modal') || await page.isVisible('.modal'));
     await ctx.close();

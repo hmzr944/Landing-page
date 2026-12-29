@@ -127,7 +127,7 @@
         stage.innerHTML = `<div class="ls-card intro"><span class="ls-orb" aria-hidden="true"><i></i><i></i><i></i></span>
           <small class="ls-kicker">Leçon</small><h2>${esc(module.title)}</h2>
           ${module.module && module.notes && /Objectif/.test(module.notes) ? `<p class="ls-goal"><i class="ph-fill ph-target" aria-hidden="true"></i>${esc(clean(module.notes.match(/\*\*Objectif\.\*\*\s*([^\n]+)/) ? module.notes.match(/\*\*Objectif\.\*\*\s*([^\n]+)/)[1] : ''))}</p>` : ''}
-          <div class="ls-meta"><span><b class="num">${ds.length}</b> notions</span><span><b class="num">${minutes}</b> min</span><span><b class="num">${steps.filter((x) => x.kind === 'quiz').length}</b> questions</span></div></div>`;
+          <div class="ls-meta"><span><b class="num">${ds.length}</b> notions</span><span><b class="num">${minutes}</b> min</span><span><b class="num">${steps.filter((x) => x.kind === 'quiz').length}</b> questions</span></div><p class="ls-plan">D’abord l’explication, ensuite les questions. Une erreur revient à la fin, pour réessayer.</p></div>`;
         foot.innerHTML = `<button class="btn big ls-go">C’est parti</button>`;
       } else if (st.kind === 'learn') {
         stage.innerHTML = `<div class="ls-card"><span class="ls-step">${st.i + 1}/${ds.length} · Découvre</span><h2>${esc(st.d.title)}</h2><p class="ls-idea">${esc(st.d.idea)}</p></div>`;
@@ -186,6 +186,7 @@
       render();
     }
     function finish(completed) {
+      if (!el) return; // double appui sur « Terminer »
       const node = el; el = null;
       node.classList.remove('show');
       document.documentElement.classList.remove('in-lesson');

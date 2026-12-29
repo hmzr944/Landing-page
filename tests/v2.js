@@ -52,8 +52,8 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       const nav = await page.locator('#spNav .a-nav a > span').allTextContents();
       check('V03 trois espaces, puis la recherche', nav.join('|') === 'Aujourd’hui|Mon programme|Mes progrès|Chercher dans mes cours', nav.join('|'));
       check('V04 Aujourd’hui : une seule action principale, tirée de ce qui est dû', await page.locator('.a-action .btn:not(.ghost)').count() === 1 && /1 révision/.test(await page.textContent('.a-action h1')) && /Fermentation/.test(await page.textContent('.a-action')), await page.textContent('.a-action'));
-      const traits = await page.locator('.a-action .a-cernes path').count();
-      check('V05 les cernes viennent des données : un par notion', traits === 6, String(traits));
+      const traits = await page.locator('.a-action .a-arbre .fe').count();
+      check('V05 l’arbre vient des données : une feuille par notion', traits === 6, String(traits));
       await page.click('.a-action .btn:not(.ghost)'); await page.waitForTimeout(250);
       check('V06 l’action lance vraiment la révision', /#\/reviser/.test(page.url()) && await page.locator('.study-card').count() === 1);
       await aller('#/cours');
@@ -129,7 +129,7 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
     }),
     (async () => { // Premier jour, mouvement réduit, retour à l'interface précédente
       const vide = await ouvrir({ subjects: [] });
-      check('V25 sans programme : une question, un champ, pas de tableau vide', /Que veux-tu apprendre/.test(await vide.page.textContent('.a-vide h1')) && await vide.page.locator('.a-vide input').count() === 1 && await vide.page.locator('.a-cernes').count() === 0);
+      check('V25 sans programme : une question, un champ, pas de tableau vide', /Que veux-tu apprendre/.test(await vide.page.textContent('.a-vide h1')) && await vide.page.locator('.a-vide input').count() === 1 && await vide.page.locator('.a-arbre').count() === 0);
       await vide.ctx.close();
       const calme = await ouvrir();
       const m = await calme.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().duration > 1).map((a) => a.animationName || a.transitionProperty));
@@ -138,6 +138,58 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       const old = await ouvrir({ q: '?flags=-v2' });
       check('V27 ?flags=-v2 rend l’interface précédente', await old.page.evaluate(() => !document.documentElement.classList.contains('v2') && document.querySelectorAll('#spNav .sp-nav a').length >= 8 && !document.querySelector('.a-jour')));
       await old.ctx.close();
+      // Téléphone réglé sur « Automatique » dans un appareil en mode sombre : rien ne pose data-theme, les règles sombres doivent suivre quand même
+      const nuit = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await nuit.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const np = await nuit.newPage(); await np.goto(URL0); await np.waitForSelector('.arbor-intro'); const mauvais = [];
+      for (let k = 0; k < 3; k++) {
+        mauvais.push(...await np.evaluate(() => {
+          const L = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          const rgb = (t) => [...t.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)].map((m) => m.slice(1, 4).map(Number)), el = document.querySelector('.arbor-intro'), fonds = rgb(getComputedStyle(el).background);
+          const r = (a, b) => { const [x, y] = [L(a), L(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+          return [...el.querySelectorAll('h1, .intro-page p, .intro-brand b, .intro-link, .btn')].filter((e) => { const st = getComputedStyle(e), bg = e.classList.contains('intro-go') ? rgb(st.backgroundImage) : fonds; return bg.some((f) => r(rgb(st.color)[0], f) < 4.5); }).map((e) => e.textContent.trim());
+        }));
+        if (k < 2) { await np.click('.intro-go'); await np.waitForTimeout(300); }
+      }
+      check('V33 mode sombre automatique : les trois pages de l’introduction se lisent (contraste 4,5)', !mauvais.length, mauvais.join(' ; '));
+      await nuit.close();
+      const pj = await ouvrir({ w: 390, h: 844 });
+      check('V34 la pastille ne compte que les révisions dues', (await pj.page.textContent('.bottom-nav .due-count')) === '1', await pj.page.textContent('.bottom-nav .due-count'));
+      const couleurs = [];
+      for (const r of ['#/', '#/cours', '#/progression']) { await pj.aller(r); couleurs.push(await pj.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--e'))); }
+      check('V35 chaque espace a sa couleur', new Set(couleurs).size === 3, couleurs.join(' '));
+      const aides = [];
+      for (const r of ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/pratiquer', '#/connaissance', '#/compagnon', '#/reviser']) { await pj.aller(r); await pj.page.locator('.a-aide-b:visible').first().click(); await pj.page.waitForTimeout(80); aides.push(await pj.page.textContent('#modalTitle')); await pj.page.evaluate(() => document.getElementById('modalClose').click()); await pj.page.waitForTimeout(350); }
+      check('V36 l’aide explique chaque écran', new Set(aides).size === 9, aides.join(' | '));
+      await pj.aller('#/'); await pj.page.click('#bnMore'); const menu = await pj.page.locator('#mGrid a').evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent])); const faux = [];
+      for (const [h, nom] of menu) { await pj.aller(h); const t = (await pj.page.textContent('#app h1')).trim(); if (t !== nom) faux.push(`${nom} / ${t}`); }
+      check('V37 le menu et la page portent le même nom', menu.length === 5 && !faux.length, faux.join(' ; '));
+      await pj.aller('#/');
+      await pj.page.evaluate(() => { Course.fromWikipedia = async () => ({ overview: 'Aperçu.', from: 'wiki', notions: [{ title: 'Première', notes: 'La première notion est une idée simple du cours.', keyPoints: [] }] }); });
+      await pj.page.fill('#aQ', 'le levier'); await pj.page.press('#aQ', 'Enter'); await pj.page.waitForTimeout(900);
+      check('V38 un sujet, une validation : le programme est prêt', /^#\/s\//.test(await pj.page.evaluate(() => location.hash)) && /Le levier/.test(await pj.page.textContent('#app')));
+      await pj.aller('#/'); await pj.page.evaluate(() => { Course.fromWikipedia = async () => { throw new Error('Aucun article trouvé.'); }; });
+      await pj.page.fill('#aQ', 'zzzz'); await pj.page.press('#aQ', 'Enter'); await pj.page.waitForTimeout(400);
+      check('V39 sans source : on le dit, avec une issue', /Aucun article/.test(await pj.page.textContent('.a-etat-d')) && await pj.page.locator('.a-etat-d a[href^="#/explorer/"]').count() === 1);
+      await pj.ctx.close();
+      // La première leçon de l'exemple, jusqu'au bout : elle explique avant de demander, puis l'accueil en tient compte
+      const neuf = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await neuf.addInitScript(() => { localStorage.setItem('arbor:intro', '1'); localStorage.setItem('arbor:welcome', '{"how":"t"}'); });
+      await neuf.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const f1 = await neuf.newPage(); f1.setDefaultTimeout(5000); f1.on('pageerror', (e) => erreurs.push(e.message)); await f1.goto(URL0); await f1.waitForTimeout(900);
+      if (await f1.isVisible('.onb-skip')) { await f1.click('.onb-skip'); await f1.waitForTimeout(500); }
+      const avant = await f1.textContent('.a-action h1'); await f1.click('.a-action .btn'); await f1.waitForTimeout(300); const vus = [];
+      for (let k = 0; k < 20 && await f1.locator('.lesson .ls-foot .btn').count(); k++) {
+        vus.push(await f1.locator('.lesson .ls-step').allTextContents().then((l) => l.join('')));
+        const o = f1.locator('.lesson .ls-opt:enabled'); if (await o.count()) await o.first().click();
+        await f1.locator('.lesson .ls-foot .btn').last().click(); await f1.waitForTimeout(120);
+      }
+      await f1.waitForTimeout(500);
+      check('V41 premier jour : la leçon explique avant de questionner', avant === 'Ta première leçon' && vus.findIndex((x) => /Découvre/.test(x)) < vus.findIndex((x) => /Vérifie/.test(x)), `${avant} ${vus.join(',')}`);
+      check('V42 une fois la leçon faite, l’accueil passe à la suite', await f1.locator('.a-guide li.fait').count() === 1 && (await f1.textContent('.a-action h1')) !== avant, await f1.textContent('.a-action h1'));
+      await neuf.close();
+      const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/arbor-v(\d+)/)[1], html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/ARBOR_VERSION = '(\d+)'/)[1];
+      check('V40 la version affichée est la version publiée', sw === html, `${sw} ${html}`);
     })(),
     (async () => { // Téléphone : barre du haut, retour, titre replié, feuille de réponse, barre d'onglets
       const { ctx, page, aller } = await ouvrir({ w: 390, h: 844 });

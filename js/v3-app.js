@@ -106,14 +106,14 @@
   }
   /* Téléphone : feuille « Tous tes espaces » (barre d'onglets, bouton Plus). Les huit espaces restent des liens
      ordinaires ; Échap, le fond, la croix ou un glissé vers le bas la ferment ; le focus revient au bouton. */
-  const DESC = { home: 'Ton défi du jour', explorer: 'Un nouveau sujet', courses: 'Tes cours et documents', studio: 'Construire des parcours', pratiquer: 'Révisions et exercices', connaissance: 'Ton arbre de savoir', compagnon: 'Questions sur tes cours', progress: 'Mémoire et progrès' };
+  const DESC = { home: 'Ton défi du jour', explorer: 'Un thème, une question', courses: 'Tes cours et documents', studio: 'Construire des parcours', pratiquer: 'Révisions et exercices', connaissance: 'Ton arbre de savoir', compagnon: 'Questions sur tes cours', progress: 'Mémoire et progrès' };
   const sheet = document.getElementById('mSheet'), more = document.getElementById('bnMore');
   if (sheet && more) {
     const panel = sheet.querySelector('.m-sheet-panel'), grid = document.getElementById('mGrid');
     const fill = () => {
       if (!window.Spaces || grid.childElementCount) return;
       const plus = V2 ? Spaces.NAV.filter(([k]) => !['home', 'courses', 'progress'].includes(k)) : Spaces.NAV; // V2 : ces trois-là sont déjà dans la barre
-      grid.innerHTML = plus.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
+      grid.innerHTML = plus.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${V2 ? Spaces.NOMS[k] || l : l}</b><small>${DESC[k] || ''}</small></a>`).join('');
     };
     const mark = () => { const h = (location.hash || '#/').split('/').slice(0, 2).join('/'); grid.querySelectorAll('a').forEach((a) => { if (a.getAttribute('href') === (h === '#' ? '#/' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
     let opener = null;

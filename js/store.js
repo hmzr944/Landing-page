@@ -87,29 +87,20 @@
 
   function demoSubject() {
     const s = makeSubject('Découvrir Arbor', { icon: 'leaf', color: '#1E7A57' });
-    s.root.notes = "Bienvenue ! Un sujet est un arbre : chaque partie peut contenir des sous-parties, de plus en plus petites, jusqu’à ce que chacune tienne en une idée.\n\n- Clique sur une partie dans l’arbre pour l’ouvrir\n- Ajoute des notes et des points clés\n- Glisse une partie sur une autre pour la ranger dedans\n- Révise chaque jour les cartes que te propose Arbor";
-    const a = makeNode('Découper le sujet', {
-      notes: "Commence large, puis découpe jusqu’à obtenir des morceaux digestes : une idée par feuille.",
-      keyPoints: ['Une feuille = une seule idée', 'Pas plus de 5 à 7 enfants par partie'],
-    });
+    s.root.notes = "Ce programme d’exemple montre comment Arbor fonctionne. Il laisse la place à ton premier vrai sujet dès que tu en ajoutes un.";
+    const n = (title, notes, keyPoints) => makeNode(title, { notes, keyPoints });
+    const a = n('Apprendre', 'On choisit un sujet, puis on avance une leçon à la fois.', []);
     a.children.push(
-      makeNode('Les grandes parties', { keyPoints: ['Les chapitres du cours'] }),
-      makeNode('Les sous-catégories', { keyPoints: ['Les notions à l’intérieur de chaque chapitre'] })
+      n('Choisir un sujet', "Un programme est un sujet découpé en notions, chacune tenant en une seule idée. Écris un thème et Arbor prépare le cours à partir d’une source ouverte, ou importe un PDF pour travailler ton propre cours.", ['Un programme regroupe toutes les notions d’un même sujet', 'Un cours en PDF garde ses pages d’origine']),
+      n('Suivre une leçon', "Une leçon est une explication courte suivie de questions. Tu lis l’idée principale, tu retiens deux ou trois points, puis tu réponds pour vérifier. Une question ratée revient à la fin.", ['L’explication vient toujours avant la question', 'Une réponse fausse montre seulement ce qui reste à travailler']),
     );
-    const b = makeNode('Prendre des notes', {
-      notes: "Les notes acceptent un **markdown** simple :\n\n# Titre\n- liste\n**gras**, *italique*, ==surligné==, `code`",
-      keyPoints: ['Reformule avec tes mots', 'Surligne avec ==texte=='],
-    });
-    const c = makeNode('Importer un PDF', {
-      notes: "Le bouton Importer un PDF analyse le document (titres, définitions, points importants) et construit un cours structuré. Avec une clé API Claude (Réglages), l’analyse est encore plus fine.",
-      keyPoints: ['Les titres deviennent des parties', 'Les définitions deviennent des points clés'],
-    });
-    a.exercises = [{ id: uid(), q: 'Découpe le sujet « Les volcans » en 3 à 5 grandes parties.', a: 'Une idée par partie, du plus général au plus précis. Par exemple : formation, types de volcans, éruptions, risques et prévention.' }];
-    const d = makeNode('Réviser', {
-      notes: 'Le mode révision transforme chaque partie en carte. Retourne-la, puis dis si tu la maîtrises : tu gagnes de l’XP !',
-      keyPoints: ['Je maîtrise → statut « Maîtrisé » + XP', 'À revoir → statut « En cours »'],
-    });
-    s.root.children.push(a, b, c, d);
+    const b = n('Retenir', 'Ce qui est appris s’oublie, sauf si on y revient.', []);
+    b.children.push(
+      n('Réviser au bon moment', "Une révision est un rappel de mémoire, sans regarder la réponse. Arbor calcule quand tu risques d’oublier et te repose la question à ce moment. L’écart entre deux révisions grandit quand tu réponds juste.", ['Chercher la réponse avant de la voir renforce la mémoire', 'Quelques minutes par jour suffisent']),
+      n('Lire ton arbre', "Ton arbre est le résumé de ce que tu sais : chaque feuille représente une notion. Une feuille vide reste à découvrir, une feuille pleine est retenue et une feuille orange demande une révision.", ['Une feuille se remplit avec tes réponses, pas avec le temps passé', 'Une feuille orange signale une notion à revoir']),
+      n('Demander à Pousse', "Pousse est le tuteur d’Arbor : il explique une notion autrement, à partir de ton cours. Ouvre une notion et choisis « M’expliquer », ou explique-la toi-même pour vérifier que tu l’as comprise.", ['Pousse cite les passages de ton cours', 'Pousse demande un compte gratuit']),
+    );
+    s.root.children.push(a, b);
     return s;
   }
 
