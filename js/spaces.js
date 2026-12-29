@@ -206,7 +206,7 @@
     app.innerHTML = `<div class="d2 sp">${head('Ma connaissance', nom('connaissance', 'Ton arbre de savoir'), 'Chaque branche est un chapitre, chaque feuille une notion. Sa couleur dit ce que tes preuves montrent, pas ce que tu as lu.',
       subs.length > 1 ? `<div class="d2-seg">${subs.slice(0, 5).map((x) => `<a href="#/connaissance/${x.id}" ${x.id === s.id ? 'aria-current="page"' : ''}>${d.esc(x.title).slice(0, 22)}</a>`).join('')}</div>` : '')}
       <section class="kt-card" aria-label="Arbre de savoir">
-        <header class="kt-head"><h2>${d.esc(s.title)}</h2><ul class="kt-legend">${['mastered', 'exercised', 'memorized', 'learning', 'fragile', 'new'].map((k) => `<li><i style="--sc:${Mastery.STATES[k].c}"></i>${Mastery.STATES[k].short}<b class="num">${c[k] || 0}</b></li>`).join('')}</ul></header>
+        <header class="kt-head"><h2>${d.esc(s.title)}</h2><ul class="kt-legend">${Object.keys(Mastery.STATES).reverse().filter((k) => c[k]).map((k) => `<li><i style="--sc:${Mastery.STATES[k].c}"></i>${Mastery.STATES[k].short}<b class="num">${c[k] || 0}</b></li>`).join('')}</ul></header>
         <div class="kt-view" role="group" aria-label="Affichage de l’arbre"><button type="button" data-kt="plan" aria-pressed="true">${d.ic('tree-structure')}Plan</button><button type="button" data-kt="3d" aria-pressed="false">${d.ic('cube')}Vue 3D</button></div>
         ${window.V2 && V2.on() ? `<div class="kt-moi" style="--pc:${V2.teinte(s)}">${V2.arbre(ns, { size: 260, graine: s.id, label: `${s.title} : une feuille par notion` })}</div>` : ''}
         <div class="kt-scroll">${tree(s)}</div>

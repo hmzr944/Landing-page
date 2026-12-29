@@ -21,8 +21,9 @@
   const etat = (x) => ({ new: 'À découvrir', seen: 'Leçon faite', learning: 'En cours', fragile: 'Fragile', due: 'À réviser', applied: 'Appliquée', memorized: 'Retenue', exercised: 'Retenue', mastered: 'Maîtrisée' }[x.state]);
 
   /* ---------- L'arbre : une feuille par notion, toujours à la même place (ordre du cours) ----------
-     Vide = à découvrir ; claire = en cours ; pleine = retenue ; orange = à revoir. Rien d'autre n'est représenté. */
-  function arbre(list, { size = 96, graine = '', label = '', trace = false } = {}) {
+     Vide = à découvrir ; claire = en cours ; pleine = retenue ; contour brique = à revoir. Rien d'autre n'est représenté. */
+  const vues = new Map(); // dernier état montré de chaque feuille : seule une feuille qui vient de changer s'anime
+  function arbre(list, { size = 96, graine = '', label = '', trace = false, neuves = null } = {}) {
     let h = 7; for (const ch of String(graine)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const max = size < 60 ? 9 : size < 200 ? 24 : 60;
     // trop de notions pour la taille : un échantillon régulier, dans le même ordre
@@ -37,10 +38,11 @@
       const ang = (Math.atan2(by - fy, bx - fx) * 180) / Math.PI + 90;
       if (N <= 24) branches.push(`M${f(fx)} ${f(fy)}Q${f(cx + (bx - cx) * 0.25)} ${f((by + fy) / 2)} ${f(bx)} ${f(by)}`);
       const cls = x.state === 'new' ? 'neuf' : aReprendre(x) ? 'reprendre' : retenue(x.n) ? 'tient' : 'encours';
-      return `<path class="fe fe-${cls}" style="--k:${i}" transform="translate(${f(bx)} ${f(by)}) rotate(${f(ang)})" d="M0 ${f(L * 0.3)}C${f(l * 1.5)} ${f(L * 0.05)} ${f(l * 1.1)} ${f(-L * 0.5)} 0 ${f(-L * 0.7)}C${f(-l * 1.1)} ${f(-L * 0.5)} ${f(-l * 1.5)} ${f(L * 0.05)} 0 ${f(L * 0.3)}Z"/>`;
+      const cle = `${graine}:${x.n.id}`, change = neuves ? neuves.has(x.n.id) : vues.has(cle) && vues.get(cle) !== cls; vues.set(cle, cls);
+      return `<g transform="translate(${f(bx)} ${f(by)}) rotate(${f(ang)})"><path class="fe fe-${cls}${change ? ' change' : ''}" style="--k:${i}" d="M0 ${f(L * 0.3)}C${f(l * 1.5)} ${f(L * 0.05)} ${f(l * 1.1)} ${f(-L * 0.5)} 0 ${f(-L * 0.7)}C${f(-l * 1.1)} ${f(-L * 0.5)} ${f(-l * 1.5)} ${f(L * 0.05)} 0 ${f(L * 0.3)}Z"/></g>`;
     }).join('');
     const t = size * 0.032, sol = size * 0.96;
-    return `<svg class="a-arbre${trace ? ' trace' : ''}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${A.esc(label)}"` : 'aria-hidden="true" focusable="false"'}><path class="ar-tronc" d="M${f(cx - t * 2.6)} ${f(sol)}Q${f(cx - t)} ${f(sol - t * 2)} ${f(cx - t * 0.8)} ${f(size * 0.58)}L${f(cx + t * 0.8)} ${f(size * 0.58)}Q${f(cx + t)} ${f(sol - t * 2)} ${f(cx + t * 2.6)} ${f(sol)}Z"/><path class="ar-branches" d="${branches.join('')}" stroke-width="${f(Math.max(1, size * 0.012))}"/>${feuilles}</svg>`;
+    return `<svg class="a-arbre${trace ? ' trace' : ''}" data-arbre="${A.esc(graine)}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${A.esc(label)}"` : 'aria-hidden="true" focusable="false"'}><path class="ar-tronc" d="M${f(cx - t * 2.6)} ${f(sol)}Q${f(cx - t)} ${f(sol - t * 2)} ${f(cx - t * 0.8)} ${f(size * 0.58)}L${f(cx + t * 0.8)} ${f(size * 0.58)}Q${f(cx + t)} ${f(sol - t * 2)} ${f(cx + t * 2.6)} ${f(sol)}Z"/><path class="ar-branches" pathLength="1" d="${branches.join('')}" stroke-width="${f(Math.max(1, size * 0.012))}"/>${feuilles}</svg>`;
   }
   const resume = (list) => {
     const r = list.filter((x) => retenue(x.n)).length, t = list.filter(aReprendre).length;
@@ -49,11 +51,10 @@
   const jours = (k) => Math.round((new Date(`${k}T00:00`) - new Date(`${SRS.dayKey()}T00:00`)) / SRS.DAY);
   const examen = (s) => { if (!s.examDate || s.examDate < SRS.dayKey()) return ''; const j = jours(s.examDate); return j ? `Échéance dans ${pl(j, 'jour')}` : 'Échéance aujourd’hui'; };
 
-  // La couleur et l'icône du programme : son identité partout (barre, carte du jour, arbre)
-  // (à l'affichage seulement, la palette est ravivée : les données de l'apprenant ne changent pas)
-  const VIF = { '#1E7A57': '#12805A', '#A8455A': '#C93A5E', '#9A5A22': '#B8570B', '#0F766E': '#0B7C88', '#2F6F8F': '#1F6FB8', '#6B5BA8': '#7A4FC0', '#3E5C4B': '#2F6B3F', '#5F7224': '#5B790E' };
-  const teinte = (s) => VIF[s.color] || s.color || '#15694A';
-  const pc = (s) => `style="--pc:${A.esc(teinte(s))}"`;
+  // Une seule couleur dans l'interface : le programme se reconnaît à son nom, à son icône et à son arbre.
+  // (la couleur choisie autrefois reste dans les données de l'apprenant)
+  const teinte = () => 'var(--a-foret)';
+  const pc = () => '';
   const icone = (s) => `<span class="a-ico" aria-hidden="true">${A.ic(s.icon || 'plant', true)}</span>`;
 
   /* ---------- Barre latérale (ordinateur) ---------- */
@@ -89,13 +90,13 @@
       tb.querySelector('#settingsBtn').insertAdjacentHTML('beforebegin', `<button type="button" class="icon-btn a-aide-b" aria-label="Aide sur cet écran" title="Aide sur cet écran">${A.ic('question')}</button>`);
       document.addEventListener('click', (e) => { if (e.target.closest('.a-aide-b')) aide(); });
     }
-    ecran = v.name === 'space' ? v.sp : v.name; paysage(ecran);
+    ecran = v.name === 'space' ? v.sp : v.name;
     const up = dessus(v), seul = v.name === 'home' && !A.state().subjects.length;
     ret.hidden = !up; if (up) { ret.href = up[0]; ret.setAttribute('aria-label', `Retour : ${up[1]}`); }
     h.classList.toggle('barre-racine', !up && !seul); h.classList.toggle('barre-marque', seul); h.classList.remove('barre-titre');
     const t = [...app.querySelectorAll('.a-date b, h1, textarea.title-input')].find((e) => e.getClientRects().length && !e.closest('.tree-pane') && !e.classList.contains('sr-only'));
     // carte et révision d'un programme : pas de titre dans la page, il reste donc dans la barre
-    const s = v.name === 'subject' && A.state().subjects.find((x) => x.id === v.sid);
+    const s = v.name === 'subject' && A.state().subjects.find((x) => x.id === v.id);
     tb.querySelector('.a-barre-t').textContent = t ? (t.value || t.textContent).trim() : s ? s.title : '';
     if (!t && s) h.classList.add('barre-titre');
     if (veille) veille.disconnect();
@@ -106,7 +107,7 @@
 
   /* ---------- L'aide : à quoi sert cet écran, et ce qu'on peut y faire ---------- */
   const AIDE = {
-    home: ['Aujourd’hui', 'La carte en couleur te donne la prochaine chose utile à faire. Commence toujours par là.', ['Le bouton blanc lance ta leçon ou ta révision', 'L’arbre montre ton programme : une feuille par notion', 'En dessous, tu peux commencer un autre sujet']],
+    home: ['Aujourd’hui', 'La carte verte te donne la prochaine chose utile à faire. Commence toujours par là.', ['Le bouton blanc lance ta leçon ou ta révision', 'L’arbre montre ton programme : une feuille par notion', 'En dessous, tu peux commencer un autre sujet']],
     courses: ['Mon programme', 'Tous tes sujets sont ici. Un programme est un sujet découpé en notions.', ['Touche un programme pour voir son sommaire', '« Ensuite » mène à la prochaine notion', 'Le bouton + commence un nouveau sujet']],
     subject: ['Le programme et ses notions', 'Choisis une notion pour la lire, l’apprendre ou la réviser.', ['Fiche : le cours', 'Carte : comment les notions sont liées', 'Révision : te tester de mémoire']],
     progress: ['Mes progrès', 'Ce que tu sais, d’après tes réponses. Ouvrir une page ne compte pas.', ['Comprise : deux réponses justes sans aide', 'Appliquée : un exercice réussi', 'Retenue : deux rappels justes à 7 jours d’écart ou plus']],
@@ -125,13 +126,6 @@
       <h3>Comment fonctionne Arbor</h3><ol>${ETAPES.map(([a, b]) => `<li><b>${a}</b><span>${b.charAt(0).toUpperCase() + b.slice(1)}</span></li>`).join('')}</ol></div>`);
   }
 
-  /* ---------- Le paysage : une couleur par espace, le même relief partout ---------- */
-  const ESPACE = { home: 'jour', study: 'jour', method: 'jour', billing: 'jour', pratiquer: 'jour', compagnon: 'jour', courses: 'programme', subject: 'programme', learn: 'programme', explorer: 'programme', studio: 'programme', progress: 'progres', trophies: 'progres', mesure: 'progres', connaissance: 'progres' };
-  function paysage(k) {
-    document.documentElement.dataset.espace = ESPACE[k] || 'jour';
-    if (document.querySelector('.a-paysage')) return;
-    document.body.insertAdjacentHTML('afterbegin', `<div class="a-paysage" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" focusable="false"><path class="p1" d="M0 120C140 60 250 70 380 108S620 60 760 84s260 52 440-10V200H0Z"/><path class="p2" d="M0 156c160-52 300-30 430-6s240-40 380-34 230 44 390 6V200H0Z"/><path class="p3" d="M0 184c200-34 380-10 560-14s420-38 640 2V200H0Z"/></svg></div>`);
-  }
 
   /* ---------- Aujourd'hui ---------- */
   const toutes = () => A.state().subjects.flatMap((s) => Mastery.notions(s));
@@ -205,7 +199,7 @@
       <div class="a-action" ${pc(x.s)} aria-labelledby="todayTitle">
         <div class="a-action-t"><h1 id="todayTitle">${x.titre}</h1><p>${x.texte}</p><div class="row-btns">${x.b}</div></div>
         <figure><a href="${A.link(x.s.id, x.s.root.id)}">${arbre(ns, { size: 300, graine: x.s.id, trace, label: `${x.s.title} : ${resume(ns).join(', ')}` })}</a>
-          <figcaption><b>${esc(x.s.title)}</b> Une feuille par notion${nl ? ' ; vide, elle reste à découvrir' : ''}.${rep ? ' <span class="k-rep">En orange, à revoir.</span>' : ''}</figcaption></figure>
+          <figcaption><b>${esc(x.s.title)}</b> Une feuille par notion${nl ? ' ; vide, elle reste à découvrir' : ''}.${rep ? ' <span class="k-rep">Contour rouge : à revoir.</span>' : ''}</figcaption></figure>
       </div>
       ${guide()}
       <div class="a-deux">
@@ -245,9 +239,9 @@
           <button class="icon-btn" data-act="edit-subject" data-id="${s.id}" aria-label="Modifier « ${esc(s.title)} »">${ic('pencil-simple')}</button></li>`;
       }).join('')}</ul>
       <section class="a-outils" aria-labelledby="aOutT"><h2 id="aOutT">Construire et découvrir</h2>
-        <ul class="a-liste"><li><a href="#/studio"><i class="a-ico" style="--pc:var(--t-1)" aria-hidden="true">${ic('tree-structure', true)}</i><b>Créer un parcours</b><span>Depuis un plan, un document ou ce que tu sais déjà</span></a></li>
-        <li><a class="learn-demo-link" href="#/apprendre/demo"><i class="a-ico" style="--pc:var(--t-2)" aria-hidden="true">${ic('play-circle', true)}</i><b>Essayer une leçon</b><span>Le levier, de l’exemple à l’exercice. Rien n’est enregistré</span></a></li>
-        <li><a href="#/explorer"><i class="a-ico" style="--pc:var(--t-3)" aria-hidden="true">${ic('compass', true)}</i><b>Partir d’une question</b><span>Arbor cherche une source ouverte et la cite</span></a></li></ul></section>
+        <ul class="a-liste"><li><a href="#/studio"><i class="a-ico" aria-hidden="true">${ic('tree-structure', true)}</i><b>Créer un parcours</b><span>Depuis un plan, un document ou ce que tu sais déjà</span></a></li>
+        <li><a class="learn-demo-link" href="#/apprendre/demo"><i class="a-ico" aria-hidden="true">${ic('play-circle', true)}</i><b>Essayer une leçon</b><span>Le levier, de l’exemple à l’exercice. Rien n’est enregistré</span></a></li>
+        <li><a href="#/explorer"><i class="a-ico" aria-hidden="true">${ic('compass', true)}</i><b>Partir d’une question</b><span>Arbor cherche une source ouverte et la cite</span></a></li></ul></section>
     </section>`;
   }
 
@@ -279,7 +273,7 @@
     if (node.children.length) {
       const tete = art.querySelector('.fiche-head'), ns = Mastery.notions(s), sous1 = isRoot ? ns : ns.filter((x) => A.find(node, x.n.id));
       const r = tete.querySelector('.ring'); if (r) r.remove();
-      tete.style.setProperty('--pc', teinte(s)); tete.insertAdjacentHTML('beforeend', arbre(sous1, { size: 96, graine: s.id }));
+      tete.insertAdjacentHTML('beforeend', arbre(sous1, { size: 96, graine: s.id }));
       tete.insertAdjacentHTML('afterend', `<p class="a-meta">${[...resume(sous1), isRoot ? examen(s) : ''].filter(Boolean).join(' · ')}</p>`);
       const g = sous && sous.querySelector('.sub-grid');
       if (g) { g.outerHTML = `<div class="a-sommaire">${sommaire(s, node)}</div>`; sous.querySelector('h2').textContent = isRoot ? 'Sommaire' : 'Notions'; sous.classList.add('a-som'); }
@@ -331,5 +325,21 @@
     </section>`;
   }
 
-  window.V2 = { teinte, on, use: (o) => { A = o; }, arbre, faits, FAITS, cote, barre, jour, vide, programmes, fiche, progres, ESPACES };
+  /* ---------- Mouvement entre les écrans ----------
+     Le même arbre passe d'un écran à l'autre : c'est lui que l'on suit des yeux (accueil ou liste → programme, et retour). */
+  const visible = (sid) => [...document.querySelectorAll('#app .a-arbre')].find((e) => e.dataset.arbre === sid && e.getClientRects().length);
+  function lier(sid) { const e = sid && visible(sid); if (e) e.style.viewTransitionName = 'arbre'; return e; }
+  // profondeur : un écran plus profond arrive de la droite, un retour repart vers la droite, un onglet se fond
+  const FOND = { home: 0, courses: 0, progress: 0, learn: 2 };
+  function sens(prev, v) {
+    const a = FOND[prev.name] ?? 1, b = FOND[v.name] ?? 1;
+    return a === b ? 'fondu' : b > a ? 'avance' : 'recule';
+  }
+  /* L'arbre de fin de leçon : les notions que l'on vient de voir prennent leur feuille */
+  function bilan(s, ids) {
+    const ns = Mastery.notions(s).map((x) => (ids.has(x.n.id) && x.state === 'new' ? { ...x, state: 'seen' } : x)), n = ns.filter((x) => ids.has(x.n.id)).length;
+    return n ? { svg: arbre(ns, { size: 220, graine: s.id, neuves: ids }), n } : null;
+  }
+
+  window.V2 = { lier, sens, bilan, teinte, on, use: (o) => { A = o; }, arbre, faits, FAITS, cote, barre, jour, vide, programmes, fiche, progres, ESPACES };
 })();

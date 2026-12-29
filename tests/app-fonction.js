@@ -49,12 +49,11 @@ async function open(browser, { rm = 'no-preference', signed = false, desk = fals
   {
     const { ctx, page, errs } = await open(browser);
     await page.evaluate(() => document.getElementById('settingsBtn').click());
-    await page.waitForSelector('#theme', { state: 'visible' });
-    await page.selectOption('#theme', 'dark'); await page.waitForTimeout(150);
-    const th = await page.evaluate(() => document.documentElement.dataset.theme);
-    check('F01 Réglages : « Nuit » s’applique tout de suite, sans « Enregistrer »', th === 'dark', th);
-    await page.selectOption('#theme', 'light'); await page.waitForTimeout(100);
-    check('F02 et « Jour » revient aussitôt', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light');
+    await page.waitForSelector('#dailyGoal', { state: 'visible' });
+    check('F01 Réglages : plus de choix d’apparence, il n’y a qu’un thème', !(await page.$('#theme')));
+    await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(100);
+    const fonce = await page.evaluate(() => { const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return { t: document.documentElement.dataset.theme, clair: r + g + b > 600 }; });
+    check('F02 téléphone en mode sombre : l’application reste claire', fonce.t === 'light' && fonce.clair, JSON.stringify(fonce));
     check('F03 aucune erreur JavaScript', !errs.length, errs.join(' | '));
     await ctx.close();
   }

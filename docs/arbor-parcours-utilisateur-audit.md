@@ -1,5 +1,7 @@
 # Audit du parcours utilisateur, écran par écran
 
+> Mise à jour du même jour : le mode sombre et les paysages décrits plus bas ont ensuite été retirés à la demande du propriétaire. Voir `arbor-v2-art-direction.md`.
+
 29 décembre 2026. Parcours d'un nouveau visiteur sur téléphone (390 × 844), sans compte puis avec données, en clair et en sombre, relevé dans un vrai
 navigateur sur la version en ligne (`a7ad264`). Gravité : **A** bloque ou perd la personne, **B** gêne, **C** détail.
 

@@ -147,17 +147,32 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
           const L = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
           const rgb = (t) => [...t.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)].map((m) => m.slice(1, 4).map(Number)), el = document.querySelector('.arbor-intro'), fonds = rgb(getComputedStyle(el).background);
           const r = (a, b) => { const [x, y] = [L(a), L(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-          return [...el.querySelectorAll('h1, .intro-page p, .intro-brand b, .intro-link, .btn')].filter((e) => { const st = getComputedStyle(e), bg = e.classList.contains('intro-go') ? rgb(st.backgroundImage) : fonds; return bg.some((f) => r(rgb(st.color)[0], f) < 4.5); }).map((e) => e.textContent.trim());
+          return [...el.querySelectorAll('h1, .intro-page p, .intro-brand b, .intro-link, .btn')].filter((e) => { const st = getComputedStyle(e), bg = e.classList.contains('intro-go') ? rgb(st.backgroundColor) : fonds; return !bg.length || bg.some((f) => r(rgb(st.color)[0], f) < 4.5); }).map((e) => e.textContent.trim());
         }));
         if (k < 2) { await np.click('.intro-go'); await np.waitForTimeout(300); }
       }
-      check('V33 mode sombre automatique : les trois pages de l’introduction se lisent (contraste 4,5)', !mauvais.length, mauvais.join(' ; '));
+      check('V33 téléphone en mode sombre : les trois pages de l’introduction se lisent (contraste 4,5)', !mauvais.length, mauvais.join(' ; '));
       await nuit.close();
       const pj = await ouvrir({ w: 390, h: 844 });
       check('V34 la pastille ne compte que les révisions dues', (await pj.page.textContent('.bottom-nav .due-count')) === '1', await pj.page.textContent('.bottom-nav .due-count'));
-      const couleurs = [];
-      for (const r of ['#/', '#/cours', '#/progression']) { await pj.aller(r); couleurs.push(await pj.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--e'))); }
-      check('V35 chaque espace a sa couleur', new Set(couleurs).size === 3, couleurs.join(' '));
+      const fonds = [], dep = [];
+      for (const r of ['#/', '#/cours', '#/progression', '#/pratiquer', '#/trophees']) {
+        await pj.aller(r);
+        fonds.push(await pj.page.evaluate(() => { const b = getComputedStyle(document.body), av = getComputedStyle(document.body, '::before'); return `${getComputedStyle(document.documentElement).backgroundColor} ${b.backgroundImage} ${av.content === 'none' ? 'none' : av.backgroundImage} ${document.querySelectorAll('.a-paysage').length}`; }));
+      }
+      check('V35 fond uni : aucun motif ni dégradé, le même sur tous les écrans', new Set(fonds).size === 1 && !/gradient|url/.test(fonds[0]) && / 0$/.test(fonds[0]), fonds.join(' | '));
+      const css = ['styles.css', 'styles-v2.css', 'styles-v3.css', 'styles-web.css', 'styles-arbor.css'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g, '');
+      check('V37 plus aucune règle de mode sombre dans les styles', !/prefers-color-scheme|data-theme=.dark|\.graphite/.test(css));
+      await pj.page.emulateMedia({ reducedMotion: 'no-preference' });
+      for (const [r, voulu] of [['#/', ''], ['#/cours', 'fondu'], [`#/s/subjbio0001/${due.id}/fiche`, 'avance'], ['#/cours', 'recule']]) {
+        await pj.page.evaluate((x) => { window.__vt = []; if (!window.__svt) { window.__svt = document.startViewTransition.bind(document); document.startViewTransition = (f) => { window.__vt.push(document.documentElement.dataset.vt); return window.__svt(f); }; } location.hash = x; }, r);
+        await pj.page.waitForTimeout(700); const vt = (await pj.page.evaluate(() => window.__vt)).join(); if (voulu && vt !== voulu) dep.push(`${r} ${vt} (attendu ${voulu})`);
+      }
+      check('V38 un onglet se fond, un écran plus profond avance, un retour recule', !dep.length, dep.join(' ; '));
+      await pj.page.emulateMedia({ reducedMotion: 'reduce' });
+      await pj.page.evaluate(() => { window.__vt = []; location.hash = '#/'; }); await pj.page.waitForTimeout(400);
+      const immobile = await pj.page.evaluate(() => ({ vt: window.__vt.length, a: document.getAnimations().filter((a) => a.effect.getComputedTiming().duration > 20).length }));
+      check('V39 mouvement réduit : ni passage animé, ni animation', immobile.vt === 0 && immobile.a === 0, JSON.stringify(immobile));
       const aides = [];
       for (const r of ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/pratiquer', '#/connaissance', '#/compagnon', '#/reviser']) { await pj.aller(r); await pj.page.locator('.a-aide-b:visible').first().click(); await pj.page.waitForTimeout(80); aides.push(await pj.page.textContent('#modalTitle')); await pj.page.evaluate(() => document.getElementById('modalClose').click()); await pj.page.waitForTimeout(350); }
       check('V36 l’aide explique chaque écran', new Set(aides).size === 9, aides.join(' | '));

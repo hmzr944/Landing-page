@@ -5,7 +5,7 @@
    - anticipation : avant de partir, la page recule de quelques pixels dans l'autre sens ;
    - chevauchement : les mots finissent leur mouvement après le visuel ;
    - exagération mesurée : le visuel dépasse un peu sa taille puis se pose (back.out) ;
-   - action secondaire : halo qui respire et visuel qui flotte pendant la lecture ;
+   - action secondaire : le visuel flotte pendant la lecture ;
    - écrasement : la pastille active s'étire, le bouton s'écrase légèrement à l'appui.
    Page 1 : les trois feuilles sont rendues en 3D (three.js, js/scene3d.js) ; l'image fournie sert de repli.
    On glisse du doigt ou on utilise les boutons et les flèches du clavier. Sans GSAP ou avec le mouvement réduit,
@@ -27,7 +27,7 @@
     const p = PAGES[k];
     return `<section class="intro-page" data-k="${k}" aria-roledescription="page" aria-label="${k + 1} sur 3">
       ${k === 0 ? `<div class="intro-brand">${logo()}<b translate="no">Arbor</b></div>` : ''}
-      <div class="intro-vis${p.d3 ? ' has-3d' : ''}"><i class="intro-halo" aria-hidden="true"></i><img src="assets/intro/${p.img}.webp" alt="${p.alt}" width="700" height="640" decoding="async" draggable="false" /></div>
+      <div class="intro-vis${p.d3 ? ' has-3d' : ''}"><img src="assets/intro/${p.img}.webp" alt="${p.alt}" width="700" height="640" decoding="async" draggable="false" /></div>
       <h1 id="introT${k}">${mots(p.t)}</h1>
       <p>${p.p}</p>
     </section>`;
@@ -77,16 +77,14 @@
     if (k === 0) tl.from(vis, { scale: 0.82, rotation: -8, opacity: 0, duration: 0.9, ease: 'back.out(1.6)' }, 0);
     if (k === 1) tl.from(vis, { rotationY: -28 * s, x: 40 * s, opacity: 0, transformPerspective: 800, duration: 0.8, ease: 'back.out(1.4)' }, 0);
     if (k === 2) tl.from(img, { scaleY: 0.6, scaleX: 0.9, transformOrigin: '50% 92%', opacity: 0, duration: 0.95, ease: 'elastic.out(1, 0.6)' }, 0);
-    tl.from(pg.querySelector('.intro-halo'), { scale: 0.4, opacity: 0, duration: 1.1, ease: 'power2.out' }, 0.05)
-      .from(pg.querySelectorAll('h1 .w > span'), { yPercent: 110, rotation: 4, duration: 0.6, stagger: 0.06 }, 0.25)
+    tl.from(pg.querySelectorAll('h1 .w > span'), { yPercent: 110, rotation: 4, duration: 0.6, stagger: 0.06 }, 0.25)
       .from(pg.querySelector('p'), { y: 14, opacity: 0, duration: 0.5 }, 0.5)
       .from(el.querySelector('.intro-ctas'), { y: 18, opacity: 0, duration: 0.45 }, 0.55);
     if (dots) tl.fromTo(dots, { width: 8 }, { width: 22, duration: 0.45, ease: 'back.out(2.2)' }, 0.1);
-    // pendant la lecture : le visuel flotte et le halo respire (en arc : x et y ne suivent pas la même courbe)
+    // pendant la lecture : le visuel flotte (en arc : x et y ne suivent pas la même courbe)
     flotte = g.timeline({ repeat: -1, yoyo: true, delay: 1 })
       .to(img, { y: -8, duration: 2.4, ease: 'sine.inOut' }, 0)
-      .to(img, { x: 4, rotation: k === 1 ? 1.5 : 0.8, duration: 2.4, ease: 'power1.inOut' }, 0)
-      .to(pg.querySelector('.intro-halo'), { scale: 1.08, opacity: 0.85, duration: 2.4, ease: 'sine.inOut' }, 0);
+      .to(img, { x: 4, rotation: k === 1 ? 1.5 : 0.8, duration: 2.4, ease: 'power1.inOut' }, 0);
   }
 
   // au-delà de la dernière page, rien : on en sort par un choix de compte
@@ -115,7 +113,7 @@
     if (el) el.remove();
     el = document.createElement('div');
     el.className = 'arbor-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="intro-bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-stage" aria-live="polite"></div><footer class="intro-foot"></footer>';
+    el.innerHTML = '<div class="intro-stage" aria-live="polite"></div><footer class="intro-foot"></footer>';
     document.body.appendChild(el);
     document.documentElement.classList.add('in-intro');
     montrer(i, 'next');
@@ -124,7 +122,6 @@
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; }, { passive: true });
     el.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0 ? aller(i + 1, 'next') : aller(i - 1, 'prev')); });
     document.addEventListener('keydown', clavier);
-    const g = G(); if (g) g.from(el.querySelectorAll('.intro-bg i'), { scale: 0.6, opacity: 0, duration: 1.4, stagger: 0.15, ease: 'power2.out' });
   }
 
   window.Intro = { doitOuvrir: () => !vu(), ouvrir, actif: () => !!el, oublier: () => { try { localStorage.removeItem(FLAG); } catch (e) { /* rien */ } } };

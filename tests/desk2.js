@@ -85,11 +85,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     check('G01 collaborateur : ni « Evidence & Governance » ni « Blind Spots » dans sa navigation, et pas de dossier de preuves', !(await page.$('.org-tabs a[href$="/preuves"]')) && !(await page.$('.org-tabs a[href$="/angles"]')) && !(await page.$('.tbl')));
     await ctx.close();
   }
-  { // Mode sombre : variante propre, quand l'utilisateur la choisit
+  { // Un seul thème : un ordinateur en mode sombre garde l'espace pro clair
     const { ctx, page } = await open('ana', '', { scheme: 'dark' });
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check('D01 mode sombre : fond forêt sombre', bg === 'rgb(10, 20, 15)', bg);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number));
+    check('D01 ordinateur en mode sombre : l’espace pro reste clair', bg[0] + bg[1] + bg[2] > 600, String(bg));
     await ctx.close();
   }
   await browser.close(); server.close();

@@ -1,21 +1,6 @@
-/* Arbor · surfaces v2 (styles-v2.css).
-   1. html.graphite : apparence sombre sur grand écran, dans l'application installée et dans le navigateur. Posée quand
-      le thème résolu est sombre (choix « Sombre », ou « Automatique » avec un système sombre). Suit les changements de
-      réglage et de système. Aucun effet sur Business (html.in-org).
-   2. Sève : voir plus bas. (La lumière qui suit le pointeur reste celle de js/app.js, « .glass::after » : une seule
-      source par élément ; styles-v2.css ne fait que la teinter en graphite.) */
+/* Arbor · surfaces v2 (styles-v2.css) : la sève de l'accueil (interface précédente, ?flags=-v2). */
 (function () {
   const root = document.documentElement;
-  const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-
-  function syncGraphite() {
-    const t = root.dataset.theme;
-    const dark = t === 'dark' || (!t && darkMq.matches);
-    root.classList.toggle('graphite', !root.classList.contains('in-org') && !root.classList.contains('v2') && dark);
-  }
-  syncGraphite();
-  new MutationObserver(syncGraphite).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  if (darkMq.addEventListener) darkMq.addEventListener('change', syncGraphite);
 
   /* Sève (Desktop) : l'anneau du jour et les barres de la semaine se remplissent au premier affichage de
         l'accueil, puis seulement au retour d'une séance de révision. Le reste du temps, la valeur est là tout de suite
@@ -33,6 +18,4 @@
     if (isHome(h)) { seve(firstHome || /^#\/(reviser|s\/)/.test(prev)); firstHome = false; }
     prev = h;
   });
-
-  window.Surfaces = { syncGraphite };
 })();

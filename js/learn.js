@@ -345,6 +345,7 @@
     const fb = !!st.querySelector('.learn-fb');
     const premiere = vu.cle == null || cle.split('|')[0] !== vu.cle.split('|')[0];
     const nouvelle = cle !== vu.cle;
+    if (nouvelle && !premiere) window.scrollTo({ top: 0, behavior: 'instant' }); // une nouvelle étape se lit depuis le haut
     const bar = st.querySelector('.learn-progress');
     if (bar) bar.firstElementChild.style.setProperty('--p0', (premiere ? p : vu.p).toFixed(3));
     if (nouvelle && !premiere) {

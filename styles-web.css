@@ -23,7 +23,7 @@
     --side-w: 0px;
   }
   html.is-browser:not(.in-org) body { font-family: var(--font); overflow-x: clip; }
-  html.is-browser:not(.in-org):not(.graphite) body { background: var(--w-cream) !important; }
+  html.is-browser:not(.in-org) body { background: var(--w-cream) !important; }
   html.is-browser:not(.in-org) .bg { display: none; }
 
   /* ---------- Barre du haut : la même pastille de verre forêt que sur le site ---------- */
@@ -103,25 +103,25 @@
   html.is-browser:not(.in-org) .toasts { left: 24px !important; }
 
   /* En-têtes des espaces : un bandeau forêt pleine largeur, comme les pages du site */
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) {
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) {
     position: relative; isolation: isolate; overflow: visible !important; margin: -96px 0 28px !important; padding: 136px 0 44px !important;
     border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--w-cream);
   }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head)::before {
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head)::before {
     content: ''; position: absolute; z-index: -1; top: -240px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
     background:
       radial-gradient(38% 60% at 78% 20%, rgb(76 215 135 / .18), transparent 70%),
       radial-gradient(60% 50% at 50% 120%, rgb(156 215 200 / .22), rgb(76 215 135 / .08) 45%, transparent 72%),
       linear-gradient(180deg, #06251C, #0A3226);
   }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head)::after { opacity: .5; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) :is(h1, h2) { color: var(--w-cream) !important; -webkit-text-fill-color: var(--w-cream) !important; background: none !important; font-family: var(--font-display); letter-spacing: -0.04em; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) :is(p, .d2-sub, small) { color: rgb(244 241 234 / .74) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) :is(.d2-eyebrow, .eyebrow) { color: var(--w-sap) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) .btn:not(.ghost) { background: var(--w-sap) !important; color: var(--w-forest) !important; border-color: transparent !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) :is(.back-link, .pill-btn, .muted) { color: rgb(244 241 234 / .8) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) .pill-btn { background: rgb(255 255 255 / .07) !important; border-color: rgb(255 255 255 / .14) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app :is(.d2-head, .page-head, .method-head) .btn.ghost { background: rgb(255 255 255 / .07) !important; color: var(--w-cream) !important; border-color: rgb(255 255 255 / .14) !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head)::after { opacity: .5; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) :is(h1, h2) { color: var(--w-cream) !important; -webkit-text-fill-color: var(--w-cream) !important; background: none !important; font-family: var(--font-display); letter-spacing: -0.04em; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) :is(p, .d2-sub, small) { color: rgb(244 241 234 / .74) !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) :is(.d2-eyebrow, .eyebrow) { color: var(--w-sap) !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) .btn:not(.ghost) { background: var(--w-sap) !important; color: var(--w-forest) !important; border-color: transparent !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) :is(.back-link, .pill-btn, .muted) { color: rgb(244 241 234 / .8) !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) .pill-btn { background: rgb(255 255 255 / .07) !important; border-color: rgb(255 255 255 / .14) !important; }
+  html.is-browser:not(.in-org) #app :is(.d2-head, .page-head, .method-head) .btn.ghost { background: rgb(255 255 255 / .07) !important; color: var(--w-cream) !important; border-color: rgb(255 255 255 / .14) !important; }
 
   /* ---------- Accueil : le bandeau du site, avec l'arbre de l'utilisateur ---------- */
   html.is-browser:not(.in-org) .w-band { display: block; position: relative; isolation: isolate; margin: -96px 0 0; padding: 112px 0 112px; color: var(--w-cream); }
@@ -203,21 +203,21 @@
   /* La carte du jour chevauche le bas du bandeau : l'action du jour reste visible sans défiler */
   html.is-browser:not(.in-org) #app .w-band + .today { position: relative; z-index: 1; margin-top: -84px; }
   /* La carte du jour se pose sous le bandeau, en clair (comme les cartes de prix posées sous le bandeau du site) */
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero {
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero {
     background: #FFFFFF !important; border: 1px solid rgb(19 32 26 / .08) !important; box-shadow: 0 1px 2px rgb(16 48 34 / .06), 0 30px 60px -36px rgb(16 48 34 / .45) !important;
   }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero::after,
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .s3d-host { display: none !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero :is(h1, h2, .big-label, b, strong) { color: #13201A !important; -webkit-text-fill-color: #13201A !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero :is(.hello, .hero-sub, .plan-steps, .plan-steps *, p, small, li) { color: #4A5A52 !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .hello { display: none; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .hero-eyebrow { color: #17874D !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero :is(a:not(.btn), .link-btn) { color: #17874D !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .btn.big:first-child { background: #0F5A3A !important; color: #F4F1EA !important; box-shadow: 0 14px 30px -16px rgb(6 37 28 / .7) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .btn.big:first-child * { color: #F4F1EA !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .btn:not(.big:first-child) { background: rgb(19 32 26 / .05) !important; color: #13201A !important; border-color: rgb(19 32 26 / .1) !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .btn:not(.big:first-child) * { color: #13201A !important; }
-  html.is-browser:not(.in-org):not(.graphite) #app .w-band + .today .b-hero .corner-link { color: #17874D !important; border-color: rgb(19 32 26 / .12) !important; background: rgb(19 32 26 / .04) !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero::after,
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .s3d-host { display: none !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero :is(h1, h2, .big-label, b, strong) { color: #13201A !important; -webkit-text-fill-color: #13201A !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero :is(.hello, .hero-sub, .plan-steps, .plan-steps *, p, small, li) { color: #4A5A52 !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .hello { display: none; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .hero-eyebrow { color: #17874D !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero :is(a:not(.btn), .link-btn) { color: #17874D !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .btn.big:first-child { background: #0F5A3A !important; color: #F4F1EA !important; box-shadow: 0 14px 30px -16px rgb(6 37 28 / .7) !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .btn.big:first-child * { color: #F4F1EA !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .btn:not(.big:first-child) { background: rgb(19 32 26 / .05) !important; color: #13201A !important; border-color: rgb(19 32 26 / .1) !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .btn:not(.big:first-child) * { color: #13201A !important; }
+  html.is-browser:not(.in-org) #app .w-band + .today .b-hero .corner-link { color: #17874D !important; border-color: rgb(19 32 26 / .12) !important; background: rgb(19 32 26 / .04) !important; }
   html.is-browser:not(.in-org) #app .w-band + .today .b-hero h1 { font-family: var(--font-display) !important; }
 }
 

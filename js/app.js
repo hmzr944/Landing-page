@@ -39,13 +39,8 @@
   };
 
   /* ---------- Thème & XP ---------- */
-  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-  const effectiveTheme = () => (state.settings.theme === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : state.settings.theme);
-  function applyTheme() {
-    if (state.settings.theme === 'auto') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = state.settings.theme;
-  }
-  prefersDark.addEventListener('change', applyTheme);
+  // Un seul thème, clair. Un ancien réglage « Nuit » reste dans les données, sans effet.
+  function applyTheme() { document.documentElement.dataset.theme = 'light'; }
   function applyCalm() {
     document.documentElement.classList.toggle('calm', !!state.settings.calm);
     window.Mascot && Mascot.setCalm && Mascot.setCalm(!!state.settings.calm);
@@ -241,13 +236,14 @@
       afterPaint();
     };
     if ((bigChange || modeChange) && document.startViewTransition && !reducedMotion() && prev.name) {
-      document.documentElement.dataset.vt = bigChange ? slide : (['fiche', 'carte', 'revision'].indexOf(view.mode) > ['fiche', 'carte', 'revision'].indexOf(prev.mode) ? 'forward' : 'back');
-      const vt = document.startViewTransition(paint);
+      document.documentElement.dataset.vt = bigChange ? (V2.on() ? V2.sens(prev, view) : slide) : (['fiche', 'carte', 'revision'].indexOf(view.mode) > ['fiche', 'carte', 'revision'].indexOf(prev.mode) ? 'forward' : 'back');
+      const relie = V2.on() && bigChange ? (view.name === 'subject' ? view.id : prev.name === 'subject' ? prev.id : '') : '', avant = V2.lier(relie);
+      const vt = document.startViewTransition(() => { if (avant) avant.style.viewTransitionName = ''; paint(); if (avant) V2.lier(relie); });
       // Une transition interrompue par une autre navigation est normale : on ignore son rejet
       vt.ready.catch(() => {});
       vt.updateCallbackDone.catch(() => {});
       // la transition a déjà animé l'entrée : on retire « enter » avant, sinon le fondu CSS repartirait de zéro
-      vt.finished.catch(() => {}).then(() => { app.classList.remove('enter', 'from-next', 'from-prev'); delete document.documentElement.dataset.vt; });
+      vt.finished.catch(() => {}).then(() => { app.classList.remove('enter', 'from-next', 'from-prev'); delete document.documentElement.dataset.vt; document.querySelectorAll('#app .a-arbre').forEach((e) => { e.style.viewTransitionName = ''; }); });
     } else paint();
   }
 
@@ -2629,7 +2625,7 @@
       <legend>Icône</legend>
       <div class="icon-pick">${ICONS.map((n) => `<button type="button" data-icon="${n}" aria-pressed="${n === icon}" aria-label="${ICON_NAMES[n]}" title="${ICON_NAMES[n]}">${ic(n)}</button>`).join('')}</div>
     </fieldset>
-    <fieldset class="field">
+    <fieldset class="field" ${V2.on() ? 'hidden' : ''}>
       <legend>Couleur</legend>
       <div class="color-pick">${PALETTE.map((c, i) => `<button type="button" data-color="${c}" aria-pressed="${c === color}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}" style="--c:${c}"></button>`).join('')}</div>
     </fieldset>`;
@@ -2646,7 +2642,7 @@
       }
     });
     $$('.icon-pick', el).forEach((p) => p.style.setProperty('--c', sel.color));
-    $('.modal').style.setProperty('--accent', sel.color);
+    if (!V2.on()) $('.modal').style.setProperty('--accent', sel.color);
   }
 
   /* Plan indenté → nœuds. Chaque niveau d'indentation (espaces ou tabulation) = un niveau */
@@ -2780,12 +2776,6 @@
     openModal(`
       <h2 id="modalTitle">Réglages</h2>
       <form id="setForm" class="form">
-        <div class="field">
-          <label for="theme">Apparence</label>
-          <select id="theme" name="theme">
-            ${[['auto', 'Automatique (comme le téléphone)'], ['light', 'Jour'], ['dark', 'Nuit']].map(([v, l]) => `<option value="${v}" ${st.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
-          </select>
-        </div>
         <div class="field-row">
           <div class="field">
             <label for="dailyGoal">Objectif quotidien</label>
@@ -2913,10 +2903,8 @@
       const rb = $('#rescueDl', el); if (rb) rb.onclick = () => downloadText(Store.rescued(), 'arbor-donnees-illisibles.json');
       $('#impAll', el).onclick = () => $('#jsonInput').click();
       // L'apparence se voit tout de suite (on juge un thème en le voyant) et se garde : c'est une préférence, pas un brouillon
-      $('#theme', el).onchange = () => { st.theme = $('#theme', el).value; applyTheme(); save(); };
       $('#setForm', el).onsubmit = (e) => {
         e.preventDefault();
-        st.theme = $('#theme', el).value;
         st.mascot = $('#mascotOn', el).checked;
         st.calm = $('#calmOn', el).checked;
         applyCalm();

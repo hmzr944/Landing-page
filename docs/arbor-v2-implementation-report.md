@@ -12,12 +12,12 @@ Autres comparaisons : [ordinateur](img/v2-avant-apres-bureau.webp), [téléphone
 
 | Zone | État | Détail |
 |---|---|---|
-| Aujourd'hui | Terminé | Une carte du jour à la couleur du programme, trois suites au plus, un champ pour commencer |
+| Aujourd'hui | Terminé | Une carte du jour verte, avec l'arbre du programme, trois suites au plus, un champ pour commencer |
 | Mon programme | Terminé | Une carte par programme : son arbre, son état, la notion suivante |
 | Mes progrès | Terminé | Compris, appliqué, retenu : trois anneaux sur téléphone, trois cartes sur ordinateur. L'activité est à part |
 | Notion, sommaire, carte | Terminé | L'essentiel d'abord, le reste replié |
 | Leçon et révision | Terminé | Plein écran sur téléphone ; le retour s'ouvre par le bas, la bonne réponse reste visible |
-| Navigation | Terminé | Barre latérale en verre (ordinateur) ; barre d'onglets, retour et titre replié (téléphone) |
+| Navigation | Terminé | Barre latérale blanche (ordinateur) ; barre d'onglets, retour et titre replié (téléphone) |
 | Explorer, Studio, Pratiquer, Compagnon, Arbre, Trophées, Abonnement, Méthode | Partiel | Même style et même navigation ; leur contenu n'a pas été repensé |
 | Site public | Terminé | 19 pages au nouveau style, 14 captures réelles refaites |
 | Espace professionnel | Non fait | Garde son apparence ; seule la police change |
@@ -98,6 +98,35 @@ Audit de tous les écrans, puis correction des 17 points relevés : voir `arbor-
 ensemble ; celles qui échouaient et celles touchées par les dernières retouches ont été relancées et passent, comme `responsive` (17 écrans, 6 largeurs).
 Contraste mesuré en clair et en sombre à 390 et 1440 px : rien sous 4,5:1. `production` a été lancée contre une copie locale, après adaptation de ses
 contrôles d'ordinateur à la barre latérale. Non lancées : `db-rls`, `ai-server`, `benchmark`, `desktop-shots`.
+
+## Passe « une couleur, du mouvement » du 29 décembre 2026 (même branche)
+
+Demande du propriétaire : plus de mode sombre, plus de motifs en fond, deux couleurs, du motion design, contrôle par les règles d'interface de Vercel.
+
+**Terminé**
+- Mode sombre retiré des styles, des réglages et de la barre du navigateur. L'ancien réglage « Nuit » reste dans les données, sans effet.
+- Un vert et sa teinte claire dans l'application et sur le site. Rouge brique pour l'erreur et « à revoir » seulement. Paysages, halos, particules et
+  dégradés de fond retirés. Trophées et étapes aux mêmes verts.
+- Mouvement : passages entre écrans selon la profondeur, arbre partagé entre la liste et le programme, croissance de l'arbre, leçon, anneaux.
+- Fin de leçon : l'arbre du programme remplace le trophée et les confettis. Le trophée gagné reste annoncé et visible dans « Trophées ».
+- 14 captures du site refaites dans la vraie application, avec des données d'exemple. Celle de la page Mobile montrait un accueil disparu : remplacée.
+
+**Défauts trouvés et corrigés en route**
+- La barre n'était opaque, en contraste élevé (ancienne interface), que grâce à une règle du mode sombre.
+- Une mauvaise réponse gardait un contour vert.
+- L'étape suivante d'une leçon s'ouvrait parfois déjà défilée.
+- La légende de « Mon arbre » oubliait les notions découvertes : son total ne correspondait pas aux feuilles.
+
+**Règles Vercel, relues le 29 décembre et passées sur les fichiers modifiés** : pas de `transition: all`, focus visible (corrigé sur une réponse
+sélectionnée), mouvement réduit respecté, `transform` et `opacity`, SVG animés sur un groupe avec `fill-box`, animations interruptibles, `theme-color`
+égal au fond, listes déroulantes à fond explicite, `overscroll-behavior` dans les panneaux, chiffres alignés, titres équilibrés. Écarts qui restent :
+la mascotte a une animation continue (coupée par le mode calme et par « réduire les animations ») et l'aperçu d'une photo choisie n'a pas de dimensions.
+
+**Choix à connaître** : le choix de couleur d'un programme est masqué, car il n'aurait plus d'effet. Les données ne changent pas.
+
+**Vérifications sur la version finale** : 56 suites automatiques passent ; `responsive` passe (lancée en trois parties) ; `production` passe contre une
+copie locale ; contraste d'au moins 4,5:1 sur 18 écrans à 390 et 1440 px. Non lancées : `db-rls`, `ai-server`, `benchmark`, `desktop-shots`. Non jugé :
+la fluidité sur un vrai iPhone (contrôles faits dans Chromium). Tests du mode sombre remplacés par : l'application reste claire sur un appareil sombre.
 
 ## Problèmes restants
 

@@ -42,6 +42,8 @@ liste, puis le champ « Apprendre autre chose ».
 - Un bouton « Aide » sur chaque écran dit à quoi il sert et quoi y faire.
 - Le nom dans le menu est celui de la page : Nouveau sujet, Créer un parcours, S'entraîner, Mon arbre, Chercher dans mes cours.
 
+- Un onglet se fond, un écran plus profond arrive de la droite, un retour repart vers la droite. L'arbre fait le lien entre une liste et son programme.
+
 ## Programme et notion
 
 Un programme s'ouvre sur son **sommaire** : chapitres, notions et leur état en toutes lettres. Une notion s'ouvre sur la prochaine étape et ce

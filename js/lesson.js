@@ -144,11 +144,12 @@
         foot.innerHTML = `<button class="btn big ls-go" disabled>Vérifier</button>`;
       } else {
         const score = asked ? Math.round((good / asked) * 100) : 100;
-        stage.innerHTML = `<div class="ls-card end"><span class="ls-trophy" aria-hidden="true"><i class="ph-fill ph-trophy"></i></span>
+        const b = window.V2 && V2.on() && subject ? V2.bilan(subject, new Set(ds.map((d) => d.id))) : null;
+        stage.innerHTML = `<div class="ls-card end">${b ? `<div class="ls-arbre" aria-hidden="true">${b.svg}</div>` : '<span class="ls-trophy" aria-hidden="true"><i class="ph-fill ph-trophy"></i></span>'}
           <h2>Leçon terminée !</h2><div class="ls-meta"><span><b class="num">${score} %</b> de bonnes réponses</span><span><b class="num">+${xp + 10}</b> XP</span></div>
           <p class="ls-next">Ces notions reviendront en révision juste avant que tu les oublies.</p></div>`;
         foot.innerHTML = `<button class="btn big ls-go">Terminer</button>`;
-        window.FX && !document.documentElement.classList.contains('calm') && FX.confetti(innerWidth / 2, innerHeight * 0.3, 160);
+        window.FX && !b && !document.documentElement.classList.contains('calm') && FX.confetti(innerWidth / 2, innerHeight * 0.3, 160);
         window.Mascot && Mascot.react('finished');
       }
       const go = foot.querySelector('.ls-go');
@@ -169,6 +170,7 @@
         const ok = choice === st.q.right;
         if (onAnswer && st.d && st.d.id) onAnswer({ nid: st.d.id, ok });
         if (ok) { good++; xp += 2; } else if (!st.retry && !retried.has(st)) { retried.add(st); queue.splice(queue.length - 1, 0, { ...st, retry: true }); }
+        const trou = stage.querySelector('.ls-blank'); if (trou && !ok) trou.classList.add('ko');
         stage.querySelectorAll('.ls-opt').forEach((b) => { const v = st.q.opts[+b.dataset.k]; b.classList.add(v === st.q.right ? 'right' : b.classList.contains('on') ? 'wrong' : 'dim'); b.disabled = true; });
         foot.innerHTML = `<div class="ls-feedback ${ok ? 'ok' : 'ko'}"><span class="ls-fb-ic" aria-hidden="true"><i class="ph-fill ph-${ok ? 'check-circle' : 'x-circle'}"></i></span>
           <span><b>${ok ? ['Bravo !', 'Exact !', 'Bien vu !'][asked % 3] : 'Pas tout à fait'}</b>${ok ? '' : `<small>Bonne réponse : ${esc(st.q.right)}</small>`}</span></div><button class="btn big ls-go">Continuer</button>`;

@@ -34,7 +34,7 @@ function shell({ title, desc, root, current, body }) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${title}</title>
   <meta name="description" content="${desc}" />
-  <meta name="theme-color" content="#EEF3EF" />
+  <meta name="theme-color" content="#EDF6F0" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${desc}" />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />

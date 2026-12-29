@@ -46,11 +46,10 @@ function sampleState() {
   const settle = (page, ms = 900) => page.waitForTimeout(ms);
   // Un profil neuf ouvre l'introduction : on la passe pour tester le reste
   const skipOnb = async (page) => { const g = await page.$('.wel [data-wel="guest"]'); if (g) { await g.click(); await page.waitForTimeout(500); } const b = await page.$('[data-onb="skip"]'); if (b) { await b.click(); await page.waitForTimeout(400); } };
-  // Action qui enregistre : changer l'apparence dans les réglages (le thème se règle là, plus dans l'en-tête)
-  const uiSave = async (page, theme) => {
+  // Action qui enregistre : cocher ou décocher « Afficher Pousse » dans les réglages
+  const uiSave = async (page) => {
     await page.click('#settingsBtn'); await page.waitForTimeout(300);
-    const cur = await page.$eval('#theme', (e) => e.value);
-    await page.selectOption('#theme', theme || (cur === 'dark' ? 'light' : 'dark'));
+    await page.click('#mascotOn');
     await page.click('#modalBody .row-btns.end .btn');
   };
 
@@ -92,10 +91,10 @@ function sampleState() {
     await page.evaluate(() => { const big = 'x'.repeat(256 * 1024); for (let i = 0; i < 80; i++) { try { localStorage.setItem('fill' + i, big); } catch (e) { break; } } });
     // remplir le dernier octet disponible
     await page.evaluate(() => { let n = 16384; while (n >= 1) { try { localStorage.setItem('fill0', localStorage.getItem('fill0') + 'x'.repeat(n)); } catch (e) { n = Math.floor(n / 2); } } });
-    await uiSave(page, 'light'); await settle(page, 600); // « auto » → « light » : un caractère de plus, qui ne tient plus
+    await uiSave(page); await settle(page, 600); // « true » → « false » : un caractère de plus, qui ne tient plus
     check('C1 un bandeau prévient que la sauvegarde a échoué', await page.isVisible('#saveAlert'), await page.textContent('#saveAlert').catch(() => 'absent'));
     await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fill')).forEach((k) => localStorage.removeItem(k)));
-    await uiSave(page, 'dark'); await settle(page, 600);
+    await uiSave(page); await settle(page, 600);
     check('C2 le bandeau disparaît quand ça remarche', !(await page.$('#saveAlert')));
     await ctx.close();
   }
@@ -141,10 +140,10 @@ function sampleState() {
     check('F1 un lien « javascript: » n’est jamais cliquable', links.bad === 0 && links.good >= 1, JSON.stringify(links));
 
     /* G. Modification juste avant de quitter la page : rien n'est perdu */
-    const before = await f2.page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.theme, KEY);
+    const before = await f2.page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.mascot, KEY);
     await uiSave(f2.page);
     await f2.page.reload(); // moins de 150 ms après : seule l'écriture à la fermeture peut la sauver
-    const after = await f2.page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.theme, KEY);
+    const after = await f2.page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.mascot, KEY);
     check('G1 la dernière modification survit à une fermeture immédiate', before !== after, `${before} → ${after}`);
 
     /* H. Les écrans principaux s'affichent sans erreur */

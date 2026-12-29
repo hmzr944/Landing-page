@@ -57,42 +57,11 @@ function state(theme) {
     await page.goto(URL0); await page.waitForTimeout(1200);
     return { ctx, page };
   }
-  const graphite = (page) => page.evaluate(() => document.documentElement.classList.contains('graphite'));
-
-  /* A. Quand le graphite s'applique */
-  {
-    const { ctx, page } = await open({ theme: 'dark' });
-    check('Application, thème sombre : graphite', await graphite(page));
-    const st = await page.evaluate(() => {
-      const cs = (s) => getComputedStyle(document.querySelector(s));
-      const blur = (s) => { const c = cs(s); return c.backdropFilter || c.webkitBackdropFilter || 'none'; };
-      return { bar: blur('.topbar'), tile: blur('.b-goal'), hero: blur('.b-hero'), heroBg: cs('.b-hero').backgroundColor,
-        brand: cs('.topbar .brand-name').color, bg: getComputedStyle(document.body).backgroundColor };
-    });
-    check('Barre latérale en verre fumé (flou + saturation)', /blur\(28px\)/.test(st.bar) && /saturate\(1\.8|saturate\(180/.test(st.bar), st.bar);
-    check('Modules du Bento en voile, sans flou', st.tile === 'none', st.tile);
-    check('Défi du jour en dépoli dense (94 %), sans flou', st.hero === 'none' && /0\.94\)$/.test(st.heroBg), `${st.hero} ${st.heroBg}`);
-    check('Nom « Arbor » clair sur la barre graphite', /rgb\(2[23]\d, 2[23]\d, 2[23]\d\)/.test(st.brand), st.brand);
-    check('Fond graphite #16191B', st.bg === 'rgb(22, 25, 27)', st.bg);
-    // Changer le thème pour « Clair » retire le graphite tout de suite
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
-    await page.waitForTimeout(50);
-    check('Choisir « Clair » retire le graphite', !(await graphite(page)));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open({ theme: 'auto', scheme: 'dark' });
-    check('Application, « Automatique » + système sombre : graphite', await graphite(page));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open({ theme: 'auto', scheme: 'light' });
-    check('Application, « Automatique » + système clair : pas de graphite', !(await graphite(page)));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open({ theme: 'dark', desk: false });
-    check('Navigateur, thème sombre : graphite aussi', await graphite(page));
+  /* A. Un seul thème : ni l'ancien réglage « Nuit », ni un système sombre ne changent l'application */
+  for (const [theme, scheme] of [['dark', 'light'], ['auto', 'dark'], ['light', 'dark']]) {
+    const { ctx, page } = await open({ theme, scheme });
+    const st = await page.evaluate(() => ({ t: document.documentElement.dataset.theme, g: document.documentElement.classList.contains('graphite'), bg: getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number) }));
+    check(`Réglage « ${theme} », système ${scheme} : l'application reste claire`, st.t === 'light' && !st.g && st.bg[0] + st.bg[1] + st.bg[2] > 600, JSON.stringify(st));
     await ctx.close();
   }
 
@@ -107,24 +76,6 @@ function state(theme) {
     check('Retour à l\'accueil après une séance : la sève coule', (await home()) === 'ring-fill');
     const dur = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.b-week .day span')).animationDuration) * 1000);
     check('Barres de la semaine : 280 ms au plus (rythme Desktop)', dur > 0 && dur <= 280, `${dur} ms`);
-    await ctx.close();
-  }
-
-  /* C. Lumière au pointeur (reflet existant de .glass, teinté sève) : visible au survol, rien en mouvement réduit */
-  const glow = (page) => page.evaluate(() => getComputedStyle(document.querySelector('.b-goal'), '::after').opacity);
-  {
-    const { ctx, page } = await open({ theme: 'dark' });
-    check('Hors survol : pas de reflet', (await glow(page)) === '0');
-    const box = await page.locator('.b-goal').boundingBox();
-    await page.mouse.move(box.x + 40, box.y + 30); await page.waitForTimeout(400);
-    check('Survol d\'une tuile : le reflet sève apparaît', (await glow(page)) === '1');
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open({ theme: 'dark', reducedMotion: 'reduce' });
-    const box = await page.locator('.b-goal').boundingBox();
-    await page.mouse.move(box.x + 40, box.y + 30); await page.waitForTimeout(400);
-    check('Mouvement réduit : pas de reflet qui suit', (await glow(page)) === '0');
     await ctx.close();
   }
 

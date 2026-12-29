@@ -117,7 +117,6 @@ html:not(.in-org) #app .d2 :is(.sp-tile, .b-card) { border-radius: 20px; }
     padding: 14px 12px 12px !important; gap: 10px !important; overflow: visible !important;
     transition: width 280ms var(--ease-drawer, cubic-bezier(.32,.72,0,1));
   }
-  html.graphite:not(.in-org) .topbar { box-shadow: 0 18px 40px -28px rgb(0 0 0 / .7) !important; }
   html:not(.in-org) #app { margin-left: calc(var(--side-w) + var(--side-gap) * 2) !important; transition: margin-left 280ms var(--ease-drawer, cubic-bezier(.32,.72,0,1)); }
   html:not(.in-org) .toasts { left: calc(var(--side-w) + 36px) !important; }
 
@@ -162,11 +161,8 @@ html:not(.in-org) #app .d2 :is(.sp-tile, .b-card) { border-radius: 20px; }
   html:not(.in-org) .topbar [data-act="focus-open"] { border-top: 1px solid var(--line) !important; border-radius: 0 !important; margin: auto -12px 0 !important; width: calc(100% + 24px) !important; padding: 0 22px !important; height: 48px !important; }
   html:not(.in-org) .topbar #settingsBtn { border-radius: 11px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
   html:not(.in-org) .topbar #settingsBtn:hover { background: var(--surface-2) !important; }
-  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn) { background: transparent !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
-  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar #settingsBtn { border-top: 0 !important; }
   html:not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn)::before { display: none !important; }
   html:not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  html:is(.graphite, :not(.graphite)):not(.in-org) body .topbar :is([data-act="focus-open"], #settingsBtn):hover { background: var(--surface-2) !important; color: var(--text) !important; }
   html:not(.in-org) .topbar .xp { overflow: hidden; }
 
   /* ---------- Rail d'icônes (réduit) ---------- */
@@ -354,8 +350,6 @@ html:not(.in-org) #app .d2-ico i { font-size: 28px; }
 }
 /* Feuille opaque : les surfaces de l'app sont en verre (translucides), la feuille doit masquer l'écran derrière */
 .m-sheet { --sh-bg: #FFFEFB; --sh-tile: #EEF5F0; --sh-row: #F3F1EC; }
-:root[data-theme='dark'] .m-sheet, html.graphite .m-sheet { --sh-bg: #13201A; --sh-tile: #1B2C24; --sh-row: #1A261F; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .m-sheet { --sh-bg: #13201A; --sh-tile: #1B2C24; --sh-row: #1A261F; } }
 @media (max-width: 900px) {
   .m-sheet-panel { background: var(--sh-bg) !important; color: var(--text); }
   .m-grid a { background: var(--sh-tile) !important; }
@@ -387,8 +381,6 @@ html.learn-focus #app .learn { max-width: 1080px; }
 html.learn-focus body { background-image: radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
 
 .learn-cp { --lc-bg: #FFFEFB; --lc-card: #FFFFFF; }
-:root[data-theme='dark'] .learn-cp, html.graphite .learn-cp { --lc-bg: #13201A; --lc-card: #1B2C24; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .learn-cp { --lc-bg: #13201A; --lc-card: #1B2C24; } }
 /* Compagnon contextuel : un panneau en verre fumé à droite, la lecture reste opaque */
 .learn-cp {
   position: fixed; z-index: 60; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px));

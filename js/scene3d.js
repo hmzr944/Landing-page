@@ -72,13 +72,13 @@
       const pal = [C.mousse, C.menthe, C.peche, C.sauge, C.ambre, C.menthe, C.sauge];
       pos.forEach(([x, y, r, s], i) => add(pal[i], { x, y, z: -i * 0.05, r, s, alpha: i ? 0.7 : 0.88, fade: 0.8 }));
     }
-    // pollen
-    const n = kind === 'trio' ? 18 : 60, p = new Float32Array(n * 3), seed = new Float32Array(n);
+    // pollen (scène large seulement : l'introduction garde un fond uni)
+    const n = kind === 'trio' ? 0 : 60, p = new Float32Array(n * 3), seed = new Float32Array(n);
     for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * (kind === 'trio' ? 3.4 : 6) + (kind === 'trio' ? 0 : 1.2); p[i * 3 + 1] = Math.random() * 4 - 2; p[i * 3 + 2] = Math.random() * -1.5; seed[i] = Math.random(); }
     const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(p, 3)); pg.setAttribute('aSeed', new T.BufferAttribute(seed, 1));
     const pm = new T.ShaderMaterial({ vertexShader: POLLEN_VERT, fragmentShader: POLLEN_FRAG, transparent: true, depthWrite: false,
       uniforms: { uTime: { value: 0 }, uSize: { value: 26 * Math.min(2, window.devicePixelRatio || 1) }, uC: { value: new T.Color(kind === 'trio' ? '#FFE6C4' : '#FFFFFF') } } });
-    scene.add(new T.Points(pg, pm));
+    if (n) scene.add(new T.Points(pg, pm));
     return { scene, leaves, pm, dispose: () => { geo.dispose(); pg.dispose(); pm.dispose(); leaves.forEach((l) => l.material.dispose()); } };
   }
 

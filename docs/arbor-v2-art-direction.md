@@ -1,15 +1,17 @@
 # Arbor V2 : direction artistique
 
-Version 2, 22 décembre 2026. La première version, à plat, a été jugée monotone, carrée et sans identité. Celle-ci suit la demande du propriétaire :
-un style moderne, proche d'iOS, avec du verre et des dégradés sur la navigation et les boutons.
+Version 3, 29 décembre 2026. Les versions précédentes (à plat, puis lumière et verre, puis un paysage par espace) ont été écartées par le propriétaire :
+trop de couleurs, et des motifs en fond qui n'apportaient rien. Celle-ci suit sa demande : un seul thème clair, une couleur et sa teinte, du mouvement utile.
 
-## L'idée : lumière et verre, et une couleur par programme
+## L'idée : un vert, sa teinte claire, et un arbre
 
-- **Lumière.** La page est une lumière douce, verte, bleue et abricot. Sans elle, le verre n'aurait rien à filtrer.
-- **Verre.** La navigation et les commandes flottent au-dessus. Elles seules sont en verre.
-- **Contenu.** Tout ce qui se lit est posé sur des cartes opaques et arrondies.
-- **Couleur.** Chaque programme a la sienne, avec son icône. On la retrouve dans la barre latérale, sur sa carte et dans la carte du jour.
-- **Signature.** L'arbre : une feuille par notion, calculée depuis les réponses de l'apprenant (il remplace les cernes depuis le 29 décembre).
+- **Une couleur.** Le vert `#15694A` porte les actions et ce qui est acquis. Sa teinte claire porte la page et les repos. Le rouge brique ne sert qu'aux
+  erreurs et à « à revoir ».
+- **Fonds unis.** Aucun motif, aucun halo, aucun dégradé de fond. La hiérarchie vient de trois plans : la page teintée, la carte blanche, la carte verte.
+- **Une seule carte verte par écran** : la prochaine action.
+- **Un seul thème, clair.** Il n'y a plus de mode sombre, même sur un téléphone réglé en sombre.
+- **Verre.** Seulement sur la barre d'onglets et les commandes du haut, sur téléphone.
+- **Signature.** L'arbre : une feuille par notion, calculée depuis les réponses. Il relie les écrans et grandit en fin de leçon.
 
 ## Les six skills retenus, et leur rôle
 
@@ -22,28 +24,25 @@ un style moderne, proche d'iOS, avec du verre et des dégradés sur la navigatio
 | Apple Featuring | Préparation à l'App Store |
 | Playwright CLI | Vérification dans un vrai navigateur |
 
-**Conflit assumé.** Unslop et Gstack déconseillent le verre et les boutons en dégradé. Le propriétaire les a demandés. Ils sont donc limités à la
-navigation, aux boutons, à la carte du jour et aux grands panneaux du site. Liquid Glass fixe la limite : du verre sur les commandes, jamais sous un texte long.
+**Conflit assumé.** Unslop et Gstack déconseillent le verre et les boutons en dégradé. Le propriétaire les a demandés. Depuis le
+29 décembre, les dégradés sont partis et le verre se limite à la navigation du téléphone. Liquid Glass fixe la limite : du verre sur les commandes, jamais sous un texte long.
 
 ## Jetons
 
 Source : `styles-arbor.css` (application) et `site/site-verre.css` (site).
 
-| Jeton | Clair | Sombre | Rôle |
-|---|---|---|---|
-| `--a-fond` | `#EEF3EF` | `#0A0F0D` | Page, sous la lumière |
-| `--a-surface` | `#FFFFFF` | `#161D1A` | Cartes, champs |
-| `--a-encre`, `-2`, `-3` | `#16211A` `#47554C` `#5F6D64` | `#E8EEE9` `#B4C0B8` `#8F9D94` | Texte, secondaire, légende |
-| `--a-foret` | `#15694A` | `#7FD9A8` | Lien, sélection |
-| `--a-bouton` | `#23835D` vers `#0F5236` | `#9BECC0` vers `#4DB881` | Bouton principal, onglet actif |
-| `--a-brique` | `#AF3F19` | `#F0916A` | « À reprendre », et rien d'autre |
-| `--a-verre` | blanc à 66 % | vert nuit à 62 % | Navigation, avec flou de 28 px et saturation de 180 % |
-| `--a-reflet` | dégradé à 135° | idem | Liseré de lumière, inégal comme un vrai bord de verre |
+| Jeton | Valeur | Rôle |
+|---|---|---|
+| `--a-foret` | `#15694A` | Boutons, liens, sélection, acquis |
+| `--a-fond` | `#EDF6F0` | Page |
+| `--a-creux` | `#DCEDE3` | Bouton secondaire, icône, piste, sélection douce |
+| `--a-surface` | `#FFFFFF` | Cartes, champs |
+| `--a-encre`, `-2`, `-3` | `#10231A` `#42564B` `#566A5F` | Texte, secondaire, légende |
+| `--a-brique` | `#AF3F19` | Erreur et « à revoir », et rien d'autre |
 
-Contraste du texte sur le bouton principal, au point le plus clair : 4,69:1 en clair, 6,40:1 au plus bas en sombre.
+« Comprise », « Appliquée » et « Retenue » sont trois forces du même vert, de la plus claire à la plus foncée, toujours avec leur nom écrit.
 
-Couleurs des programmes : vert, rose, orange, sarcelle, bleu, violet, sapin, olive. Elles sont ravivées **à l'affichage** (`js/v2.js`) ; la couleur
-enregistrée par l'apprenant ne change pas.
+La couleur qu'un apprenant avait choisie pour un programme reste dans ses données, mais elle ne s'affiche plus, et son choix est masqué. L'icône reste.
 
 ## Formes et espace
 
@@ -59,17 +58,23 @@ sur téléphone, graisse 700 ; texte 16 à 17 px. Ni l'application ni le site n'
 
 ## Mouvement
 
+Un mouvement répond à une question : d'où je viens, ou qu'est-ce qui vient de changer. Rien ne bouge tout seul, rien n'apparaît au défilement.
+
 | Quand | Quoi | Durée |
 |---|---|---|
+| Changer d'onglet | Fondu court, la pastille glisse ; les barres ne bougent pas | 240 ms |
+| Ouvrir un programme, une leçon | L'écran arrive de la droite ; au retour, il repart vers la droite | 300 à 340 ms |
+| De la liste au programme, et retour | L'arbre fait le trajet d'un écran à l'autre | 420 ms |
+| Premier affichage de l'arbre du jour | Le tronc monte, les branches se tracent, les feuilles s'ouvrent depuis leur attache | 1,5 s au plus, une fois par session |
+| Une notion change d'état | Sa feuille seule s'ouvre à nouveau | 620 ms |
+| Leçon | La carte suivante vient de la droite ; juste : elle se pose ; faux : elle dit non | 260 à 320 ms |
+| Fin de leçon | L'arbre du programme, avec les feuilles que l'on vient de gagner (il remplace le trophée doré et les confettis) | 620 ms par feuille |
+| Mes progrès | Les anneaux se remplissent une fois | 700 ms |
 | Appui sur un bouton | Échelle 0,96 | 160 ms |
-| Changement d'onglet (téléphone) | La pastille glisse vers l'onglet choisi | 380 ms |
-| Feuille du bas | Suit le doigt ; un geste vif la ferme ; vers le haut, elle résiste | selon le geste |
-| Étape de leçon, réponse | La barre avance, le retour s'ouvre | 200 à 240 ms |
-| Retour d'une réponse (téléphone) | La feuille monte du bas | 340 ms |
-| Titre dans la barre (téléphone) | Fondu et 6 px | 180 à 220 ms |
-| Arbre du jour | Se trace une fois par session | 700 ms au total |
+| Feuille du bas | Suit le doigt ; un geste vif la ferme | selon le geste |
 
-Sur le site, les titres et les blocs ne sont plus cachés puis révélés au défilement.
+`transform` et `opacity` seulement, sauf le tracé des branches et des anneaux. « Réduire les animations » et le mode calme coupent tout. Sans l'API
+View Transitions (anciens navigateurs), l'écran change sans trajet.
 
 ## Accessibilité du verre
 
@@ -93,18 +98,14 @@ retire les déplacements.
 Règles propres au téléphone : 44 px au moins pour toute action, textes d'onglet à 12 px, contenu qui passe sous la barre avec un flou progressif,
 aucune information donnée par la seule couleur.
 
-## Le thème d'Arbor (29 décembre 2026)
+## Lire l'arbre
 
-- **Un paysage et une couleur par espace.** Aujourd'hui est vert, Mon programme bleu, Mes progrès ambre. Le haut de l'écran, l'onglet actif et les
-  collines disent où l'on est. Elles sont dessinées en SVG, sans image à charger.
-- **L'arbre.** Feuille vide : à découvrir. Claire : en cours. Pleine : retenue. Orange : à revoir. L'état est aussi écrit, jamais porté par la couleur seule.
-- **Le sombre est une forêt**, pas un noir : `#0A1C15`, `#122B21`, `#1B3A2D`.
-- **Règle technique.** Le réglage « Automatique » ne pose pas `data-theme`. Toute règle sombre existe donc aussi dans `prefers-color-scheme: dark`.
+Feuille vide : à découvrir. Vert moyen : en cours. Pleine : retenue. Contour rouge : à revoir. L'état est aussi écrit, jamais porté par la couleur seule.
 
 Mobbin, écrans étudiés pour cette passe, pour leurs principes et sans copie : parcours d'accueil de
 [Nibble](https://mobbin.com/flows/5df9112e-cba3-41a0-bad1-cf6ea08161e6) et [Brilliant](https://mobbin.com/flows/30231b26-5284-4891-b613-193a16c55b2e) ;
 premières étapes chez [Strava](https://mobbin.com/screens/9e550f02-8d7a-4e05-be89-aae812901ec4) et
-[Monarch](https://mobbin.com/screens/368e875d-7f7c-4cf2-8ede-a3e5d222f127) ; paysage chez
+[Monarch](https://mobbin.com/screens/368e875d-7f7c-4cf2-8ede-a3e5d222f127) ; fonds chez
 [Pi](https://mobbin.com/screens/36fcfab3-65c9-49e6-8678-40c3c42180ba) et [Calm](https://mobbin.com/screens/6f7e7e51-41d1-4694-bc72-0202e7aac5c1) ;
 cartes de parcours chez [Ahead](https://mobbin.com/screens/1ae37391-2ea3-4ad8-89dc-e146f731fce7) et
 [Noom](https://mobbin.com/screens/7328d9ae-184b-4cbf-8941-d5ed2d74a1a4).
