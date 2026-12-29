@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Télécharger Arbor pour Windows et macOS</title>
   <meta name="description" content="Arbor Desktop, l’expérience complète d’Arbor sur ordinateur : installateurs Windows et macOS, configuration requise, installation pas à pas." />
-  <meta name="theme-color" content="#EDF6F0" />
+  <meta name="theme-color" content="#0C4631" />
   <meta property="og:title" content="Télécharger Arbor pour Windows et macOS" />
   <meta property="og:description" content="Arbor Desktop, l’expérience complète d’Arbor sur ordinateur : installateurs Windows et macOS, configuration requise, installation pas à pas." />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
@@ -14,40 +14,37 @@
   <link rel="stylesheet" href="../assets/phosphor/regular/style.css" />
   <link rel="stylesheet" href="../assets/phosphor/fill/style.css" />
   <link rel="stylesheet" href="site.css" />
-  <link rel="stylesheet" href="site-v2.css" />
-  <link rel="stylesheet" href="site-v3.css" />
-  <link rel="stylesheet" href="site-verre.css" />
+  <!-- Avant le premier affichage : seul ce que GSAP va faire entrer est masqué (repli en CSS si le script n’arrive pas). -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entre');</script>
   <link rel="icon" href="../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="s-top">
-    <div class="wrap">
+    <div class="s-barre">
       <a class="s-brand" href="index.html" aria-label="Arbor, accueil du site"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a>
-      <nav class="s-nav" aria-label="Site"><a href="index.html">Découvrir</a><a href="telecharger.html" aria-current="page">Télécharger</a><a href="mobile.html">Mobile</a><a href="tarifs.html">Tarifs</a><a href="docs/index.html">Documentation</a></nav>
+      <nav class="s-nav" id="sNav" aria-label="Site"><span class="s-pastille" aria-hidden="true"></span><a href="index.html">Découvrir</a><a href="telecharger.html" aria-current="page">Télécharger</a><a href="mobile.html">Mobile</a><a href="tarifs.html">Tarifs</a><a href="docs/index.html">Documentation</a></nav>
       <div class="s-cta"><a class="s-login" href="../index.html#/connexion">Se connecter</a><a class="btn sm primary" href="../index.html#/">Ouvrir Arbor Web</a></div>
-      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false"><i class="ph ph-list" aria-hidden="true"></i></button>
+      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sNav"><i class="ph ph-list" aria-hidden="true"></i></button>
     </div>
   </header>
   <main id="contenu">
-    <section class="hero v3s v3s-split" data-beam>
-      <div class="v3-beam" aria-hidden="true"></div><div class="v3-horizon" aria-hidden="true"></div>
-      <div class="wrap v3s-in">
+    <section class="hero tete tete-duo" data-tete>
+      <div class="wrap">
         <div class="v3s-copy">
-          <h1>Arbor, dans sa propre fenêtre</h1>
-          <p class="lead">L’expérience complète sur ordinateur : raccourcis clavier, rappels de révision natifs, et le même compte que sur le Web. Tes cours personnels restent sur chaque appareil : une sauvegarde les fait passer de l’un à l’autre.</p>
-          <div class="btns v3-btns"><a class="btn lg primary" data-magnet href="#dl">Choisir mon installateur</a><a class="btn lg ghost" data-magnet href="../index.html#/">Ouvrir Arbor Web</a></div>
+          <h1 data-titre>Arbor, dans sa propre fenêtre</h1>
+          <p class="lead" data-in>L’expérience complète sur ordinateur : raccourcis clavier, rappels de révision natifs, et le même compte que sur le Web. Tes cours personnels restent sur chaque appareil : une sauvegarde les fait passer de l’un à l’autre.</p>
+          <div class="btns" data-in><a class="btn lg clair" href="#dl">Choisir mon installateur</a><a class="btn lg ghost" href="../index.html#/">Ouvrir Arbor Web</a></div>
         </div>
-        <div class="v3s-win" tabindex="0" role="img" aria-label="Arbor Desktop.">
+        <div class="v3s-win" data-objet tabindex="0" role="img" aria-label="Arbor Desktop.">
           <div class="v3s-win-in">
             <div class="mac"><div class="mac-bar"><i></i><i></i><i></i><span class="url">Arbor</span></div><img src="img/desk-apprendre.webp" width="1600" height="1000" alt="Arbor Desktop : une notion en cours, l’exemple du levier, avec les six étapes du parcours." /></div>
-            <span class="v3s-glare" aria-hidden="true"></span>
           </div>
         </div>
       </div>
     </section>
-    <section class="sec v3s-dl" style="padding-top:72px">
+    <section class="sec v3s-dl">
       <div class="wrap" id="dl" data-repo="hmzr944/Landing-page">
         <div id="dlState" class="dl-state" aria-live="polite"><div class="callout"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p>Recherche de la dernière version…</p></div></div>
         <div class="dl">
@@ -70,7 +67,7 @@
     <section class="sec v3s-keys-sec">
       <div class="wrap v3s-kb-in">
         <div class="v3s-kb-copy">
-          <h2>Huit espaces, huit touches.</h2>
+          <h2>Huit espaces, huit touches</h2>
           <p>Dans l’application, <kbd>Ctrl</kbd> ou <kbd>⌘</kbd> avec <kbd>1</kbd> à <kbd>8</kbd> ouvre un espace ; avec <kbd>K</kbd>, le compagnon. Essaie ici : touche une case, ou place-toi sur le clavier et tape un chiffre.</p>
           <ul class="v3s-perks">
             <li><i class="ph ph-bell" aria-hidden="true"></i><span><b>Rappels natifs</b> Un par jour au plus, seulement s’il y a des notions à revoir.</span></li>
@@ -94,15 +91,15 @@
         </div>
       </div>
     </section>
-    <section class="sec forest">
+    <section class="sec">
       <div class="wrap proof">
         <div>
-          <h2 style="font-size:2rem">Pourquoi un avertissement à l’installation ?</h2>
+          <h2 class="petit">Pourquoi un avertissement à l’installation ?</h2>
           <p>Les installateurs ne sont pas encore signés par un certificat d’éditeur ni notarisés par Apple : Windows et macOS préviennent donc qu’ils ne connaissent pas l’éditeur. Chaque version publiée donne les empreintes SHA-256 de ses fichiers pour vérifier qu’ils n’ont pas été modifiés.</p>
           <a href="docs/installer.html#verifier">Vérifier un fichier téléchargé</a>
         </div>
         <div>
-          <h2 style="font-size:2rem">Pas besoin d’installer pour apprendre.</h2>
+          <h2 class="petit">Pas besoin d’installer pour apprendre</h2>
           <p>Arbor Web offre les mêmes fonctions d’apprentissage. L’application ajoute du confort.</p>
           <a class="btn primary" href="../index.html#/">Ouvrir Arbor Web</a>
         </div>
@@ -112,16 +109,18 @@
   </main>
   <footer class="s-foot">
     <div class="wrap">
-      <div><a class="s-brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a><p style="margin-top:12px">Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
+      <div><a class="s-brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a><p>Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
       <div><b>Arbor</b><a href="../index.html#/">Arbor Web</a><a href="telecharger.html">Windows et macOS</a><a href="mobile.html">Téléphone</a><a href="tarifs.html">Tarifs</a></div>
       <div><b>Documentation</b><a href="docs/demarrer.html">Premiers pas</a><a href="docs/apprendre.html">Fiches et parcours</a><a href="docs/business.html">Arbor Business</a></div>
       <div><b>Confiance</b><a href="docs/sources.html">Sources</a><a href="docs/donnees.html">Données</a><a href="docs/faq.html">Questions fréquentes</a></div>
     </div>
   </footer>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <!-- GSAP 3.15.1, servi par le site : aucun service tiers -->
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
   <script src="site.js" defer></script>
   <script src="site-v3.js" defer></script>
-  <script src="site-motion.js" defer></script>
+  <script src="site-anim.js" defer></script>
 </body>
 </html>

@@ -31,7 +31,7 @@ l'application n'a été supprimée ni désactivée.
 - `js/app.js`, `js/learn.js`, `js/v3-app.js` : branchements, feuille de retour, feuille « Plus » qui suit le doigt.
 - `styles-arbor.css` : jetons, puis une couche `arbor` qui neutralise les anciennes feuilles, puis les écrans. Cette couche utilise `!important`, car les
   anciennes feuilles en contiennent plus de 700 ; c'est une dette, à solder en retirant les anciennes feuilles.
-- `site/site-verre.css` : le style du site.
+- `site/site.css` : le style du site (une seule feuille depuis le 29 décembre).
 
 ## Skills
 
@@ -127,6 +127,14 @@ la mascotte a une animation continue (coupée par le mode calme et par « rédui
 **Vérifications sur la version finale** : 56 suites automatiques passent ; `responsive` passe (lancée en trois parties) ; `production` passe contre une
 copie locale ; contraste d'au moins 4,5:1 sur 18 écrans à 390 et 1440 px. Non lancées : `db-rls`, `ai-server`, `benchmark`, `desktop-shots`. Non jugé :
 la fluidité sur un vrai iPhone (contrôles faits dans Chromium). Tests du mode sombre remplacés par : l'application reste claire sur un appareil sombre.
+
+## Passe « site vitrine » du 29 décembre 2026 (même branche)
+
+- **Terminé** : les 19 pages du site ont le nouveau style (`site/site.css`, qui remplace cinq feuilles empilées). L'accueil est réécrit ; Tarifs, Télécharger, Mobile et la documentation gardent leur contenu et leurs interactions.
+- **Retiré de l'accueil** : la scène 3D de la graine et la tranche de bois. Leur propos est repris par la scène de l'arbre. `js/seed3d.js` et les images restent dans le dépôt.
+- **Skills lus** : Vercel Web Interface Guidelines, GSAP (ScrollTrigger, performance).
+- **Vérifié** : contraste mesuré sur les pixels et débordements, 6 pages à 1440, 1280, 768, 390 et 375 px ; tests du site mis à jour pour la nouvelle structure ; sans JavaScript ; mouvement réduit.
+- **Partiel** : jugé dans Chromium seulement, pas dans Safari ni sur un iPhone.
 
 ## Problèmes restants
 

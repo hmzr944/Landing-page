@@ -1,4 +1,4 @@
-/* Arbor · site v3 : interactions partagées par toutes les pages (voir site-v3.css).
+/* Arbor · site v3 : interactions partagées par toutes les pages (styles : site.css).
    Chaque geste répond à l'utilisateur (pointeur, glisser, clic, clavier) : aucune boucle, aucune animation qui
    tourne seule. Transform et opacité seulement. Mouvement réduit : les objets se posent sans élan.
    Rien n'est simulé : prix et calculs viennent des tarifs publiés, raccourcis et espaces de js/desktop.js et js/spaces.js. */
@@ -8,23 +8,6 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const raf = (fn) => { let q = false, arg; return (x) => { arg = x; if (!q) { q = true; requestAnimationFrame(() => { q = false; fn(arg); }); } }; };
-
-  /* 1. La lumière du bandeau suit le pointeur (souris) */
-  if (fine && !reduce) $$('[data-beam]').forEach((el) => {
-    const set = raf((e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', `${(e.clientX - r.left) / r.width * 100}%`); el.style.setProperty('--my', `${(e.clientY - r.top) / r.height * 100}%`); });
-    el.addEventListener('pointermove', set);
-  });
-  /* 2. Boutons aimantés : ils se penchent vers le pointeur, reviennent en place au départ */
-  if (fine && !reduce) $$('[data-magnet]').forEach((b) => {
-    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left) / r.width - 0.5) * 10}px, ${((e.clientY - r.top) / r.height - 0.5) * 8}px)`; });
-    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-  });
-  /* 3. Verre éclairé : la lumière se pose sous le pointeur */
-  if (fine) $$('.v3s-spot').forEach((c) => {
-    c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--px', `${e.clientX - r.left}px`); c.style.setProperty('--py', `${e.clientY - r.top}px`); c.classList.add('lit'); });
-    c.addEventListener('pointerleave', () => c.classList.remove('lit'));
-  });
 
   /* Bascule à pastille : place la pastille sous le bouton choisi */
   const placeThumb = (sw) => { const on = $('button[aria-pressed="true"]', sw), t = $('.v3s-thumb', sw); if (on && t) { t.style.width = `${on.offsetWidth}px`; t.style.transform = `translateX(${on.offsetLeft}px)`; } };

@@ -1,247 +1,155 @@
-<!-- {"title": "Arbor · Il t’apprend n’importe quel sujet, pour de vrai", "desc": "Arbor apprend aux étudiants et aux collaborateurs : il part d’un exemple, choisit la bonne question au bon moment, repère les fausses certitudes et revient quand tu allais oublier. Fondé sur les études publiques sur l’apprentissage."} -->
-    <link rel="stylesheet" href="home.css" />
-    <link rel="stylesheet" href="site-verre.css" />
-    <section class="h2-hero v3-hero" data-nav="dark" data-beam>
-      <div class="v3-beam" aria-hidden="true"></div>
-      <div class="v3-horizon" aria-hidden="true"></div>
-      <div class="wrap h2-hero-in v3-hero-in">
-        <div class="h2-copy">
-          <h1>Apprends n’importe quoi. <span class="h2-accent">Garde-le.</span></h1>
-          <p class="h2-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier. Il te dit aussi quand tu crois savoir à tort.</p>
-          <form class="v3-ask" id="v3Ask" action="../index.html" data-app="{{app}}">
-            <label class="v3-sr" for="v3Q">Que veux-tu apprendre ?</label>
-            <i class="ph ph-sparkle" aria-hidden="true"></i>
-            <input id="v3Q" name="q" maxlength="200" autocomplete="off" placeholder="Que veux-tu apprendre ?" />
-            <button class="v3-go" type="submit" aria-label="Commencer avec ce sujet"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
-          </form>
-          <div class="v3-chips" role="group" aria-label="Exemples de sujets">
-            <button type="button" data-q="Pourquoi le Japon a-t-il des volcans ?">Pourquoi le Japon a-t-il des volcans ?</button>
-            <button type="button" data-q="Les fractions">Les fractions</button>
-            <button type="button" data-q="Les boucles en Python">Les boucles en Python</button>
-          </div>
-          <div class="h2-btns v3-btns">
-            <a class="btn lg h2-primary" data-magnet href="{{app}}inscription">Commencer gratuitement</a>
-            <a class="btn lg h2-ghost" data-magnet href="telecharger.html">Windows et macOS</a>
-          </div>
+<!-- {"title": "Arbor · Il t’apprend n’importe quel sujet, pour de vrai", "desc": "Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier. Il repère aussi les fausses certitudes. Fondé sur les études publiques sur l’apprentissage."} -->
+    <section class="tete accueil v3-hero" data-tete>
+      <div class="wrap">
+        <h1 data-titre>Apprends n’importe quoi. <span>Garde-le.</span></h1>
+        <p class="h2-lead" data-in>Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier.</p>
+        <form class="v3-ask verre" id="v3Ask" action="../index.html" data-app="{{app}}">
+          <label class="v3-sr" for="v3Q">Que veux-tu apprendre ?</label>
+          <input id="v3Q" name="q" type="text" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="Que veux-tu apprendre ?" />
+          <button class="v3-go btn primary" type="submit" aria-label="Commencer avec ce sujet"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        <div class="v3-chips" role="group" aria-label="Exemples de sujets" data-in>
+          <button type="button" data-q="Pourquoi le Japon a‑t‑il des volcans ?">Pourquoi le Japon a‑t‑il des volcans ?</button>
+          <button type="button" data-q="Les fractions">Les fractions</button>
+          <button type="button" data-q="Les boucles en Python">Les boucles en Python</button>
         </div>
-        <div class="v3-stage">
-          <div class="t3 v3-tree" role="img" aria-label="Exemple d’arbre de savoir en biologie : trois chapitres, des feuilles vertes pour les notions maîtrisées, ambrées pour les fragiles, des bourgeons pâles pour celles à découvrir.">
-            <img class="t3-poster" src="img/tree_poster.webp" width="1760" height="1520" decoding="async" fetchpriority="high" alt="" />
-            <div class="t3-tip" aria-hidden="true"><b></b><span></span></div>
-          </div>
-          <div class="t3-keys v3-keys" role="group" aria-label="Mettre en avant un état">
-            <button type="button" class="t3-k" data-s="m" aria-pressed="false"><i></i>Maîtrisée</button>
-            <button type="button" class="t3-k" data-s="f" aria-pressed="false"><i></i>Fragile</button>
-            <button type="button" class="t3-k" data-s="d" aria-pressed="false"><i></i>À découvrir</button>
-          </div>
-          <p class="t3-note v3-note">Exemple illustratif. Dans l’app, l’arbre pousse à partir de tes propres notions.</p>
+        <div class="ecran" data-ecran>
+          <img class="ecran-large" src="img/desk-accueil.webp" width="1600" height="1000" fetchpriority="high" alt="Arbor sur ordinateur, écran Aujourd’hui : les révisions à faire et la suite du programme." />
+          <img class="ecran-tel" src="img/phone-accueil.webp" width="600" height="1298" alt="Arbor sur téléphone, écran Aujourd’hui : trois révisions à faire, puis la suite." />
         </div>
       </div>
     </section>
 
-    <section class="v3-try" id="essai" aria-labelledby="essaiT">
-      <div class="wrap v3-try-in">
-        <div class="v3-try-copy">
+    <section class="scene" id="savoir" aria-labelledby="savoirT">
+      <h2 class="v3-sr" id="savoirT">Comment Arbor t’apprend un sujet</h2>
+      <div class="scene-in wrap">
+        <ol class="scene-pas">
+          <li class="on"><h3>Un document devient un cours</h3><p>Un PDF, une photo de tes notes ou une simple question : Arbor en tire les notions, chapitre par chapitre.</p></li>
+          <li><h3>Tu comprends, puis tu pratiques</h3><p>Un exemple d’abord, l’explication, puis des questions. Arbor décide de la suite à chaque réponse, et te dit pourquoi.</p></li>
+          <li><h3>Il revient avant l’oubli</h3><p>Chaque notion revient au bon moment. L’intervalle s’allonge quand tu réussis.</p></li>
+          <li><h3>Il repère ce que tu crois savoir à tort</h3><p>Une réponse fausse donnée avec assurance passe en premier, avec l’extrait qui la corrige.</p></li>
+        </ol>
+        <div class="scene-arbre">
+          <div class="t3 v3-tree" role="img" aria-label="Exemple d’arbre de savoir en biologie : trois chapitres, des feuilles vertes pour les notions maîtrisées, rouges pour les fragiles, des bourgeons pâles pour celles à découvrir.">
+            <img class="t3-poster" src="img/tree_poster.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="" />
+            <div class="t3-tip" aria-hidden="true"><b></b><span></span></div>
+          </div>
+          <div class="t3-keys" role="group" aria-label="Mettre en avant un état">
+            <button type="button" class="t3-k" data-s="m" aria-pressed="false" data-dit="Tu la retrouves de mémoire dans la durée, et tu l’as appliquée puis transposée ailleurs, par des réponses rédigées, sur au moins deux jours."><i></i>Maîtrisée</button>
+            <button type="button" class="t3-k" data-s="f" aria-pressed="false" data-dit="Une erreur récente, une fausse certitude ou un souvenir qui s’efface. Elle revient dans tes prochaines révisions."><i></i>Fragile</button>
+            <button type="button" class="t3-k" data-s="d" aria-pressed="false" data-dit="Pas encore étudiée. Elle reste en bourgeon jusqu’à ta première leçon."><i></i>À découvrir</button>
+          </div>
+          <p class="t3-dit" aria-live="polite">Exemple illustratif. Dans l’app, l’arbre pousse avec tes propres notions, et une feuille ne s’ouvre qu’avec des preuves.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec essai" id="essai" aria-labelledby="essaiT">
+      <div class="wrap duo">
+        <div class="duo-texte">
           <h2 id="essaiT">Une révision dure dix secondes</h2>
-          <p>Retourne la carte, réponds de mémoire, puis glisse-la : à droite si tu savais, à gauche si c’est à revoir. Arbor la remet avant que tu l’oublies.</p>
-          <p class="v3-small">Exemple sur cette page : rien n’est enregistré.</p>
+          <p>Retourne la carte, réponds de mémoire, puis glisse-la : à droite si tu savais, à gauche si c’est à revoir.</p>
+          <p class="note">Exemple sur cette page : rien n’est enregistré.</p>
         </div>
         <div class="v3-deck" id="v3Deck">
           <div class="v3-cards" aria-live="polite">
-            <article class="v3-card" data-k="0"><p class="v3-q">Pourquoi le Japon a-t-il des volcans ?</p><p class="v3-a">La plaque pacifique plonge sous la plaque eurasienne. En profondeur, elle fond et le magma remonte.</p></article>
+            <article class="v3-card" data-k="0"><p class="v3-q">Pourquoi le Japon a‑t‑il des volcans ?</p><p class="v3-a">La plaque pacifique plonge sous la plaque eurasienne. En profondeur, elle fond et le magma remonte.</p></article>
             <article class="v3-card" data-k="1"><p class="v3-q">Qu’est-ce qu’une zone de subduction ?</p><p class="v3-a">L’endroit où une plaque océanique, plus dense, s’enfonce sous une autre plaque.</p></article>
-            <article class="v3-card" data-k="2"><p class="v3-q">Pourquoi les Andes ont-elles des volcans ?</p><p class="v3-a">La plaque de Nazca plonge sous la plaque sud-américaine : le même mécanisme qu’au Japon.</p></article>
+            <article class="v3-card" data-k="2"><p class="v3-q">Pourquoi les Andes ont-elles des volcans ?</p><p class="v3-a">La plaque de Nazca plonge sous la plaque sud-américaine : le même mécanisme qu’au Japon.</p></article>
           </div>
-          <div class="v3-done" hidden><b></b><span>Les cartes à revoir reviennent bientôt, avant l’oubli ; celles que tu savais, plus tard.</span><button type="button" class="v3-again">Recommencer</button></div>
+          <div class="v3-done" hidden><b></b><span>Les cartes à revoir reviennent bientôt, avant l’oubli ; celles que tu savais, plus tard.</span><button type="button" class="v3-again btn ghost">Recommencer</button></div>
           <div class="v3-acts">
-            <button type="button" class="v3-no" data-g="0"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>À revoir</button>
-            <button type="button" class="v3-flip"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Retourner</button>
-            <button type="button" class="v3-yes" data-g="1"><i class="ph ph-check" aria-hidden="true"></i>Je savais</button>
+            <button type="button" class="v3-no btn ghost" data-g="0">À revoir</button>
+            <button type="button" class="v3-flip btn ghost" aria-label="Retourner la carte"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i></button>
+            <button type="button" class="v3-yes btn primary" data-g="1">Je savais</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="v3-bento" id="bento" aria-labelledby="bentoT">
-      <div class="wrap">
-        <div class="v3-bento-h"><h2 id="bentoT">Trois gestes, du document au souvenir</h2></div>
-        <div class="v3-grid">
-          <article class="v3-tile t-doc" data-depth>
-            <h3>Un document devient un cours</h3><p>Un PDF, une photo de tes notes : Arbor en tire les notions, chapitre par chapitre.</p>
-            <div class="v3-float" aria-hidden="true"><span class="fl f1" data-d="18"><i class="ph ph-file-pdf"></i>cours.pdf</span><span class="fl f2" data-d="34"><i class="ph ph-tree-structure"></i>Notions trouvées</span><span class="fl f3" data-d="26"><i class="ph ph-leaf"></i>Chapitre 1</span></div>
-          </article>
-          <article class="v3-tile t-time" data-depth>
-            <h3>Il revient avant l’oubli</h3><p>Chaque notion revient au bon moment, et l’intervalle s’allonge quand tu réussis.</p>
-            <div class="v3-float" aria-hidden="true"><span class="fl ring" data-d="30"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="arc" cx="20" cy="20" r="16"/></svg>À revoir demain</span><span class="fl f2" data-d="16"><i class="ph ph-calendar-check"></i>Puis dans une semaine</span></div>
-          </article>
-          <article class="v3-tile t-ember" data-depth>
-            <h3>Il repère les fausses certitudes</h3><p>Une réponse fausse donnée avec assurance s’allume en braise, avec l’extrait qui la corrige.</p>
-            <div class="v3-float" aria-hidden="true"><span class="fl ember" data-d="32"><i class="ph ph-fire"></i>Sûr·e, mais faux</span><span class="fl f3" data-d="20"><i class="ph ph-quotes"></i>L’extrait qui corrige</span></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="h2-seed" id="graine" aria-label="De la graine à l’arbre de savoir">
-      <div class="h2-seed-stage">
-        <div class="wrap h2-seed-in">
-          <div class="h2-seed-copy">
-            <div class="h2-step on"><h2>Tout commence par une graine.</h2><p>Un PDF, une photo de tes notes, une dictée : Arbor en tire les notions à apprendre.</p></div>
-            <div class="h2-step"><h2>Arbor la fait pousser.</h2><p>Il t’explique chaque notion, te fait pratiquer, puis revient au moment où tu allais oublier.</p></div>
-            <div class="h2-step"><h2>Chaque nervure est une notion.</h2><p>Ce que tu sais, ce qui est fragile, ce qui reste à découvrir : ton savoir se lit d’un coup d’œil.</p></div>
-            <ol class="h2-prog" aria-hidden="true"><li><i></i></li><li><i></i></li><li><i></i></li></ol>
-          </div>
-          <div class="h2-gl" role="img" aria-label="Une graine posée sur une tranche de bois s’ouvre ; une pousse en sort, ses deux feuilles se déplient, puis leurs nervures s’allument et se terminent par des notions.">
-            <svg class="h2-poster" viewBox="0 0 400 420" aria-hidden="true"><ellipse cx="200" cy="360" rx="170" ry="42" fill="#D9BC8C"/><ellipse cx="200" cy="360" rx="120" ry="28" fill="none" stroke="#9C6E43" stroke-opacity=".5"/><ellipse cx="200" cy="360" rx="70" ry="16" fill="none" stroke="#9C6E43" stroke-opacity=".5"/><path d="M200 352 C206 300 186 250 204 190" stroke="#3F8F5F" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M204 192 C250 150 300 160 318 120 C268 112 222 130 204 192Z" fill="#2BC795"/><path d="M204 192 C160 150 108 164 92 128 C142 118 186 136 204 192Z" fill="#1E7A57"/></svg>
-            <div class="h2-caps"><span data-s="m"><i></i>Maîtrisée</span><span data-s="f"><i></i>Fragile, elle revient bientôt</span><span data-s="d"><i></i>À découvrir</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="h2-know" id="cernes">
-      <div class="wrap h2-know-in">
-        <div class="h2-know-h"><h2>Ce qu’Arbor sait de toi, cerne par cerne</h2><p>Pas de score ni de badge. Chaque notion a son état, mis à jour à chaque réponse, comme un cerne s’ajoute au bois.</p></div>
-        <img class="h2-states" src="img/states.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Une tranche de bois : cernes nets au cœur, cernes pâles au bord, et une braise là où une certitude était fausse." />
-        <ul class="h2-calls">
-          <li><b>Ce que tu as compris</b><span>Les cernes nets du cœur : des réponses réussies, pas du temps passé.</span></li>
-          <li><b>Ce que tu vas oublier</b><span>Les cernes pâles du bord. Arbor revient juste avant l’oubli, et l’intervalle suivant s’allonge.</span></li>
-          <li class="ember"><b>Ce que tu crois savoir à tort</b><span>Une réponse fausse donnée avec assurance s’allume en braise, avec l’extrait qui la corrige.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="h2-mesure">
-      <div class="wrap h2-mesure-in">
-        <h2>Ce qu’on mesure, et ce qu’on ne prétend pas</h2>
-        <div><b class="ok">Mesuré dans l’app</b><p>Ce que tu retiens à 7 et 30 jours, chaque réussite, chaque fausse certitude. Tes données restent à toi, et tu peux tout supprimer.</p></div>
-        <div><b class="wip">Pas encore prouvé</b><p>Aucun pourcentage de progrès n’est annoncé ici. Un premier pilote en entreprise est en préparation ; ses résultats seront publiés tels quels.</p></div>
-      </div>
-    </section>
-
-    <section class="sec" id="methode">
-      <div class="wrap wide">
-        <div class="sec-h"><h2>Arbor décide de la suite à chaque réponse</h2><p>Il te dit pourquoi. Les mêmes règles servent aux étudiants et aux collaborateurs.</p></div>
-        <div class="tints">
-          <article class="tint peach" data-reveal>
-            <i class="ph ph-lightbulb" aria-hidden="true"></i>
-            <h3>Un exemple d’abord, rien à deviner</h3>
-            <p>Chaque notion part d’un cas concret. Si tu découvres, un exemple résolu pas à pas vient avant tout exercice.</p>
-          </article>
-          <article class="tint mint" data-reveal>
-            <i class="ph ph-compass" aria-hidden="true"></i>
-            <h3>La bonne question au bon moment</h3>
-            <p>Arbor estime ce que tu maîtrises à chaque réponse. Tu as déjà des bases ? Une question les vérifie, et tu passes à la suite.</p>
-          </article>
-          <article class="tint lavender" data-reveal>
-            <i class="ph ph-warning-diamond" aria-hidden="true"></i>
-            <h3>Il repère tes fausses certitudes</h3>
-            <p>Une erreur donnée avec assurance est traitée en premier : c’est le meilleur moment pour la corriger.</p>
-          </article>
-          <article class="tint sky" data-reveal>
-            <i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>
-            <h3>Il revient quand tu allais oublier</h3>
-            <p>Des rappels espacés, mélangés entre sujets. « Maîtrisée » seulement quand ta mémoire tient dans le temps.</p>
-          </article>
-        </div>
-        <aside class="yellow" data-reveal>
-          <div>
-            <h3>Chaque règle du moteur s’appuie sur une étude publiée</h3>
-            <p>Chaque règle du moteur renvoie à une source publique : le guide de l’Institute of Education Sciences (ministère américain de l’Éducation), la boîte à outils de l’Education Endowment Foundation, les travaux de Dunlosky, de Rawson et des tuteurs cognitifs.</p>
-          </div>
-          <a class="btn dark" href="docs/apprendre.html">Lire la méthode</a>
-        </aside>
-      </div>
-    </section>
-
-    <section class="sec" id="interfaces">
-      <div class="wrap wide">
-        <div class="sec-h"><h2>Sur le Web, l’ordinateur et le téléphone</h2><p>Le même compte et le même moteur, avec une mise en page adaptée à chaque appareil.</p></div>
-        <div class="bento3">
-          <a class="cell web" data-reveal href="{{app}}">
-            <div class="cell-copy"><h3>Arbor Web</h3><p>Sans installation. Tu partages un parcours par un lien et tu administres ton organisation.</p><span class="go">Ouvrir Arbor Web</span></div>
-            <img src="img/desk-explorer.webp" width="1600" height="1000" alt="Arbor Web : Explorer, un sujet, ton niveau et ton intention." loading="lazy" />
-          </a>
-          <a class="cell desk" data-reveal href="telecharger.html">
-            <div class="cell-copy"><h3>Arbor Desktop</h3><p>Sa propre fenêtre, les raccourcis Ctrl+1 à 8 et des rappels de révision.</p><span class="go">Télécharger</span></div>
-            <img src="img/desk-connaissance.webp" width="1600" height="1000" alt="Arbor Desktop : l’arbre de savoir d’un cours de biologie, notions colorées par leur état." loading="lazy" />
-          </a>
-          <a class="cell tel" data-reveal href="mobile.html">
-            <div class="cell-copy"><h3>Sur téléphone</h3><p>Les révisions du jour en cinq minutes, et le compagnon à portée de main.</p><span class="go">L’installer</span></div>
-            <div class="phone"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Arbor sur téléphone : trois révisions à faire aujourd’hui, puis la suite." loading="lazy" /></div></div>
-          </a>
-        </div>
-        <div class="callout sync"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><p><b>Synchronisation entre appareils : facultative.</b> Sans elle, ton apprentissage personnel reste sur l’appareil où tu apprends. Avec un compte, tu peux l’activer dans les réglages pour retrouver tes cours et ta progression ailleurs. Les espaces d’équipe sont en ligne.</p></div>
-      </div>
-    </section>
-
-    <section class="sec forest" id="parcours">
-      <div class="wrap">
-        <div class="sec-h"><h2>Les étapes d’une notion</h2><p>La notion du levier, sur téléphone. L’exemple vient d’abord, puis la pratique, puis la révision.</p></div>
-      </div>
-      <div class="rail" tabindex="0" aria-label="Les six moments d’une notion, à faire défiler">
+    <section class="sec" id="parcours" aria-labelledby="parcoursT">
+      <div class="wrap sec-h"><h2 id="parcoursT">Une notion, du premier exemple à la mémoire</h2><p>Voici la notion du levier, telle que l’app la montre.</p></div>
+      <div class="rail" tabindex="0" role="group" aria-label="Les six moments d’une notion, à faire défiler">
         <ol class="story-steps">
-            <li><h3>Un exemple concret d’abord</h3><p>Samir déplace une pierre avec une barre. Le cas est montré tel quel, rien à deviner : tu dis seulement si tu découvres la notion ou si tu as déjà des bases.</p><img src="img/phone-situation.webp" width="600" height="1298" alt="Écran Exemple : Samir soulève une pierre avec une barre de fer." loading="lazy" /></li>
-            <li><h3>Puis l’explication</h3><p>Formulée pour ton niveau, appuyée sur une source. Si tu découvres, un exemple résolu pas à pas suit, avant tout exercice.</p><img src="img/phone-explication.webp" width="600" height="1298" alt="Écran Explication : le principe du levier." loading="lazy" /></li>
-            <li><h3>La pratique</h3><p>Des questions de formes variées, qui obligent à se servir de la notion plutôt qu’à la réciter.</p><img src="img/phone-pratique.webp" width="600" height="1298" alt="Écran Application : une question à choix." loading="lazy" /></li>
-            <li><h3>La vérification</h3><p>Une erreur n’est pas juste notée fausse : Arbor montre la réponse attendue et cherche la confusion qui l’explique.</p><img src="img/phone-verification.webp" width="600" height="1298" alt="Écran de correction : pas tout à fait, avec la réponse attendue." loading="lazy" /></li>
-            <li><h3>La confusion levée</h3><p>Si l’idée fausse revient, Arbor la nomme et reprend le raisonnement autrement, une étape à la fois.</p><img src="img/phone-adaptation.webp" width="600" height="1298" alt="Écran d’exercice : le même raisonnement avec une étape en moins, à retrouver." loading="lazy" /></li>
-            <li><h3>Puis la mémoire</h3><p>La notion revient au moment où tu allais l’oublier. Cinq minutes par jour suffisent.</p><img src="img/phone-revision.webp" width="600" height="1298" alt="Écran Révision du jour." loading="lazy" /></li>
-          </ol>
+          <li><img src="img/phone-situation.webp" width="600" height="1298" alt="Écran Exemple : Samir soulève une pierre avec une barre de fer." loading="lazy" /><h3>Un exemple concret</h3><p>Le cas est montré tel quel, rien à deviner. Tu dis seulement si tu découvres la notion.</p></li>
+          <li><img src="img/phone-explication.webp" width="600" height="1298" alt="Écran Explication : le principe du levier." loading="lazy" /><h3>L’explication</h3><p>Formulée pour ton niveau, appuyée sur une source, avec un exemple résolu pas à pas si tu débutes.</p></li>
+          <li><img src="img/phone-pratique.webp" width="600" height="1298" alt="Écran Application : une question à choix." loading="lazy" /><h3>La pratique</h3><p>Des questions variées, qui obligent à se servir de la notion plutôt qu’à la réciter.</p></li>
+          <li><img src="img/phone-verification.webp" width="600" height="1298" alt="Écran de correction : pas tout à fait, avec la réponse attendue." loading="lazy" /><h3>La correction</h3><p>Arbor montre la réponse attendue et cherche la confusion qui explique l’erreur.</p></li>
+          <li><img src="img/phone-adaptation.webp" width="600" height="1298" alt="Écran d’exercice : le même raisonnement avec une étape en moins, à retrouver." loading="lazy" /><h3>La confusion levée</h3><p>Si l’idée fausse revient, il la nomme et reprend le raisonnement autrement.</p></li>
+          <li><img src="img/phone-revision.webp" width="600" height="1298" alt="Écran Révision du jour." loading="lazy" /><h3>La mémoire</h3><p>La notion revient au moment où tu allais l’oublier. Cinq minutes par jour suffisent.</p></li>
+        </ol>
       </div>
     </section>
 
-    <section class="sec v3-states" id="arbre" aria-labelledby="arbreT">
+    <section class="sec" id="methode" aria-labelledby="methodeT">
+      <div class="wrap duo haut">
+        <div class="duo-texte">
+          <h2 id="methodeT">Rien d’inventé, rien de gonflé</h2>
+          <p>Chaque extrait cité est retrouvé mot pour mot dans ta source. Sinon, Arbor le dit.</p>
+          <a class="btn ghost" href="docs/apprendre.html">Lire la méthode</a>
+        </div>
+        <div class="preuves">
+          <figure class="extrait">
+            <blockquote class="passage">Un levier est un solide (ordinairement une barre rigide) <mark>mobile autour d’un axe ou d’un point d’appui</mark>, permettant de multiplier une force.</blockquote>
+            <figcaption><i class="ph-fill ph-seal-check" aria-hidden="true"></i>Extrait retrouvé mot pour mot, avec son titre, son lien et sa licence.</figcaption>
+          </figure>
+          <figure class="extrait absent">
+            <blockquote>« Quelle est la date de l’examen de juin ? »</blockquote>
+            <figcaption><i class="ph-fill ph-info" aria-hidden="true"></i>Absent de tes sources : le compagnon ne répond pas de mémoire, il propose d’en ajouter une.</figcaption>
+          </figure>
+          <dl class="faits">
+            <div><dt>Fondé sur des études publiées</dt><dd>L’Institute of Education Sciences (ministère américain de l’Éducation), l’Education Endowment Foundation, les travaux de Dunlosky, de Rawson et des tuteurs cognitifs.</dd></div>
+            <div><dt>Mesuré dans l’app</dt><dd>Ce que tu retiens à 7 et 30 jours, chaque réussite, chaque fausse certitude. Tes données restent à toi, et tu peux tout supprimer.</dd></div>
+            <div><dt>Pas encore prouvé</dt><dd>Aucun pourcentage de progrès n’est annoncé ici. Un premier pilote en entreprise est en préparation ; ses résultats seront publiés tels quels.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="interfaces" aria-labelledby="interfacesT">
+      <div class="wrap sec-h"><h2 id="interfacesT">Le même Arbor, partout</h2><p>Un seul compte et un seul moteur, avec une mise en page adaptée à chaque appareil.</p></div>
+      <div class="wrap bento3">
+        <a class="cell web" href="{{app}}">
+          <div class="cell-copy"><h3>Web</h3><p>Sans installation. Tu partages un parcours par un lien.</p><span class="go">Ouvrir Arbor Web</span></div>
+          <img src="img/desk-explorer.webp" width="1600" height="1000" alt="Arbor Web, écran Nouveau sujet : un sujet, ton niveau et ton intention." loading="lazy" />
+        </a>
+        <a class="cell desk" href="telecharger.html">
+          <div class="cell-copy"><h3>Ordinateur</h3><p>Sa propre fenêtre, des raccourcis et des rappels de révision.</p><span class="go">Voir Windows et macOS</span></div>
+          <img src="img/desk-connaissance.webp" width="1600" height="1000" alt="Arbor sur ordinateur : l’arbre de savoir d’un cours de biologie." loading="lazy" />
+        </a>
+        <a class="cell tel" href="mobile.html">
+          <div class="cell-copy"><h3>Téléphone</h3><p>Les révisions du jour en cinq minutes.</p><span class="go">L’installer</span></div>
+          <img src="img/phone-connaissance.webp" width="600" height="1298" alt="Arbor sur téléphone : ton arbre de savoir." loading="lazy" />
+        </a>
+      </div>
+      <p class="wrap note sync"><b>Synchronisation entre appareils : facultative.</b> Sans elle, ton apprentissage personnel reste sur l’appareil où tu apprends. Avec un compte, tu l’actives dans les réglages pour retrouver tes cours et ta progression ailleurs. Les espaces d’équipe sont en ligne.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="equipesT">
       <div class="wrap">
-        <div class="sec-h c"><h2 id="arbreT">Une feuille ne s’ouvre qu’avec des preuves</h2><p>Rien ne se coche à la main. Retourne une carte pour voir comment Arbor décide.</p></div>
-        <div class="v3-flips">
-          <button type="button" class="v3-fc s-m" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>Maîtrisée</b></span><span class="fc-b"><b>Maîtrisée</b>Tu la retrouves de mémoire dans la durée, et tu l’as appliquée puis transposée ailleurs, par des réponses rédigées, sur au moins deux jours.</span></span></button>
-          <button type="button" class="v3-fc s-f" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>Fragile</b></span><span class="fc-b"><b>Fragile</b>Une erreur récente, une fausse certitude ou un souvenir qui s’efface. Elle revient dans tes prochaines révisions.</span></span></button>
-          <button type="button" class="v3-fc s-d" aria-pressed="false"><span class="fc-in"><span class="fc-f"><i class="leaf"></i><b>À découvrir</b></span><span class="fc-b"><b>À découvrir</b>Pas encore étudiée. Elle reste en bourgeon jusqu’à ta première leçon.</span></span></button>
+        <div class="panneau equipes sur-vert">
+          <div>
+            <h2 id="equipesT">Et pour les équipes</h2>
+            <p>Arbor Business forme sur vos documents, vos règles et le savoir de terrain. Rien n’entre dans le référentiel officiel sans relecture humaine.</p>
+            <div class="btns"><a class="btn clair" href="docs/business.html">Découvrir Arbor Business</a><a class="btn ghost" href="tarifs.html">Voir les tarifs</a></div>
+          </div>
+          <figure>
+            <ol class="notifs">
+              <li class="notif"><b>Transmission proposée</b><span>Réception des livraisons du matin, en 5 étapes</span></li>
+              <li class="notif"><b>Relue par une experte</b><span>Une autre personne que l’autrice, toujours</span></li>
+              <li class="notif ok"><b>Validée</b><span>Ajoutée aux savoir-faire partagés</span></li>
+            </ol>
+            <figcaption>Exemple illustratif du circuit de relecture.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="sec" style="padding-top:0">
-      <div class="wrap">
-        <div class="sec-h c"><h2>Chaque extrait vient d’une source réelle</h2><p>Chaque extrait cité est retrouvé mot pour mot dans ta source. Sinon, Arbor le dit.</p></div>
-        <div class="proof">
-          <article class="card">
-            <p class="passage">Un levier est un solide (ordinairement une barre rigide) <mark>mobile autour d’un axe ou d’un point d’appui</mark>, permettant de multiplier une force.</p>
-            <p class="verdict"><i class="ph-fill ph-seal-check" aria-hidden="true"></i>Extrait retrouvé mot pour mot</p>
-            <p class="src-line">Exemple : le passage vient de ta source, avec son titre, son lien et sa licence.</p>
-          </article>
-          <article class="card">
-            <p class="passage">« Quelle est la date de l’examen de juin ? »</p>
-            <p class="verdict no"><i class="ph-fill ph-info" aria-hidden="true"></i>Information absente de tes sources</p>
-            <p class="src-line">Le compagnon ne répond pas de mémoire : il te propose d’ajouter une source.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec forest">
-      <div class="wrap biz">
-        <div>
-          <div class="sec-h" style="margin-bottom:24px"><h2>Arbor Business forme tes équipes sur tes règles</h2><p>Arbor Business relie vos documents, vos règles et le savoir de terrain à l’apprentissage de chaque jour. Rien n’entre dans le référentiel officiel sans relecture humaine. L’équipe entre par une adresse autorisée ou un pass de quelques minutes, sans lien d’invitation.</p></div>
-          <div class="btns"><a class="btn primary" href="docs/business.html">Découvrir Arbor Business</a><a class="btn ghost" href="tarifs.html">Voir les tarifs</a></div>
-        </div>
-        <figure style="margin:0">
-          <ol class="notifs">
-            <li class="notif"><span class="ic"><i class="ph ph-hand-heart" aria-hidden="true"></i></span><span><b>Transmission proposée</b><span>Réception des livraisons du matin, en 5 étapes</span></span><small>9:12</small></li>
-            <li class="notif"><span class="ic"><i class="ph ph-eye" aria-hidden="true"></i></span><span><b>Relue par une experte</b><span>Une autre personne que l’autrice, toujours</span></span><small>11:40</small></li>
-            <li class="notif ok"><span class="ic"><i class="ph-fill ph-seal-check" aria-hidden="true"></i></span><span><b>Validée</b><span>Ajoutée aux savoir-faire partagés</span></span><small>11:41</small></li>
-          </ol>
-          <figcaption class="fig-note">Exemple illustratif du circuit de relecture.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="sec final center" style="padding-top:24px">
+    <section class="final">
       <div class="wrap">
         <h2>Commence ton premier parcours</h2>
         <p>Choisis un sujet. Arbor s’occupe du reste.</p>
-        <div class="btns"><a class="btn lg primary" href="{{app}}inscription">Commencer gratuitement</a><a class="btn lg ghost" href="docs/demarrer.html">Lire la prise en main</a></div>
+        <div class="btns"><a class="btn lg clair" href="{{app}}inscription">Commencer gratuitement</a><a class="btn lg ghost" href="docs/demarrer.html">Lire la prise en main</a></div>
       </div>
     </section>
     <script type="module" src="home.js"></script>

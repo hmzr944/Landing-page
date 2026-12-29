@@ -1,73 +1,21 @@
-/* Arbor · site public : menu, récit (écran du téléphone selon l'étape lue), arbre dessiné au défilement,
-   sélecteur segmenté, extrait vérifié, notifications, page Télécharger.
+/* Arbor · site public : menu du téléphone, choix d'une page de documentation, page Télécharger.
    La page Télécharger lit la DERNIÈRE VERSION PUBLIÉE sur GitHub (releases du dépôt). Tant qu'aucune n'est publiée,
    elle le dit et propose Arbor Web : aucun bouton ne mène à un fichier qui n'existe pas. */
 (function () {
   document.documentElement.classList.add('js');
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const io = (els, fn, opt) => { if (!('IntersectionObserver' in window)) { els.forEach((e) => fn(e, true)); return; } const o = new IntersectionObserver((es) => es.forEach((e) => fn(e.target, e.isIntersecting, o)), opt); els.forEach((e) => o.observe(e)); };
 
   // Menu (téléphone)
   const top = $('.s-top'), menu = $('.s-menu');
-  if (menu) menu.addEventListener('click', () => { const o = top.classList.toggle('open'); menu.setAttribute('aria-expanded', String(o)); });
+  if (menu) {
+    const ouvrir = (o) => { top.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); menu.setAttribute('aria-label', o ? 'Fermer le menu' : 'Menu'); };
+    menu.addEventListener('click', () => ouvrir(!top.classList.contains('open')));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && top.classList.contains('open')) { ouvrir(false); menu.focus(); } });
+    document.addEventListener('click', (e) => { if (!top.contains(e.target)) ouvrir(false); });
+  }
   const sel = $('.docs-sel');
   if (sel) sel.addEventListener('change', () => { location.href = sel.value; });
-
-  // Récit : l'étape au centre de l'écran choisit l'image du téléphone (fondu flou)
-  const steps = $$('.story-steps li');
-  if (steps.length) {
-    const shots = $$('.story-phone .scr img');
-    const show = (i) => { steps.forEach((s, k) => s.classList.toggle('on', k === i)); shots.forEach((im, k) => im.classList.toggle('on', k === i)); };
-    show(0);
-    io(steps, (el, on) => { if (on) show(steps.indexOf(el)); }, { rootMargin: '-45% 0px -45% 0px' });
-  }
-
-  // Arbre : les branches se dessinent avec le défilement, puis les notions s'allument
-  const tree = $('.tree-art');
-  if (tree) {
-    const nodes = $$('.nd', tree);
-    let best = 0; // une fois dessiné, l'arbre le reste (pas d'effacement en remontant)
-    const paint = () => {
-      const r = tree.getBoundingClientRect(), vh = innerHeight;
-      const p = reduce ? 1 : (best = Math.max(best, Math.min(1, Math.max(0, (vh - r.top) / (vh * .55 + r.height * .5)))));
-      tree.style.setProperty('--p', p.toFixed(3));
-      nodes.forEach((n) => n.classList.toggle('lit', p >= +(n.dataset.at || 1)));
-    };
-    // Performance (docs/motion-design-system.md, § 7) : le défilement n'est écouté que lorsque l'arbre est près de
-    // l'écran, une image au plus par trame, et plus du tout une fois l'arbre entièrement dessiné.
-    let queued = false, near = !('IntersectionObserver' in window);
-    const tick = () => { queued = false; paint(); if (best >= 1) stop(); };
-    const onScroll = () => { if (near && !queued) { queued = true; requestAnimationFrame(tick); } };
-    const stop = () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (watch) watch.disconnect(); };
-    const watch = near ? null : new IntersectionObserver((es) => { near = es.some((e) => e.isIntersecting); if (near) onScroll(); }, { rootMargin: '50% 0px' });
-    if (watch) watch.observe(tree);
-    paint(); if (best < 1 && !reduce) { addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); }
-  }
-
-  // Sélecteur segmenté : pastille glissante (courbe tiroir iOS), image et texte en fondu flou
-  $$('.seg').forEach((seg) => {
-    const btns = $$('button', seg), pill = $('.pill', seg), root = seg.closest('[data-seg-root]');
-    const go = (i, focus) => {
-      const b = btns[i];
-      pill.style.width = `${b.offsetWidth}px`; pill.style.transform = `translateX(${b.offsetLeft - 3}px)`;
-      btns.forEach((x, k) => { x.setAttribute('aria-selected', String(k === i)); x.tabIndex = k === i ? 0 : -1; });
-      $$('[data-pane]', root).forEach((p) => p.setAttribute('aria-hidden', String(p.dataset.pane !== b.dataset.key)));
-      if (focus) b.focus();
-    };
-    btns.forEach((b, i) => {
-      b.addEventListener('click', () => go(i));
-      b.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go((i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length, true); } });
-    });
-    go(0); addEventListener('resize', () => go(btns.findIndex((b) => b.getAttribute('aria-selected') === 'true')));
-  });
-
-  // Extrait vérifié (surlignage) et notifications : une fois, à l'entrée dans l'écran
-  io($$('.passage'), (el, on, o) => { if (on) { el.classList.add('seen'); o && o.unobserve(el); } }, { threshold: .6 });
-  const notifs = $$('.notifs');
-  notifs.forEach((n) => n.classList.add('wait'));
-  io(notifs, (el, on, o) => { if (on) { el.classList.remove('wait'); o && o.unobserve(el); } }, { threshold: .4 });
 
   // ---------- Télécharger ----------
   const dl = $('#dl');

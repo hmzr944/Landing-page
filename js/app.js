@@ -3588,7 +3588,8 @@
     if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro ? Intro.ouvrir(depuisIntro, Intro.doitOuvrir() ? 0 : 2) : Welcome.open(welcomeDeps)), 120); // présentation déjà vue, compte pas encore choisi : on reprend à sa dernière page
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix
     else if (window.Welcome && Welcome.needsSpace() && !Welcome.active()) setTimeout(() => Welcome.space(welcomeDeps), 120);
-    else setTimeout(openOnboarding, 250);
+    // l'accueil ne s'ouvre jamais par-dessus une fenêtre que la personne vient d'ouvrir (Réglages, Compte…)
+    else setTimeout(() => { if (!document.querySelector('.modal-backdrop:not([hidden])')) openOnboarding(); }, 250);
   }
   if (Store.status.readOnly) saveAlert('blocked');
   else if (Store.status.load !== 'ok') {

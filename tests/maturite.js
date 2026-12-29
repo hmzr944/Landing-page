@@ -68,6 +68,8 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
   for (const desktop of [false, true]) {
     const { ctx, page } = await fresh({ desktop, viewport: desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 } });
     // même chemin pour les deux : Réglages → Compte → « Se connecter » (le Desktop n'ouvre pas l'accueil au lancement)
+    // au téléphone, l'accueil du premier lancement s'ouvre après un court délai : on le passe, comme une personne le ferait
+    if (!desktop) { await page.click('.onb.show .onb-skip'); await page.waitForSelector('.onb', { state: 'detached' }); }
     await page.click('#settingsBtn');
     await page.waitForSelector('#acctPwd');
     await page.click('#acctPwd');

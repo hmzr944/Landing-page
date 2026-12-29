@@ -106,7 +106,7 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     check('W16 menu téléphone : s’ouvre et mène à la documentation', await p.isVisible('.s-nav a[href="docs/index.html"]'));
     await ctx.close();
   }
-  // Design « Clairière » (docs/site-design.md) : images réelles présentes, récit, sélecteur, mouvement réduit, palette
+  // Design du site (docs/arbor-v2-art-direction.md, « Le site ») : images réelles présentes, récit, sélecteur, mouvement réduit, palette
   {
     const imgs = [...new Set(PAGES.flatMap((pg) => [...fs.readFileSync(path.join(ROOT, pg), 'utf8').matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => path.join(path.dirname(path.join(ROOT, pg)), m[1]))))];
     const missing = imgs.filter((f) => !fs.existsSync(f));
@@ -126,18 +126,15 @@ const RELEASE = { tag_name: 'v2.0.0', published_at: '2026-11-24T10:00:00Z', html
     const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const q = await rm.newPage();
     await q.goto(BASE + 'site/index.html'); await q.waitForTimeout(300);
-    const t = await q.evaluate(() => ({ box: !!document.querySelector('.v3-hero .t3'), poster: !!document.querySelector('.t3-poster'), keys: document.querySelectorAll('.t3-k').length }));
+    const t = await q.evaluate(() => ({ box: !!document.querySelector('#savoir .t3'), poster: !!document.querySelector('.t3-poster'), keys: document.querySelectorAll('.t3-k').length }));
     check('W21 arbre de savoir (3D) : boîte, image de repli sans WebGL, trois états à mettre en avant', t.box && t.poster && t.keys === 3, JSON.stringify(t));
     await rm.close();
     const css = fs.readFileSync(path.join(ROOT, 'site/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const ALLOWED = ['#F5F5F7', '#FFFFFF', '#1D1D1F', '#6E6E73', '#86868B', '#000000', '#1C1C1E', '#98989D', '#8E8E93', '#0B3B2E', '#17874D', '#4CD787', '#032614', '#0E1512', '#F3F8F6', '#9FB8AE', '#636366', '#000', '#FFF',
-      // Arbor 3, style « notion » : six teintes pastel des cartes et six pastilles du bandeau, déclarées dans site.css
-      '#FDEBDF', '#DDF3E4', '#ECE7FB', '#E1EFFB', '#FFF1B8', '#FCE4EC', '#F9C784', '#81C995', '#A8C7FA', '#F28B82', '#FDD663', '#D7AEFB',
-      // Arbor 4, Nature : palette Forêt (vert profond, os sauge, mousse, ambre)
-      '#EEF2EA', '#15251D', '#4A5A51', '#56645B', '#163A2A', '#F1F5EF', '#1F6B45', '#8FD9A8', '#1F5A3E', '#10291E', '#0E2A1D'];
+    // un vert (du profond au clair), sa teinte, le blanc, l'encre, et le brique qui dit « fragile »
+    const ALLOWED = ['#0C4631', '#15694A', '#1B7551', '#2F8460', '#3F9470', '#A9D3BC', '#DCEDE3', '#EDF6F0', '#FFFFFF', '#10231A', '#42564B', '#566A5F', '#AF3F19'];
     const hex = [...new Set([...css.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)].map((m) => m[0].toUpperCase()))];
     const extra = hex.filter((h) => !ALLOWED.includes(h));
-    check('W22 palette déclarée : Givre, Sous-bois, Canopée, et les teintes du style « notion », rien d’autre', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);
+    check('W22 palette déclarée : un vert, sa teinte claire, le blanc, l’encre et le brique, rien d’autre', !extra.length, extra.join(' ') || `${hex.length} valeurs, toutes déclarées`);
   }
 
   await browser.close(); server.close();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Arbor sur téléphone</title>
   <meta name="description" content="Arbor Mobile : sessions courtes, révisions du jour, questions au compagnon, scénarios rapides. Installable dès maintenant depuis le navigateur ; l’application iPhone est en préparation." />
-  <meta name="theme-color" content="#EDF6F0" />
+  <meta name="theme-color" content="#0C4631" />
   <meta property="og:title" content="Arbor sur téléphone" />
   <meta property="og:description" content="Arbor Mobile : sessions courtes, révisions du jour, questions au compagnon, scénarios rapides. Installable dès maintenant depuis le navigateur ; l’application iPhone est en préparation." />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
@@ -14,44 +14,42 @@
   <link rel="stylesheet" href="../assets/phosphor/regular/style.css" />
   <link rel="stylesheet" href="../assets/phosphor/fill/style.css" />
   <link rel="stylesheet" href="site.css" />
-  <link rel="stylesheet" href="site-v2.css" />
-  <link rel="stylesheet" href="site-v3.css" />
-  <link rel="stylesheet" href="site-verre.css" />
+  <!-- Avant le premier affichage : seul ce que GSAP va faire entrer est masqué (repli en CSS si le script n’arrive pas). -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entre');</script>
   <link rel="icon" href="../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="s-top">
-    <div class="wrap">
+    <div class="s-barre">
       <a class="s-brand" href="index.html" aria-label="Arbor, accueil du site"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a>
-      <nav class="s-nav" aria-label="Site"><a href="index.html">Découvrir</a><a href="telecharger.html">Télécharger</a><a href="mobile.html" aria-current="page">Mobile</a><a href="tarifs.html">Tarifs</a><a href="docs/index.html">Documentation</a></nav>
+      <nav class="s-nav" id="sNav" aria-label="Site"><span class="s-pastille" aria-hidden="true"></span><a href="index.html">Découvrir</a><a href="telecharger.html">Télécharger</a><a href="mobile.html" aria-current="page">Mobile</a><a href="tarifs.html">Tarifs</a><a href="docs/index.html">Documentation</a></nav>
       <div class="s-cta"><a class="s-login" href="../index.html#/connexion">Se connecter</a><a class="btn sm primary" href="../index.html#/">Ouvrir Arbor Web</a></div>
-      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false"><i class="ph ph-list" aria-hidden="true"></i></button>
+      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sNav"><i class="ph ph-list" aria-hidden="true"></i></button>
     </div>
   </header>
   <main id="contenu">
-    <section class="wrap m-hero v3s-m" data-beam>
-      <div class="v3-beam" aria-hidden="true"></div>
+    <section class="tete tete-duo m-hero" data-tete>
+      <div class="wrap">
       <div>
-        <h1>Cinq minutes par jour, au bon moment</h1>
-        <p class="lead">Sur téléphone, Arbor va à l’essentiel : les notions à revoir aujourd’hui, une question au compagnon, un scénario rapide. Le même style et le même compte que sur ordinateur.</p>
-        <div class="btns">
-          <span class="store" aria-label="Application iPhone : en préparation"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Application iPhone</small><b>En préparation</b></span></span>
-          <a class="btn lg primary" data-magnet href="#installer">L’installer maintenant</a>
-        </div>
+        <h1 data-titre>Cinq minutes par jour, au bon moment</h1>
+        <p class="lead" data-in>Sur téléphone, Arbor va à l’essentiel : les notions à revoir aujourd’hui, une question au compagnon, un scénario rapide. Le même style et le même compte que sur ordinateur.</p>
+        <div class="btns" data-in><a class="btn lg clair" href="#installer">L’installer maintenant</a></div>
+        <p class="note" data-in>Application iPhone sur l’App Store : en préparation.</p>
       </div>
-      <figure class="v3s-p3" style="margin:0">
+      <figure class="v3s-p3" data-objet>
         <div class="v3s-spin" tabindex="0" role="img" aria-label="Le téléphone : glisse ou utilise les flèches.">
           <div class="v3s-spin-in">
             <div class="phone v3s-front"><div class="scr"><img src="img/phone-accueil.webp" width="600" height="1298" alt="Écran Aujourd’hui d’Arbor sur téléphone : les révisions à faire, un bouton pour commencer, puis la suite." /></div></div>
             <div class="v3s-back" aria-hidden="true"><span class="v3s-cam"></span><b translate="no">Arbor</b></div>
           </div>
         </div>
-        <figcaption>Capture réelle : Arbor compilé pour iOS, lancé sur le simulateur iPhone 17 Pro. Application pas encore publiée.</figcaption>
+        <figcaption>Capture réelle d’Arbor sur téléphone. Fais tourner l’appareil.</figcaption>
       </figure>
+      </div>
     </section>
-    <section class="sec forest v3s-arc-sec" style="overflow:hidden">
+    <section class="sec v3s-arc-sec">
       <div class="wrap">
         <div class="sec-h"><h2>Pensé pour le quotidien</h2><p>Le téléphone ne remplace pas l’ordinateur pour construire un parcours : il entretient ce que tu as appris, partout.</p></div>
         <div class="v3s-arc" id="arc" tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Écrans d’Arbor sur téléphone">
@@ -70,7 +68,7 @@
     </section>
     <section class="sec" id="installer">
       <div class="wrap">
-        <div class="sec-h"><h2>L’installer sur ton téléphone.</h2><p>Arbor Web s’installe comme une application : icône sur l’écran d’accueil, plein écran, révisions même hors ligne.</p></div>
+        <div class="sec-h"><h2>L’installer sur ton téléphone</h2><p>Arbor Web s’installe comme une application : icône sur l’écran d’accueil, plein écran, révisions même hors ligne.</p></div>
         <div class="v3s-os" data-os-root>
           <div class="v3s-switch light" role="group" aria-label="Ton téléphone">
             <span class="v3s-thumb" aria-hidden="true"></span>
@@ -89,16 +87,18 @@
   </main>
   <footer class="s-foot">
     <div class="wrap">
-      <div><a class="s-brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a><p style="margin-top:12px">Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
+      <div><a class="s-brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B387"/><stop offset="1" stop-color="#0B6E6A"/></linearGradient><linearGradient id="sT" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="9"><stop offset="0" stop-color="#136247"/><stop offset=".55" stop-color="#2E9E6E"/><stop offset="1" stop-color="#8FDCA8"/></linearGradient><linearGradient id="sL" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4F7B"/><stop offset=".6" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs><path fill="url(#sA)" fill-rule="evenodd" d="M19 20 C11 20 5.5 26 5.5 33 C5.5 40.2 10.8 45 17.6 45 C21.8 45 25 43 27 40 C27.6 43 29.8 45 33 45 L35 45 L35 39.8 L34.1 39.8 C33.1 39.8 32.7 39.2 32.7 37.8 L32.7 28 C32.7 22.6 28 20 19 20 Z M19.4 26.4 C15.2 26.4 12.4 29.2 12.4 33 C12.4 36.8 14.9 39.4 18.6 39.4 C23 39.4 26 36.2 26 32.4 C26 28.6 23.5 26.4 19.4 26.4 Z"/><path fill="url(#sT)" d="M32.7 34 L32.7 22 C32.7 16.4 34.2 12.2 37.6 8.6 L39.6 10.4 C36.8 13.6 35.4 17.4 35.4 22.4 L35.4 34 Z"/><path fill="url(#sL)" d="M38.2 9.4 C39.4 3 44.6 0.6 47.6 1.4 C47.8 8.2 44 12.6 38.8 12.2 Z"/><path fill="#FFB020" d="M33.6 17.4 C31.4 12.4 26.4 11.2 23.4 12.8 C25 17.2 29.4 19.4 33.4 18.8 Z"/></svg><span translate="no">Arbor</span></a><p>Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
       <div><b>Arbor</b><a href="../index.html#/">Arbor Web</a><a href="telecharger.html">Windows et macOS</a><a href="mobile.html">Téléphone</a><a href="tarifs.html">Tarifs</a></div>
       <div><b>Documentation</b><a href="docs/demarrer.html">Premiers pas</a><a href="docs/apprendre.html">Fiches et parcours</a><a href="docs/business.html">Arbor Business</a></div>
       <div><b>Confiance</b><a href="docs/sources.html">Sources</a><a href="docs/donnees.html">Données</a><a href="docs/faq.html">Questions fréquentes</a></div>
     </div>
   </footer>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <!-- GSAP 3.15.1, servi par le site : aucun service tiers -->
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
   <script src="site.js" defer></script>
   <script src="site-v3.js" defer></script>
-  <script src="site-motion.js" defer></script>
+  <script src="site-anim.js" defer></script>
 </body>
 </html>

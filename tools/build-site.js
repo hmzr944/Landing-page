@@ -34,7 +34,7 @@ function shell({ title, desc, root, current, body }) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${title}</title>
   <meta name="description" content="${desc}" />
-  <meta name="theme-color" content="#EDF6F0" />
+  <meta name="theme-color" content="#0C4631" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${desc}" />
   <meta property="og:image" content="https://hmzr944.github.io/Landing-page/site/img/og-arbor.png" />
@@ -43,20 +43,19 @@ function shell({ title, desc, root, current, body }) {
   <link rel="stylesheet" href="${root}../assets/phosphor/regular/style.css" />
   <link rel="stylesheet" href="${root}../assets/phosphor/fill/style.css" />
   <link rel="stylesheet" href="${root}site.css" />
-  <link rel="stylesheet" href="${root}site-v2.css" />
-  <link rel="stylesheet" href="${root}site-v3.css" />
-  <link rel="stylesheet" href="${root}site-verre.css" />
+  <!-- Avant le premier affichage : seul ce que GSAP va faire entrer est masqué (repli en CSS si le script n’arrive pas). -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entre');</script>
   <link rel="icon" href="${root}../icons/icon-192.png" />
   <link rel="apple-touch-icon" href="${root}../icons/apple-touch-icon.png" />
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="s-top">
-    <div class="wrap">
+    <div class="s-barre">
       <a class="s-brand" href="${root}index.html" aria-label="Arbor, accueil du site">${LOGO}<span translate="no">Arbor</span></a>
-      <nav class="s-nav" aria-label="Site">${nav.map(([h, l, id]) => `<a href="${h}"${id === current ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+      <nav class="s-nav" id="sNav" aria-label="Site"><span class="s-pastille" aria-hidden="true"></span>${nav.map(([h, l, id]) => `<a href="${h}"${id === current ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
       <div class="s-cta"><a class="s-login" href="${app}connexion">Se connecter</a><a class="btn sm primary" href="${app}">Ouvrir Arbor Web</a></div>
-      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false"><i class="ph ph-list" aria-hidden="true"></i></button>
+      <button class="s-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sNav"><i class="ph ph-list" aria-hidden="true"></i></button>
     </div>
   </header>
   <main id="contenu">
@@ -64,17 +63,19 @@ ${body}
   </main>
   <footer class="s-foot">
     <div class="wrap">
-      <div><a class="s-brand" href="${root}index.html">${LOGO}<span translate="no">Arbor</span></a><p style="margin-top:12px">Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
+      <div><a class="s-brand" href="${root}index.html">${LOGO}<span translate="no">Arbor</span></a><p>Apprendre, comprendre, pratiquer, maîtriser. Un même compte sur le Web, l’ordinateur et le téléphone.</p></div>
       <div><b>Arbor</b><a href="${app}">Arbor Web</a><a href="${root}telecharger.html">Windows et macOS</a><a href="${root}mobile.html">Téléphone</a><a href="${root}tarifs.html">Tarifs</a></div>
       <div><b>Documentation</b><a href="${root}docs/demarrer.html">Premiers pas</a><a href="${root}docs/apprendre.html">Fiches et parcours</a><a href="${root}docs/business.html">Arbor Business</a></div>
       <div><b>Confiance</b><a href="${root}docs/sources.html">Sources</a><a href="${root}docs/donnees.html">Données</a><a href="${root}docs/faq.html">Questions fréquentes</a></div>
     </div>
   </footer>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <!-- GSAP 3.15.1, servi par le site : aucun service tiers -->
+  <script src="${root}vendor/gsap.min.js" defer></script>
+  <script src="${root}vendor/ScrollTrigger.min.js" defer></script>
+  <script src="${root}vendor/SplitText.min.js" defer></script>
   <script src="${root}site.js" defer></script>
   <script src="${root}site-v3.js" defer></script>
-  <script src="${root}site-motion.js" defer></script>
+  <script src="${root}site-anim.js" defer></script>
 </body>
 </html>
 `;
@@ -83,13 +84,12 @@ ${body}
 function docShell(id, inner) {
   const i = FLAT.findIndex(([x]) => x === id);
   const prev = FLAT[i - 1], next = FLAT[i + 1];
-  const side = DOCS.map(([g, items]) => `<p>${g}</p><div class="grp">${items.map(([x, ic, l]) => `<a href="${x}.html"${x === id ? ' aria-current="page"' : ''}><i class="ph-fill ph-${ic}" aria-hidden="true"></i>${l}</a>`).join('')}</div>`).join('');
+  const side = DOCS.map(([g, items]) => `<p>${g}</p><div class="grp">${items.map(([x, ic, l]) => `<a href="${x}.html"${x === id ? ' aria-current="page"' : ''}><i class="ph ph-${ic}" aria-hidden="true"></i>${l}</a>`).join('')}</div>`).join('');
   const select = `<label class="docs-sel-l"><span class="skip">Aller à une page</span><select class="docs-sel">${DOCS.map(([g, items]) => `<optgroup label="${g}">${items.map(([x, , l]) => `<option value="${x}.html"${x === id ? ' selected' : ''}>${l}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
   const pager = `<nav class="doc-pager" aria-label="Pages voisines">${prev ? `<a href="${prev[0]}.html"><small>Précédent</small>${prev[2]}</a>` : ''}${next ? `<a class="next" href="${next[0]}.html"><small>Suivant</small>${next[2]}</a>` : ''}</nav>`;
-  const group = (DOCS.find(([, items]) => items.some(([x]) => x === id)) || ['Documentation'])[0];
   const index = JSON.stringify(FLAT.map(([x, ic, l]) => [x, ic, l, (DOCS.find(([, it]) => it.some(([y]) => y === x)) || [''])[0]])).replace(/"/g, '&quot;');
-  return `    <div class="doc-band v3s-band" data-beam><div class="v3-beam" aria-hidden="true"></div><div class="wrap"><p class="v3-pill"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i>Documentation · ${group}</p><p class="db-t">Tout ce qu’Arbor fait, et comment.</p><p>Rien n’est annoncé ici qui n’existe pas dans l’app.</p>
-      <form class="v3s-find" role="search" data-index="${index}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><label class="v3-sr" for="docFind">Chercher une page de la documentation</label><input id="docFind" type="search" autocomplete="off" placeholder="Chercher une page…  ( / )" aria-controls="docFindList" aria-autocomplete="list" /><ul id="docFindList" role="listbox" hidden></ul></form></div></div>
+  return `    <div class="tete doc-band" data-tete><div class="wrap"><p class="db-t">Documentation</p>
+      <form class="v3s-find verre" role="search" data-index="${index}"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><label class="v3-sr" for="docFind">Chercher une page de la documentation</label><input id="docFind" type="search" autocomplete="off" placeholder="Chercher une page…  ( / )" aria-controls="docFindList" aria-autocomplete="list" /><ul id="docFindList" role="listbox" hidden></ul></form></div></div>
     <div class="wrap docs"><nav class="docs-nav" aria-label="Documentation">${side}</nav><div>${select}<article class="doc">
 ${inner}
 ${pager}</article></div></div>`;

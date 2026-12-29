@@ -196,6 +196,8 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       const avant = await f1.textContent('.a-action h1'); await f1.click('.a-action .btn'); await f1.waitForTimeout(300); const vus = [];
       for (let k = 0; k < 20 && await f1.locator('.lesson .ls-foot .btn').count(); k++) {
         vus.push(await f1.locator('.lesson .ls-step').allTextContents().then((l) => l.join('')));
+        // dernière carte : double appui sur « Terminer » (ne doit rien casser), puis la leçon se ferme toute seule
+        if (await f1.locator('.lesson .ls-card.end').count()) { await f1.evaluate(() => { const b = document.querySelector('.lesson .ls-foot .btn'); b.click(); b.click(); }); await f1.waitForSelector('.lesson', { state: 'detached' }); break; }
         const o = f1.locator('.lesson .ls-opt:enabled'); if (await o.count()) await o.first().click();
         await f1.locator('.lesson .ls-foot .btn').last().click(); await f1.waitForTimeout(120);
       }
@@ -223,7 +225,7 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       await aller('#/reviser'); check('V32 pendant une révision, la barre d’onglets s’efface ; le retour reste', !(await etat()).onglets && (await etat()).retour);
       await ctx.close();
     })(),
-  ]).catch((e) => check('déroulement', false, e.message.split('\n')[0]));
+  ]).catch((e) => check('déroulement', false, `${e.message.split('\n')[0]} ${(e.stack.match(/v2\.js:\d+/) || [''])[0]}`));
   check('V28 aucune erreur JavaScript', !erreurs.length, erreurs.slice(0, 6).join(' | '));
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} test(s) en échec` : '\nTout est bon');

@@ -1,11 +1,9 @@
 <!-- {"title": "Tarifs d’Arbor", "desc": "Arbor Learning gratuit pour commencer, Learning Plus pour aller plus loin, Arbor Business pour les équipes : prix par utilisateur actif, essai de 30 jours, offre Entreprise sur devis."} -->
-    <section class="hero v3s" data-beam>
-      <div class="v3-beam" aria-hidden="true"></div><div class="v3-horizon" aria-hidden="true"></div>
-      <div class="wrap v3s-in">
-        <p class="v3-pill"><i class="ph-fill ph-hourglass-medium" aria-hidden="true"></i>Tarifs de lancement · rien n’est facturé aujourd’hui</p>
-        <h1>Apprendre seul est gratuit</h1>
-        <p class="lead">Apprendre seul reste possible sans payer. Les équipes paient pour les personnes qui utilisent vraiment Arbor.</p>
-        <div class="v3s-switch" role="group" aria-label="Période de facturation">
+    <section class="hero tete" data-tete>
+      <div class="wrap">
+        <h1 data-titre>Apprendre seul est gratuit</h1>
+        <p class="lead" data-in>Les équipes paient pour les personnes qui utilisent vraiment Arbor. Tarifs de lancement : rien n’est facturé aujourd’hui.</p>
+        <div class="v3s-switch verre" data-in role="group" aria-label="Période de facturation">
           <span class="v3s-thumb" aria-hidden="true"></span>
           <button type="button" data-period="m" aria-pressed="true">Au mois</button>
           <button type="button" data-period="y" aria-pressed="false">À l’année <small>−30 % sur Plus</small></button>
@@ -15,7 +13,7 @@
     <section class="sec v3s-prices">
       <div class="wrap">
         <div class="price-grid">
-          <article class="card price v3s-spot">
+          <article class="card price">
             <h2>Learning</h2>
             <p class="price-tag"><b>0 €</b><span>pour toujours</span></p>
             <p class="price-for">Pour apprendre seul, à son rythme.</p>
@@ -28,7 +26,7 @@
             </ul>
             <a class="btn ghost" href="{{app}}inscription">Commencer</a>
           </article>
-          <article class="card price v3s-spot">
+          <article class="card price">
             <h2>Learning Plus</h2>
             <p class="price-tag" data-m="&lt;b&gt;6,99 €&lt;/b&gt;&lt;span&gt;par mois&lt;/span&gt;" data-y="&lt;b&gt;59 €&lt;/b&gt;&lt;span&gt;par an, soit 4,92 € par mois&lt;/span&gt;"><b>6,99 €</b><span>par mois</span></p>
             <p class="price-for">Pour celles et ceux qui apprennent beaucoup.</p>
@@ -38,8 +36,7 @@
             </ul>
             <a class="btn ghost" href="{{app}}abonnement/plus-mois" data-href-m="{{app}}abonnement/plus-mois" data-href-y="{{app}}abonnement/plus-annee">Passer à Plus</a>
           </article>
-          <article class="card price featured-price v3s-spot">
-            <p class="v3s-badge">Pour les équipes</p>
+          <article class="card price featured-price">
             <h2>Business Équipe</h2>
             <p class="price-tag" data-m="&lt;b&gt;7 €&lt;/b&gt;&lt;span&gt;par utilisateur actif et par mois, facturé à l’année&lt;/span&gt;" data-y="&lt;b&gt;84 €&lt;/b&gt;&lt;span&gt;par utilisateur actif et par an&lt;/span&gt;"><b>7 €</b><span>par utilisateur actif et par mois, facturé à l’année</span></p>
             <p class="price-for">Pour les équipes de 10 à 200 personnes.</p>
@@ -52,7 +49,7 @@
             </ul>
             <a class="btn primary" href="{{app}}org/nouvelle">Essayer la démonstration</a>
           </article>
-          <article class="card price v3s-spot">
+          <article class="card price">
             <h2>Business Entreprise</h2>
             <p class="price-tag"><b>Sur devis</b><span>selon vos besoins</span></p>
             <p class="price-for">Au-delà de 200 personnes, ou besoins particuliers.</p>
@@ -67,8 +64,8 @@
         </div>
       </div>
     </section>
-    <section class="sec forest v3s-calc" id="equipe">
-      <div class="wrap v3s-calc-in">
+    <section class="sec v3s-calc" id="equipe">
+      <div class="wrap"><div class="panneau sur-vert v3s-calc-in">
         <div class="v3s-calc-copy">
           <h2>Combien pour votre équipe ?</h2>
           <p>Seules les personnes qui ouvrent l’espace dans le mois comptent. Les renforts et saisonniers ne coûtent que les mois où ils apprennent.</p>
@@ -79,11 +76,11 @@
           <p class="v3s-small">Calcul direct : 7 € × personnes actives. Essai de 30 jours, puis 10 utilisateurs minimum. Au-delà de 200 : offre Entreprise, sur devis.</p>
         </div>
         <div class="v3s-crowd" id="calcCrowd" aria-hidden="true"></div>
-      </div>
+      </div></div>
     </section>
     <section class="sec">
       <div class="wrap">
-        <div class="callout" data-rise><i class="ph ph-info" aria-hidden="true"></i><p><b>Utilisateur actif</b> : une personne qui a ouvert l’espace de l’organisation au moins une fois dans le mois. Les renforts et saisonniers ne coûtent que les mois où ils apprennent. Business Équipe s’essaie 30 jours, minimum 10 utilisateurs ensuite.</p></div>
-        <div class="callout wip" data-rise style="margin-top:12px;--i:1"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p><b>Tarifs de lancement.</b> Le paiement en ligne n’est pas encore ouvert : rien ne vous est facturé aujourd’hui. Les prix sont hors taxes pour Business.</p></div>
+        <div class="callout"><i class="ph ph-info" aria-hidden="true"></i><p><b>Utilisateur actif</b> : une personne qui a ouvert l’espace de l’organisation au moins une fois dans le mois. Les renforts et saisonniers ne coûtent que les mois où ils apprennent. Business Équipe s’essaie 30 jours, minimum 10 utilisateurs ensuite.</p></div>
+        <div class="callout wip" style="margin-top:12px"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><p><b>Tarifs de lancement.</b> Le paiement en ligne n’est pas encore ouvert : rien ne vous est facturé aujourd’hui. Les prix sont hors taxes pour Business.</p></div>
       </div>
     </section>

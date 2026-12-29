@@ -118,10 +118,10 @@ export function mountTree(THREE, opts) {
   const leafGeo = keep(new THREE.ExtrudeGeometry(leafShape, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.3, bevelSegments: 4, curveSegments: 24 }));
   leafGeo.translate(-38.5, -11.2, -0.3);   // pivot at the leaf's base, like the logo
   { const p = leafGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.018 * (x * x + y * y)); } leafGeo.computeVertexNormals(); }
-  const COLORS = { m: '#3FB873', f: '#F2B93B', d: '#CFE3C4' };
+  const COLORS = { m: '#3FB873', f: '#F2B93B', d: '#CFE3C4', ...(opts.colors || {}) };
   const mats = { m: keep(new THREE.MeshStandardMaterial({ color: COLORS.m, roughness: 0.62 })), f: keep(new THREE.MeshStandardMaterial({ color: COLORS.f, roughness: 0.6 })), d: keep(new THREE.MeshStandardMaterial({ color: COLORS.d, roughness: 0.7 })) };
   const base = { m: new THREE.Color(COLORS.m), f: new THREE.Color(COLORS.f), d: new THREE.Color(COLORS.d) };
-  const dim = new THREE.Color('#1D3A2C');
+  const dim = new THREE.Color(opts.dim || '#1D3A2C');
   const leaves = [];
   const up = new THREE.Vector3(0, 1, 0), tmpQ = new THREE.Quaternion();
   // spread a chapter's notions over its branch and twigs, alternating sides, from mid-branch to the tips
@@ -143,7 +143,7 @@ export function mountTree(THREE, opts) {
     const dir = side.multiplyScalar(0.75).add(T.clone().multiplyScalar(0.35)).add(new THREE.Vector3(0, 0.5, sl.z)).normalize();
     tmpQ.setFromUnitVectors(new THREE.Vector3(1, -0.95, 0).normalize(), dir);
     const leaf = new THREE.Mesh(leafGeo, mats[n.s]); leaf.castShadow = true; leaf.receiveShadow = true;
-    const sc = (n.s === 'd' ? 0.04 : 0.064) * (0.88 + rnd(sl.u * 31 + sl.z) * 0.24);
+    const sc = (n.s === 'd' ? 0.04 : 0.064) * (opts.feuille || 1) * (0.88 + rnd(sl.u * 31 + sl.z) * 0.24);
     leaf.scale.set(sc * (n.s === 'd' ? 0.55 : 1), -sc, sc);
     const spin = new THREE.Group(); spin.quaternion.copy(tmpQ); spin.rotateOnAxis(new THREE.Vector3(1, -0.95, 0).normalize(), sl.roll);
     spin.add(leaf); holder.add(spin); world.add(holder);

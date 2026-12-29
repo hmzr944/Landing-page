@@ -1,43 +1,9 @@
-/* Arbor · accueil du site (v3) : l'arbre du hero pousse une fois puis se manipule, la graine suit le défilement,
-   une carte se retourne et se glisse, le bento et les états répondent au pointeur et au clic.
-   Sans dépendance : défilement lu à chaque image demandée (requestAnimationFrame), Three.js chargé seulement à
-   l'approche de la section, après un test WebGL. Sans WebGL : dessin fixe. Mouvement réduit : tout est déjà grand. */
+/* Arbor · accueil du site : l'invite ouvre l'app sur le sujet, l'arbre 3D grandit avec la scène « #savoir » puis se
+   manipule, une carte se retourne et se glisse. Le mouvement lié au défilement est dans site-anim.js (GSAP).
+   Three.js n'est chargé qu'à l'approche de la scène, après un test WebGL. Sans WebGL : image fixe. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ease = (t) => 1 - Math.pow(1 - t, 3);
 
-/* 2. La graine */
-(function seedSection() {
-  const sec = document.getElementById('graine'); if (!sec) return;
-  const box = sec.querySelector('.h2-gl'), steps = [...sec.querySelectorAll('.h2-step')], segs = [...sec.querySelectorAll('.h2-prog i')];
-  const caps = sec.querySelector('.h2-caps');
-  let seed = null, cur = 0, queued = false;
-  const progress = () => { const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight; return span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0; };
-  const show = (p) => {
-    const i = p < 0.4 ? 0 : p < 0.7 ? 1 : 2;
-    if (i !== cur) { cur = i; steps.forEach((s, j) => s.classList.toggle('on', j === i)); }
-    segs.forEach((g, j) => { const a = [0, 0.4, 0.7][j], b = [0.4, 0.7, 1][j]; g.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - a) / (b - a)))})`; });
-    caps.classList.toggle('on', p >= 0.55);
-  };
-  const apply = () => { queued = false; const p = progress(); show(p); if (seed) seed.setK(reduce ? 1 : p); };
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  apply();
-  const start = async () => {
-    const probe = document.createElement('canvas');
-    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
-    let THREE, mod;
-    try { [THREE, mod] = await Promise.all([import('../js/vendor/three.module.min.js'), import('../js/seed3d.js')]); } catch (e) { return; }
-    try { seed = mod.mountSeed(THREE, { container: box }); } catch (e) { seed = null; return; }
-    box.prepend(seed.canvas); box.classList.add('gl'); apply();
-    new ResizeObserver(() => { if (seed) { seed.resize(); seed.setK(reduce ? 1 : progress()); } }).observe(box);
-  };
-  let started = false;
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; start(); } }, { rootMargin: '600px 0px' }).observe(sec);
-})();
-
-/* 3. Ton arbre de savoir (exemple illustratif, dit sur la page) : la croissance suit le défilement, le pointeur fait
-   tourner l'arbre et nomme la notion survolée, les pastilles mettent un état en avant. Rendu à la demande seulement. */
+/* Exemple illustratif, dit sur la page. */
 const TREE_DATA = {
   chapters: [
     { id: 'cellule', name: 'La cellule', r0: 0.17, r1: 0.05, t0: 0.2, t1: 0.55,
@@ -57,10 +23,8 @@ const TREE_DATA = {
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const webgl = () => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); };
 
-/* 1. Hero v3 : la lumière suit le pointeur (Grok), l'invite ouvre l'app sur ce sujet (Zaro), boutons aimantés */
-(function heroV3() {
-  const hero = document.querySelector('.v3-hero'); if (!hero) return;
-  // la lumière et les boutons aimantés sont partagés par toutes les pages : site/site-v3.js
+/* 1. L'invite ouvre l'app sur ce sujet */
+(function invite() {
   const form = document.getElementById('v3Ask'), input = document.getElementById('v3Q');
   if (!form) return;
   const go = (v) => { const base = form.dataset.app || '../index.html#/'; location.href = v ? `${base}explorer/${encodeURIComponent(v)}` : base; };
@@ -77,20 +41,23 @@ const webgl = () => { const c = document.createElement('canvas'); return !!(c.ge
   }));
 })();
 
-/* 2. Ton arbre de savoir dans le hero (exemple illustratif) : il pousse une fois, puis on le fait tourner à la main
-   (Spline), avec un élan qui s'amortit ; survol = nom et état de la notion ; pastilles = un état mis en avant. */
-(function heroTree() {
+/* 2. L'arbre de savoir : sa croissance suit la scène (évènement « arbre » envoyé par site-anim.js), on le tourne à la
+   main avec un élan qui s'amortit, survol = nom de la notion, pastille = un état mis en avant et expliqué. */
+(function arbre() {
   const box = document.querySelector('.v3-tree'); if (!box) return;
   const sec = box.closest('section'), tip = box.querySelector('.t3-tip'), keys = [...sec.querySelectorAll('.t3-k')];
   const STATE = { m: 'maîtrisée', f: 'fragile, elle revient bientôt', d: 'à découvrir' };
-  let tree = null, sel = null, queued = false, turn = 0, vel = 0, drag = null, coasting = false;
+  const dit = sec.querySelector('.t3-dit'), repos = dit.textContent;
+  let tree = null, sel = null, auto = null, pousse = 1, queued = false, turn = 0, vel = 0, drag = null, coasting = false;
   const draw = () => { queued = false; if (tree) { tree.setTurn(turn); tree.render(0); } };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-  const setHi = (s) => { if (tree) { tree.highlight(s); ask(); } };
+  const setHi = (s0) => { const s = s0 || auto; if (tree) { tree.highlight(s); ask(); } };
   keys.forEach((k) => {
-    k.addEventListener('click', () => { sel = sel === k.dataset.s ? null : k.dataset.s; keys.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.s === sel))); setHi(sel); });
+    k.addEventListener('click', () => { sel = sel === k.dataset.s ? null : k.dataset.s; keys.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.s === sel))); dit.textContent = sel ? k.dataset.dit : repos; setHi(sel); });
     if (fine) { k.addEventListener('pointerenter', () => setHi(k.dataset.s)); k.addEventListener('pointerleave', () => setHi(sel)); }
   });
+  // la scène dit où en est la pousse (0 à 1) et quel état montrer ; le choix fait à la main garde la priorité
+  addEventListener('arbre', (e) => { pousse = e.detail.pousse; auto = e.detail.etat || null; box.dataset.grown = pousse.toFixed(2); if (tree) { tree.setGrowth(pousse); setHi(sel); ask(); } });
   const local = (e) => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const showTip = (x, y) => {
     const h = tree.pick(x, y);
@@ -120,18 +87,15 @@ const webgl = () => { const c = document.createElement('canvas'); return !!(c.ge
     if (!webgl()) return;
     let THREE, mod;
     try { [THREE, mod] = await Promise.all([import('../js/vendor/three.module.min.js'), import('../js/tree3d.js')]); } catch (e) { return; }
-    try { tree = mod.mountTree(THREE, { container: box, data: TREE_DATA, still: true }); } catch (e) { tree = null; return; }
+    try { tree = mod.mountTree(THREE, { container: box, data: TREE_DATA, still: true, preserve: !!window.gardeImage, colors: { m: '#34A874', f: '#D8623A', d: '#B9E0CB' }, feuille: 1.55, dim: '#D5E5DB' }); } catch (e) { tree = null; return; }
     box.prepend(tree.canvas); box.classList.add('gl'); box.tabIndex = 0; box.setAttribute('aria-roledescription', 'objet 3D à faire tourner avec les flèches');
-    tree.highlight(sel);
+    if (window.arbreScene) { pousse = window.arbreScene.pousse; auto = window.arbreScene.etat || null; }
+    tree.setGrowth(pousse); box.dataset.grown = pousse.toFixed(2); setHi(sel);
     new ResizeObserver(() => { if (tree) { tree.resize(); ask(); } }).observe(box);
-    if (reduce) { tree.setGrowth(1); box.dataset.grown = '1'; ask(); return; }
-    const t0 = performance.now(), D = 2200; // Éclore : l'arbre pousse une fois, en tournant d'un quart
-    const grow = (t) => { const p = Math.min(1, (t - t0) / D), k = 1 - Math.pow(1 - p, 3); tree.setGrowth(0.04 + 0.96 * k); if (!drag) turn = -0.9 + 0.9 * k; tree.setTurn(turn); tree.render(0);
-      if (p < 1) requestAnimationFrame(grow); else box.dataset.grown = '1'; };
-    requestAnimationFrame(grow);
+    ask();
   };
-  const go = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200));
-  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  if (!('IntersectionObserver' in window)) { start(); return; }
+  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '900px 0px' }).observe(sec);
 })();
 
 /* 3. Essai : retourner la carte puis la glisser (Quizlet, CapWords). Ressort à l'arrêt, sortie du côté choisi. */
@@ -172,19 +136,3 @@ const webgl = () => { const c = document.createElement('canvas'); return !!(c.ge
   root.querySelector('.v3-again').addEventListener('click', () => { i = 0; score = [0, 0]; done.hidden = true; acts.hidden = false; lay(); top().focus(); });
   lay();
 })();
-
-/* 4. Bento de verre (Phantom) : la carte s'incline et ses objets flottent en profondeur, selon le pointeur */
-(function bento() {
-  if (!fine || reduce) return;
-  document.querySelectorAll('.v3-tile').forEach((t) => {
-    const fl = [...t.querySelectorAll('.fl')];
-    t.addEventListener('pointerenter', () => t.classList.add('live'));
-    t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      t.style.setProperty('--ry', `${x * 6}deg`); t.style.setProperty('--rx', `${-y * 6}deg`);
-      fl.forEach((f) => { const d = Number(f.dataset.d || 20); f.style.setProperty('--tx', `${x * d}px`); f.style.setProperty('--ty', `${y * d}px`); }); });
-    t.addEventListener('pointerleave', () => { t.classList.remove('live'); ['--rx', '--ry'].forEach((v) => t.style.removeProperty(v)); fl.forEach((f) => { f.style.removeProperty('--tx'); f.style.removeProperty('--ty'); }); });
-  });
-})();
-
-/* 5. États : des cartes qui se retournent (sweetgreen, Framer) */
-document.querySelectorAll('.v3-fc').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));

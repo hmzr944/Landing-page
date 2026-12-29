@@ -29,7 +29,7 @@ trop de couleurs, et des motifs en fond qui n'apportaient rien. Celle-ci suit sa
 
 ## Jetons
 
-Source : `styles-arbor.css` (application) et `site/site-verre.css` (site).
+Source : `styles-arbor.css` (application) et `site/site.css` (site, une seule feuille).
 
 | Jeton | Valeur | Rôle |
 |---|---|---|
@@ -97,6 +97,26 @@ retire les déplacements.
 
 Règles propres au téléphone : 44 px au moins pour toute action, textes d'onglet à 12 px, contenu qui passe sous la barre avec un flou progressif,
 aucune information donnée par la seule couleur.
+
+## Le site (29 décembre 2026)
+
+Demande : tout changer, simple et moderne, verre pour les boutons et la barre, dégradé, animations GSAP.
+
+- **Un seul dégradé**, du vert profond à la page. Il porte l'ouverture, la fin et le panneau d'équipe. Le reste est uni, sans motif.
+- **Le verre** sert à ce qui flotte ou se touche : la barre, les boutons, l'invite, le menu. Le contenu reste à plat.
+- **Une idée par écran** : l'accueil passe de douze sections à huit. Les extraits, les mesures et la méthode sont réunis ; les trois cartes de définition sont devenues la légende de l'arbre.
+- **Couleurs** : un vert et sa teinte claire ; le brique dit seulement « fragile ». L'arbre 3D suit la même règle.
+
+| Mouvement (GSAP) | Ce qu'il montre |
+|---|---|
+| Ouverture | L'ordre de lecture, une fois ; l'invite est là tout de suite |
+| Écran de l'accueil | Il se redresse quand on descend vers lui |
+| Scène de l'arbre | Quatre étapes ; l'arbre pousse avec le défilement, puis les notions fragiles restent seules en couleur |
+| Surlignage | Les mots retrouvés dans la source |
+| Équipes | Proposée, relue, validée, dans cet ordre |
+| Barre et boutons | La pastille et le reflet suivent le pointeur |
+
+GSAP 3.15.1 est servi par le site (`site/vendor/`), sans service tiers. Mouvement réduit ou script absent : tout est visible, les quatre étapes sont affichées l'une sous l'autre.
 
 ## Lire l'arbre
 
