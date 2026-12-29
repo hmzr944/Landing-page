@@ -130,20 +130,7 @@ window.addEventListener('DOMContentLoaded', () => {
       g.from(parts, { y: 22, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity,visibility' });
     }
     if (ST) {
-      // titres de section : les mots montent dans leur masque
-      const decouper = (h) => { if (h.dataset.split || h.querySelector('*')) return; h.dataset.split = '1'; h.innerHTML = h.textContent.trim().split(/\s+/).map((m) => `<span class="w"><span>${m}</span></span>`).join(' '); };
-      g.utils.toArray('.sec h2, .h2-know h2, .h2-temps h2, .h2-mesure h2, .v3-try h2, .v3-bento h2').forEach((h) => {
-        decouper(h);
-        const p = h.parentElement && h.parentElement.querySelector(':scope > p');
-        const t = g.timeline({ scrollTrigger: { trigger: h, start: 'top 86%', once: true } });
-        t.from(h.querySelectorAll('.w > span'), { yPercent: 110, duration: 0.7, stagger: 0.045, ease: 'power4.out' });
-        if (p) t.from(p, { y: 14, autoAlpha: 0, duration: 0.55, ease: 'power3.out' }, '-=0.45');
-      });
-      // blocs : par lots, une fois
-      const blocs = g.utils.toArray('[data-reveal], .sec .card, .tint, .dl .card, .docs-nav .grp, .doc > *:not(h1), .h2-calls li, .h2-stages li, .h2-mesure-in > div, .facts-row p, .shelf figure, .legend li, .v3-flips > *, .v3-deck');
-      blocs.forEach((b) => b.setAttribute('data-push', ''));
-      root.classList.add('push-ready');
-      ST.batch('[data-push]', { start: 'top 92%', once: true, onEnter: (els) => g.to(els, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true }) });
+      // Le contenu est lisible sans attendre le défilement : aucun titre ni bloc n'est caché puis révélé.
       // barre de lecture
       const bar = document.createElement('div'); bar.className = 's-progress'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
       g.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });

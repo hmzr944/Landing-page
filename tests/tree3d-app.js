@@ -57,8 +57,10 @@ function state(theme) {
     const shot = (await page.locator('.kt-3d').screenshot()).toString('base64');
     const px = await page.evaluate(async (b64) => { const im = new Image(); im.src = `data:image/png;base64,${b64}`; await im.decode(); const o = document.createElement('canvas'); o.width = 96; o.height = 96; const x = o.getContext('2d'); x.drawImage(im, 0, 0, 96, 96); const d = x.getImageData(0, 0, 96, 96).data; const r0 = d[0], g0 = d[1], b0 = d[2]; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 60) n++; return n; }, shot);
     check(`${label} l'arbre est dessiné`, px > 60, `${px} pixels`);
+    await page.locator('.kt-3d').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); // l'en-tête forêt du site pousse la scène sous le pli
     const bx = await page.locator('.kt-3d').boundingBox(); let tip = null;
-    for (let i = 0; i < 400 && !tip; i++) { await page.mouse.move(bx.x + bx.width * ((i % 20) / 20), bx.y + bx.height * (0.1 + Math.floor(i / 20) / 25)); if (await page.locator('.kt-3d .t3-tip.on').count()) tip = await page.locator('.kt-3d .t3-tip').textContent(); }
+    // balayage plus fin au centre : la scène occupe toute la largeur du contenu (≈ 1230 px), l'arbre reste au milieu
+    for (let i = 0; i < 720 && !tip; i++) { await page.mouse.move(bx.x + bx.width * (0.2 + 0.6 * (i % 36) / 36), bx.y + bx.height * (0.1 + Math.floor(i / 36) / 25)); if (await page.locator('.kt-3d .t3-tip.on').count()) tip = await page.locator('.kt-3d .t3-tip').textContent(); }
     if (w > 900) check(`${label} survoler une feuille nomme une vraie notion et son état mesuré`, !!tip && /(Osmose|Mitose)/.test(tip) && /(fragile|maîtrisée|en cours)/.test(tip), tip || 'aucune feuille trouvée');
     const ttip = await page.evaluate(() => { const b = document.querySelector('.kt-3d').getBoundingClientRect(), t = document.querySelector('.kt-3d .t3-tip').getBoundingClientRect(); return t.width === 0 || (t.right <= b.right + 1 && t.left >= b.left - 13); });
     check(`${label} l'infobulle reste dans le cadre`, ttip);

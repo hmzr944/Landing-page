@@ -94,6 +94,9 @@ Ces valeurs sont des choix commerciaux à faire par la propriétaire ou le propr
 4. **Gérer mon abonnement** : changer de formule, voir la facture, résilier.
 5. Paiement refusé : carte `4000 0000 0000 0341`.
 6. Dans Stripe → Webhooks → le point de terminaison, chaque événement doit être en **200**.
+7. Double abonnement : ouvrir « Passer à Plus » dans deux onglets. La première page de paiement doit afficher « session expirée » ; seule la dernière est payable. Après un paiement, un nouvel essai d'achat répond « déjà abonné », même si le webhook n'est pas encore arrivé.
+
+**Garde-fou anti-doublon (9 décembre 2026).** Avant de créer une session Checkout, la fonction `billing` interroge Stripe (`GET /v1/subscriptions?customer=…&status=all`) : tout abonnement ouvert chez Stripe (essai, actif, impayé, incomplet, en pause) est d'abord synchronisé dans la base, puis l'achat est refusé (409 `deja_abonne`). Les sessions Checkout encore ouvertes du même client sont expirées (`POST /v1/checkout/sessions/{id}/expire`) : une seule page de paiement peut aboutir. Reste théorique : deux paiements validés dans la même fraction de seconde avant l'expiration ; dans ce cas, rembourser le second depuis le tableau de bord Stripe (aucune annulation automatique n'est faite par le code).
 
 ## 9. Passer en production (mode Live), seulement après validation
 

@@ -2,6 +2,7 @@
    une réussite, modale qui éclôt ou panneau qui monte, pastille qui s'étire, titres mot à mot),
    et tout s'arrête avec « réduire les animations » ou le mode calme. Les cartes ne restent jamais invisibles.
    Lancer depuis la racine du dépôt :  node tests/motion.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -77,6 +78,7 @@ const state = (calm) => JSON.stringify({ subjects: ['Biologie', 'Réseaux', 'His
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'no-preference' });
     await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
+    await ctx.route('**/js/intro.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // écrans de compte testés seuls : la présentation y mène depuis sa dernière page (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('https://nnqtgwgwalbbhqzceged.supabase.co/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));

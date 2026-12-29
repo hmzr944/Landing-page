@@ -207,6 +207,15 @@ export function mountTree(THREE, opts) {
     nd.set(x / W() * 2 - 1, -(y / H()) * 2 + 1); ray.setFromCamera(nd, cam);
     const hit = ray.intersectObjects(leaves.filter((h) => h.visible).map((h) => h.userData.leaf), false)[0];
     hover = hit ? hit.object.userData.holder : null;
+    if (!hover) { // feuilles fines : la plus proche à l'écran, dans un rayon de 22 px (cible confortable au pointeur)
+      let best = 22 * 22;
+      for (const h of leaves) {
+        if (!h.visible) continue;
+        const v = h.getWorldPosition(new THREE.Vector3()).project(cam);
+        const dx = (v.x + 1) / 2 * W() - x, dy = (1 - v.y) / 2 * H() - y, d = dx * dx + dy * dy;
+        if (d < best) { best = d; hover = h; }
+      }
+    }
     if (!hover) return null;
     const v = hover.getWorldPosition(new THREE.Vector3()).project(cam);
     return { n: hover.userData.n, x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * H() };

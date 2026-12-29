@@ -155,15 +155,19 @@
     }
     const navOf = view.name === 'space' ? { explorer: 'courses', studio: 'courses', pratiquer: 'home', connaissance: 'progress', compagnon: 'home' }[view.sp]
       : { home: 'home', study: 'home', courses: 'courses', subject: 'courses', learn: 'courses', progress: 'progress', trophies: 'progress' }[view.name];
-    if (window.Spaces) Spaces.paintNav(view.name === 'space' ? view.sp : { home: 'home', study: 'pratiquer', courses: 'courses', subject: 'courses', learn: 'pratiquer', progress: 'progress', trophies: 'progress', method: 'home' }[view.name]);
+    if (window.V2 && V2.on()) V2.cote(view.name === 'space' ? view.sp : ({ home: 'home', study: 'home', method: 'home', courses: 'courses', subject: 'courses', learn: 'courses', progress: 'progress', trophies: 'progress', mesure: 'progress' })[view.name], view.name === 'subject' ? view.id : view.sid);
+    else if (window.Spaces) Spaces.paintNav(view.name === 'space' ? view.sp : { home: 'home', study: 'pratiquer', courses: 'courses', subject: 'courses', learn: 'pratiquer', progress: 'progress', trophies: 'progress', method: 'home' }[view.name]);
     // Espace professionnel : les menus de l'espace personnel (cours, niveau, import) disparaissent, rien ne s'y mélange
     const inOrg = view.name === 'org' || view.name === 'join';
     document.documentElement.classList.toggle('in-org', inOrg);
+    document.documentElement.classList.toggle('ecran-lecon', V2.on() && view.name === 'learn');
+    if (V2.on() && ['learn', 'study'].includes(view.name)) { const tp = $('#trophyPop'); if (tp) tp.classList.remove('show'); }
+    document.documentElement.dataset.ecran = view.name; // V2 : Pousse ne flotte que dans la notion, la leçon et la révision
     if (!inOrg && window.Org && Org.space() !== 'personal') Org.setSpace('personal');
     paintSpace();
     $$('[data-nav]').forEach((a) => { if (a.dataset.nav === navOf) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     // la pastille de l'onglet actif glisse vers sa nouvelle place
-    $$('.topnav, .bottom-nav').forEach((n) => n.style.setProperty('--ni', ['home', 'courses', 'progress'].indexOf(navOf)));
+    $$('.topnav, .bottom-nav').forEach((n) => { const i = ['home', 'courses', 'progress'].indexOf(navOf); n.style.setProperty('--ni', i); n.style.setProperty('--nv', i < 0 ? 0 : 1); });
     render(prev);
   }
   const link = (sid, nid, mode = 'fiche') => `#/s/${sid}/${nid}/${mode}`;
@@ -222,7 +226,7 @@
       else if (view.name === 'trophies') renderTrophies();
       else if (view.name === 'courses') renderCourses();
       else if (view.name === 'mesure') MesureUI.render(app, { esc, ic, saved: () => { touch(); save(); }, notions: () => state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n)), journal: (o) => { try { Obs.add({ ...o, at: Date.now() }); } catch (e) { /* journal indisponible */ } } });
-      else if (view.name === 'progress') { renderProgress(); { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces) { const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
+      else if (view.name === 'progress') { renderProgress(); if (!V2.on()) { const nd = window.Mesure ? Mesure.dues(state.subjects.flatMap((s) => Mastery.notions(s).map((x) => x.n))).length : 0; const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<a class="mesure-link card" href="#/mesure">${ic('brain', true)}<span><b>Ce que tu as retenu</b><small>${nd ? `${nd} vérification${nd > 1 ? 's' : ''} de mémoire à faire, une minute chacune` : 'Ta rétention à 7 et 30 jours, mesurée sans aide'}</small></span>${ic('arrow-right')}</a>`); } if (window.Spaces && !V2.on()) { const sec = app.querySelector('section, .home'); const ph = sec && sec.querySelector(':scope > .page-head'); if (sec) (ph || sec).insertAdjacentHTML(ph ? 'afterend' : 'afterbegin', `<div class="dbento sp-mem">${Spaces.memoryBlock(state)}</div>`); } }
       else if (view.name === 'learn') Learn.render(app, view, learnDeps());
       else if (view.name === 'share') Partage.render(app, view.code, shareDeps());
       else if (view.name === 'billing') Billing.render(app, view, { esc, ic, get welcomeDeps() { return welcomeDeps; } }); // lu au clic : welcomeDeps est déclaré plus bas
@@ -255,6 +259,7 @@
       });
       popId = null;
     }
+    if (V2.on() && view.name !== 'org' && view.name !== 'join') V2.barre(view);
     countUp();
   }
 
@@ -332,10 +337,80 @@
   /* AUJOURD'HUI : ce qu'il faut faire maintenant, en un bouton */
   function renderHome() {
     document.documentElement.style.removeProperty('--accent');
-    if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!state.subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
     const f = homeFocus();
-    app.innerHTML = `<section class="home" data-focus="${f.kind}">${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
-    canopee(app.querySelector('.b-hero'));
+    if (V2.on()) { V2.jour(app, f); return; }
+    app.innerHTML = `<section class="home" data-focus="${f.kind}">${webBand()}${todayPanel(f)}${window.Charts ? Charts.home(state) : ''}${missionsPanel(f)}${doorsPanel(f.kind === 'explore')}</section>`;
+    wireWebBand();
+  }
+
+  /* Arbor Web (navigateur, grand écran) : l'accueil reprend le bandeau forêt du site.
+     À gauche, la promesse d'Arbor et la même question que sur le site ; à droite, l'arbre de l'utilisateur,
+     dessiné à partir de ses vraies notions (une feuille par notion, couleur = état mesuré). Rien d'inventé.
+     Masqué sur téléphone, tablette et dans l'application installée (styles-web.css). */
+  const WEB_STATE = { mastered: 'ok', exercised: 'ok', memorized: 'ok', applied: 'ok', fragile: 'frag', due: 'frag' };
+  function arbreSvg() {
+    const subs = state.subjects.slice(0, 6);
+    const per = subs.map((s) => (window.Mastery ? Mastery.notions(s) : []).slice(0, 12));
+    const tally = { ok: 0, frag: 0, new: 0 };
+    let leafI = 0;
+    const branches = subs.map((s, i) => {
+      const side = i % 2 ? 1 : -1, t = subs.length === 1 ? 0.55 : 0.28 + (i / (subs.length - 1)) * 0.6;
+      const y0 = 300 - t * 200, x0 = 200, x1 = 200 + side * (78 + (i % 3) * 14), y1 = y0 - 46 - (i % 2) * 8;
+      const cx = 200 + side * 34, cy = y0 - 6;
+      const leaves = per[i].map((x, k, arr) => {
+        const u = (k + 1) / (arr.length + 1), m = 1 - u;
+        const px = m * m * x0 + 2 * m * u * cx + u * u * x1, py = m * m * y0 + 2 * m * u * cy + u * u * y1;
+        // une feuille de chaque côté de la branche, attachée par sa base (le point de la courbe)
+        const up = k % 2 ? -1 : 1, cls = WEB_STATE[x.state] || 'new';
+        const ang = side > 0 ? (up > 0 ? -38 : 38) : (up > 0 ? -142 : 142);
+        tally[cls]++;
+        return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${ang})"><path class="wl wl-${cls}" style="--k:${leafI++}" d="M0 0 C5 -8 18 -8 26 0 C18 8 5 8 0 0 Z"/></g>`;
+      }).join('');
+      return `<path class="wb" d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" stroke-width="${Math.max(3, 7 - i)}"/>${leaves}`;
+    }).join('');
+    const total = tally.ok + tally.frag + tally.new;
+    const label = `Ton arbre : ${total} notion${total > 1 ? 's' : ''}, dont ${tally.ok} maîtrisée${tally.ok > 1 ? 's' : ''}, ${tally.frag} fragile${tally.frag > 1 ? 's' : ''} et ${tally.new} à découvrir.`;
+    // L'arbre grandit avec l'apprentissage : jeune pousse avec peu de notions, arbre complet vers 40 notions
+    const g = Math.min(1, 0.5 + total / 40).toFixed(3);
+    return { tally, svg: `<svg class="w-tree" viewBox="0 0 400 360" role="img" aria-label="${label}">
+      <ellipse class="w-slice" cx="200" cy="322" rx="150" ry="30"/>${[118, 86, 56, 28].map((r) => `<ellipse class="w-ring" cx="200" cy="320" rx="${r}" ry="${(r * 0.2).toFixed(1)}"/>`).join('')}
+      <g transform="translate(200 320) scale(${g}) translate(-200 -320)"><path class="w-trunk" d="M191 320 C195 250 197 170 199 92 L201 92 C203 170 205 250 209 320 Z"/>${branches}</g></svg>` };
+  }
+  function webBand() {
+    if (!document.documentElement.classList.contains('is-browser')) return '';
+    const { svg, tally } = arbreSvg();
+    const ex = ['Pourquoi le Japon a-t-il des volcans ?', 'Les fractions', 'Les boucles en Python'];
+    return `<section class="w-band" aria-labelledby="wBandT">
+      <div class="w-band-in">
+        <div class="w-copy">
+          <p class="w-kicker">${greeting()}</p>
+          <h2 id="wBandT" class="w-claim">Apprends n’importe quoi. <span>Garde-le.</span></h2>
+          <p class="w-lead">Arbor t’explique un sujet, te fait pratiquer, puis revient au moment où tu allais oublier.</p>
+          <form class="w-ask" role="search">
+            <label class="sr-only" for="wAskQ">Que veux-tu apprendre ?</label>
+            ${ic('sparkle')}
+            <input id="wAskQ" name="q" maxlength="200" autocomplete="off" placeholder="Que veux-tu apprendre ?" />
+            <button class="w-go" type="submit" aria-label="Commencer avec ce sujet">${ic('arrow-right')}</button>
+          </form>
+          <div class="w-chips" role="group" aria-label="Exemples de sujets">${ex.map((q) => `<button type="button" data-wq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        </div>
+        <figure class="w-tree-card">
+          ${svg}
+          <figcaption class="w-legend"><span class="wk-ok"><i></i>Maîtrisée <b class="num">${tally.ok}</b></span><span class="wk-frag"><i></i>Fragile <b class="num">${tally.frag}</b></span><span class="wk-new"><i></i>À découvrir <b class="num">${tally.new}</b></span></figcaption>
+          <a class="w-tree-link" href="#/connaissance">${ic('tree-structure')}Voir ma connaissance</a>
+        </figure>
+      </div>
+    </section>`;
+  }
+  function wireWebBand() {
+    const form = app.querySelector('.w-ask'); if (!form) return;
+    const input = form.querySelector('input');
+    const go = (v) => { v = String(v || '').trim(); if (v) location.hash = `#/explorer/${encodeURIComponent(v)}`; else input.focus(); };
+    form.addEventListener('submit', (e) => { e.preventDefault(); go(input.value); });
+    app.querySelectorAll('[data-wq]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.wq; go(b.dataset.wq); }));
+    const band = app.querySelector('.w-band');
+    try { if (sessionStorage.getItem('arbor:wband')) band.classList.add('is-seen'); else sessionStorage.setItem('arbor:wband', '1'); } catch (e) { band.classList.add('is-seen'); }
   }
   /* Arbor 4 : feuilles en 3D derrière la carte du jour (js/scene3d.js) ; sans WebGL, le décor d'origine reste */
   let canopee3d = null;
@@ -407,7 +482,8 @@
   function renderCourses() {
     document.documentElement.style.removeProperty('--accent');
     const subjects = state.subjects.slice().sort((a, b) => b.updatedAt - a.updatedAt);
-    if (!subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
+    if (V2.on()) { V2.programmes(app); return; }
     const [first, ...rest] = subjects;
     const fs = stats(first.root);
     const next = nextStep(first.root);
@@ -478,7 +554,8 @@
   /* MA PROGRESSION : ce que tu sais vraiment, et ce qui reste à travailler */
   function renderProgress() {
     document.documentElement.style.removeProperty('--accent');
-    if (!state.subjects.length) { app.innerHTML = emptyHome(); return; }
+    if (!state.subjects.length) { if (V2.on()) V2.vide(app); else app.innerHTML = emptyHome(); return; }
+    if (V2.on()) { V2.progres(app, { memoire: Spaces.memoryBlock(state), calendrier: heatmap() }); return; }
     const sum = Mastery.summary(state);
     const c = sum.c;
     const lvl = Trophies.levelOf(state.xp), rank = Trophies.RANKS[Trophies.rankOf(lvl.lvl)];
@@ -590,10 +667,10 @@
     const tab = (mode, icon, label) =>
       `<a class="tab" href="${link(s.id, view.nodeId, mode)}" ${view.mode === mode ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`;
     app.innerHTML = `
-      <section class="subject">
+      <section class="subject ${view.nodeId === s.root.id ? 'a-racine' : ''}">
         <aside class="tree-pane" id="treePane" aria-label="Arborescence du sujet">
           <div class="tp-head">
-            <a class="back-link" href="#/cours">${ic('arrow-left')}Mes cours</a>
+            <a class="back-link" href="#/cours">${ic('arrow-left')}${V2.on() ? 'Mon programme' : 'Mes cours'}</a>
             <div class="tp-title">
               <span class="tile" style="--c:${s.color}">${ic(s.icon, true)}</span>
               <div>
@@ -763,7 +840,7 @@
 
         <footer class="fiche-foot">
           ${isRoot
-            ? `<button class="btn ghost sm" data-act="edit-subject" data-id="${s.id}">${ic('pencil-simple')}Modifier le sujet</button>
+            ? `<button class="btn ghost sm" data-act="edit-subject" data-id="${s.id}">${ic('pencil-simple')}${V2.on() ? 'Modifier le programme' : 'Modifier le sujet'}</button>
                ${window.Partage ? `<button class="btn ghost sm" data-act="share-subject">${ic('share-network')}Partager</button>` : ''}
                <button class="btn ghost sm" data-act="export-subject">${ic('download-simple')}Exporter</button>`
             : `<button class="btn ghost sm" data-act="move" data-dir="-1">${ic('arrow-up')}Monter</button>
@@ -771,6 +848,7 @@
                <button class="btn danger sm" data-act="del-node">${ic('trash')}Supprimer</button>`}
         </footer>
       </article>`;
+    if (V2.on()) V2.fiche($('#paneBody'), s, node, isRoot, notesMode === 'edit');
     autoGrow($('#titleInput'));
     $$('.ex-q, .ex-a').forEach(autoGrow);
     const ni = $('#notesInput');
@@ -868,7 +946,7 @@
         <div class="field-row">
           <div class="field">
             <label for="pgExam">Date d’examen <span class="optional">facultatif</span></label>
-            <input id="pgExam" type="date" />
+            <input id="pgExam" autocomplete="off" type="date" />
           </div>
           <div class="field">
             <label for="pgRhythm">Sans date : un module</label>
@@ -1200,7 +1278,7 @@
     if (isRoot && node.children.length) {
       const ov = overview({ type: 'node', sid: s.id, nid: node.id });
       return `<div class="memory"><span class="mem-text">${ic('cards')}${ov.due ? `${plural(ov.due, 'carte à revoir', 'cartes à revoir')}` : 'Rien à revoir'}${ov.fresh ? `, ${plural(ov.fresh, 'nouvelle', 'nouvelles')}` : ''}</span>
-        <a class="btn sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser ce sujet</a></div>`;
+        <a class="btn sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser ce ${V2.on() ? 'programme' : 'sujet'}</a></div>`;
     }
     const r = SRS.retrievability(node.srs);
     if (r === null) return `<div class="memory"><span class="mem-text">${ic('sparkle')}Jamais révisée</span><a class="btn ghost sm" href="${link(s.id, node.id, 'revision')}">${ic('play', true)}Réviser cette partie</a></div>`;
@@ -1567,7 +1645,7 @@
         </div>
       </div>`;
     if (n && !study.celebrated) {
-      study.celebrated = true; FX.confetti(undefined, undefined, 110); Mascot.react('finished');
+      study.celebrated = true; if (!V2.on()) FX.confetti(undefined, undefined, 110); Mascot.react('finished');
       logSession({ kind: 'review', n, ok }); save();
     }
   }
@@ -1614,7 +1692,8 @@
   let popping = false;
   function celebrate(item) { pops.push(item); if (!popping) nextPop(); }
   function nextPop() {
-    if (document.documentElement.classList.contains('in-onboarding')) { popping = true; setTimeout(nextPop, 1500); return; }
+    // V2 : une récompense n'interrompt ni une leçon ni une révision, elle attend la sortie
+    if (document.documentElement.classList.contains('in-onboarding') || (V2.on() && ['learn', 'study'].includes(view.name))) { popping = true; setTimeout(nextPop, 1500); return; }
     const item = pops.shift();
     if (!item) { popping = false; return; }
     popping = true;
@@ -1639,7 +1718,7 @@
         <span class="tp-txt"><small>Trophée débloqué</small><b>${esc(f.name)}</b><span>${tier < 0 ? esc(f.desc) : Trophies.TIERS[tier].name} · +${xp} XP</span></span></a>`;
     }
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-    if (!state.settings.calm) FX.confetti(innerWidth / 2, 90, item.kind === 'level' || item.kind === 'batch' ? 140 : item.t.tier >= 2 ? 120 : 60);
+    if (!state.settings.calm && !V2.on()) FX.confetti(innerWidth / 2, 90, item.kind === 'level' || item.kind === 'batch' ? 140 : item.t.tier >= 2 ? 120 : 60);
     setTimeout(() => { el.classList.remove('show'); setTimeout(nextPop, 450); }, 3800);
   }
 
@@ -2038,7 +2117,7 @@
           </div>
           <div class="field">
             <label for="planTime">Vers quelle heure</label>
-            <input id="planTime" type="time" value="${esc(p.time || '')}" />
+            <input id="planTime" autocomplete="off" type="time" value="${esc(p.time || '')}" />
           </div>
         </div>
         <p class="hint">Astuce : commence petit. 5 cartes tenues chaque jour valent mieux que 30 abandonnées au bout de trois jours.</p>
@@ -2331,7 +2410,7 @@
     app.innerHTML = `
       <section class="trophies">
         <header class="method-head">
-          <a class="back-link" href="#/progression">${ic('arrow-left')}Ma progression</a>
+          <a class="back-link" href="#/progression">${ic('arrow-left')}${V2.on() ? 'Mes progrès' : 'Ma progression'}</a>
           <h1>Trophées</h1>
         </header>
         <div class="bento tr-top">
@@ -2589,7 +2668,7 @@
   function newSubjectModal() {
     const sel = { color: PALETTE[state.subjects.length % PALETTE.length], icon: ICONS[state.subjects.length % ICONS.length] };
     openModal(`
-      <h2 id="modalTitle">Nouveau sujet</h2>
+      <h2 id="modalTitle">${V2.on() ? 'Nouveau programme' : 'Nouveau sujet'}</h2>
       <form id="nsForm" class="form">
         <div class="field">
           <label for="nsTitle">Titre</label>
@@ -2602,7 +2681,7 @@
           <p class="hint">Une ligne par partie. Indente une ligne pour en faire une sous-partie.</p>
           <label class="check"><input type="checkbox" id="nsProgram" /> C’est un programme d’examen : faire de chaque partie un module à suivre en 5 étapes</label>
         </div>
-        <div class="row-btns end"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">${ic('plus')}Créer le sujet</button></div>
+        <div class="row-btns end"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">${ic('plus')}${V2.on() ? 'Créer le programme' : 'Créer le sujet'}</button></div>
       </form>`, (el) => {
       bindPickers(el, sel);
       $('[data-close]', el).onclick = closeModal;
@@ -2619,7 +2698,7 @@
         state.subjects.push(s);
         save();
         closeModal();
-        FX.toast('Sujet créé', 'success');
+        FX.toast(V2.on() ? 'Programme créé' : 'Sujet créé', 'success');
         Mascot.react('created');
         mapMode = 'zones'; Explore.reset();
         go(link(s.id, s.root.id, s.root.children.filter((c) => c.children.length).length >= 2 ? 'carte' : 'fiche'));
@@ -2631,7 +2710,7 @@
     const s = subjectById(id);
     const sel = { color: s.color, icon: s.icon };
     openModal(`
-      <h2 id="modalTitle">Modifier le sujet</h2>
+      <h2 id="modalTitle">${V2.on() ? 'Modifier le programme' : 'Modifier le sujet'}</h2>
       <form id="esForm" class="form">
         <div class="field">
           <label for="esTitle">Titre</label>
@@ -2640,7 +2719,7 @@
         ${pickers(sel.color, sel.icon)}
         <div class="field">
           <label for="esExam">Date d’examen <span class="optional">facultatif</span></label>
-          <input id="esExam" type="date" value="${esc(s.examDate || '')}" />
+          <input id="esExam" autocomplete="off" type="date" value="${esc(s.examDate || '')}" />
           <p class="hint">Arbor te dira combien de nouvelles parties voir chaque jour pour être prêt.</p>
         </div>
         <div class="row-btns spread">
@@ -3390,6 +3469,7 @@
   // Arbor 3 : Arbor ne tourne pas autour du PDF. Le bouton permanent mène aux points de départ (sujet, question,
   // objectif, document, conversation) ; l'import d'un document en est un parmi d'autres, dans Explorer.
   $('#importPdfBtn').onclick = () => { location.hash = '#/explorer'; };
+  if (V2.on()) { $('.bottom-nav').append($('.bottom-nav .bn-fab')); $('.bottom-nav .bn-fab').innerHTML = `${ic('plus')}<span>Apprendre</span>`; $('#importPdfBtn span').textContent = 'Nouveau programme'; $('.bottom-nav [data-nav="courses"] span').textContent = 'Programme'; $('.bottom-nav [data-nav="progress"] span').textContent = 'Progrès'; }
   $('#settingsBtn').onclick = settingsModal;
   // Tiroir de l'arbre (mobile) : bouton pour ouvrir, tap à côté pour fermer
   document.addEventListener('click', (e) => {
@@ -3446,8 +3526,9 @@
     Spaces.use({ esc, ic, go,
       creerSujet: (titre, profil) => { const s = makeSubject(titre.slice(0, 120), { icon: 'compass' }); s.profil = profil; s.root.title = titre.slice(0, 120); state.subjects.unshift(s); save(); return { sid: s.id, nid: s.root.id }; },
       talk: (sid, nid) => { const sj = subjectById(sid), f = sj && find(sj.root, nid); if (f) openTalk(sj, f.node); } });
-    const box = document.getElementById('spNav'); if (box) box.innerHTML = Spaces.sideNav('home');
+    const box = document.getElementById('spNav'); if (box && !V2.on()) box.innerHTML = Spaces.sideNav('home');
   }
+  V2.use({ esc, ic, link, find, nextStep, state: () => state });
   route();
   renderFocusUI();
   if (focus.running && focus.mode === 'work') Mascot.setFocus(true);
@@ -3510,7 +3591,9 @@
   // Mobile : accueil et compte d'abord (une seule fois), puis l'introduction. Ordinateur : rien ne s'ouvre tout seul.
   if (!isDesktop() && !/^#\/(rejoindre|org|partage)/.test(location.hash) && freshStart() && !pendingAuth && !(window.Welcome && Welcome.active())) {
     // Arbor 4 : la présentation en trois pages passe d'abord, une seule fois, puis l'écran de compte
-    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro && Intro.doitOuvrir() ? Intro.ouvrir(() => Welcome.open(welcomeDeps)) : Welcome.open(welcomeDeps)), 120);
+    // présentation du téléphone → choix de compte fait sur sa dernière page → écran voulu ; « Retour » y ramène
+    const depuisIntro = (choix) => (choix && Welcome.start ? Welcome.start(welcomeDeps, choix, () => Intro.ouvrir(depuisIntro, 2)) : Welcome.open(welcomeDeps));
+    if (window.Welcome && Welcome.shouldOpen()) setTimeout(() => (window.Intro ? Intro.ouvrir(depuisIntro, Intro.doitOuvrir() ? 0 : 2) : Welcome.open(welcomeDeps)), 120); // présentation déjà vue, compte pas encore choisi : on reprend à sa dernière page
     // connecté mais parti avant d'avoir choisi son espace : on reprend à ce choix
     else if (window.Welcome && Welcome.needsSpace() && !Welcome.active()) setTimeout(() => Welcome.space(welcomeDeps), 120);
     else setTimeout(openOnboarding, 250);

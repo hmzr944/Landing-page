@@ -293,6 +293,19 @@ export async function handleBilling(request: Request, deps: BillingDeps): Promis
         await deps.db.saveCustomer(user.id, c.id);
         customer = (await deps.db.customerOf(user.id)) || c.id; // course entre deux onglets : le premier client enregistré fait foi
       }
+      // Double abonnement (deux onglets, ou webhook pas encore arrivé) : la base peut être en retard sur Stripe.
+      // 1. Stripe fait foi : un abonnement ouvert chez Stripe → on le synchronise et on refuse.
+      const remote = await deps.stripe!("GET", "subscriptions", { customer, status: "all", limit: 10 });
+      const openRemote = (remote?.data || []).filter((s: any) => OPEN.includes(s.status));
+      if (openRemote.length) {
+        for (const s of openRemote) await syncSubscription(deps, s.id).catch(() => {});
+        return json(409, { error: "deja_abonne" });
+      }
+      // 2. Une seule session de paiement ouverte à la fois : les précédentes expirent (elles ne peuvent plus être payées).
+      const pending = await deps.stripe!("GET", "checkout/sessions", { customer, status: "open", limit: 10 });
+      for (const s of pending?.data || []) {
+        if (typeof s.id === "string" && /^cs_\w+$/.test(s.id)) await deps.stripe!("POST", `checkout/sessions/${s.id}/expire`).catch(() => {});
+      }
       const firstTime = subs.length === 0;
       const site = deps.siteUrl.replace(/\/?$/, "/");
       const session = await deps.stripe!("POST", "checkout/sessions", {

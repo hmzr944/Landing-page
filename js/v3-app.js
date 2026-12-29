@@ -7,7 +7,8 @@
    Mouvement réduit : ni inclinaison, ni aimant, ni onde ; la lumière (opacité seule) reste. */
 (function () {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const V2 = document.documentElement.classList.contains('v2'); // la V2 retire reflet, inclinaison, aimant et onde
+  const fine = !V2 && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const TILES = '#app :is(.b-goal, .b-streak, .b-week, .b-card, .chart, .sp-tile, .door, .subject-card)';
   const HERO = '#app .today .b-hero';
   const MAGNET = '#app .today .b-hero .row-btns .btn.big:first-child';
@@ -41,7 +42,7 @@
   const seenTitle = new Set();
   const app = document.getElementById('app');
   if (app && 'MutationObserver' in window) new MutationObserver(() => {
-    if (reduce() || inOrg()) return;
+    if (V2 || reduce() || inOrg()) return;
     const h = document.querySelector(HEAD), t = h && h.querySelector('h1');
     if (!t) return;
     const k = `${(location.hash || '#/').split('/').slice(0, 2).join('/')}|${t.textContent.trim()}`;
@@ -70,7 +71,9 @@
     const { ind } = parts(nav), a = nav.querySelector('a[aria-current]');
     if (!a) { ind.classList.remove('on'); return; }
     if (instant || !ind.classList.contains('on')) { ind.style.transition = 'none'; }
-    ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = `${a.offsetHeight}px`;
+    // Navigateur grand écran (styles-web.css) : onglets en ligne, la pastille glisse à l'horizontale
+    if (getComputedStyle(nav).flexDirection === 'row') { ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.width = `${a.offsetWidth}px`; ind.style.height = ''; }
+    else { ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = `${a.offsetHeight}px`; ind.style.width = ''; }
     ind.classList.add('on');
     if (ind.style.transition) { void ind.offsetWidth; ind.style.transition = ''; }
   };
@@ -89,12 +92,17 @@
       const a = e.target.closest && e.target.closest('.sp-nav a'); const nav = spNav.querySelector('.sp-nav'); if (!nav) return;
       const { hov } = parts(nav);
       if (!a || a.hasAttribute('aria-current')) { hov.classList.remove('on'); return; }
-      if (!hov.classList.contains('on')) { hov.style.transition = 'none'; hov.style.transform = `translateY(${a.offsetTop}px)`; void hov.offsetWidth; hov.style.transition = ''; }
-      hov.style.transform = `translateY(${a.offsetTop}px)`; hov.style.height = `${a.offsetHeight}px`; hov.classList.add('on');
+      const row = getComputedStyle(nav).flexDirection === 'row';
+      const tf = row ? `translateX(${a.offsetLeft}px)` : `translateY(${a.offsetTop}px)`;
+      if (!hov.classList.contains('on')) { hov.style.transition = 'none'; hov.style.transform = tf; void hov.offsetWidth; hov.style.transition = ''; }
+      hov.style.transform = tf; if (row) { hov.style.width = `${a.offsetWidth}px`; hov.style.height = ''; } else { hov.style.height = `${a.offsetHeight}px`; hov.style.width = ''; } hov.classList.add('on');
     });
     spNav.addEventListener('pointerleave', () => { const h = spNav.querySelector('.sp-hov'); if (h) h.classList.remove('on'); });
     requestAnimationFrame(() => placeInd(true));
     addEventListener('resize', () => placeInd(true));
+    // la largeur des onglets change quand la police arrive (ou que le repli s'applique) : on recale la pastille
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeInd(true)).catch(() => {});
+    if (window.ResizeObserver) { const nv = document.querySelector('#spNav .sp-nav'); if (nv) new ResizeObserver(() => placeInd(true)).observe(nv); }
   }
   /* Téléphone : feuille « Tous tes espaces » (barre d'onglets, bouton Plus). Les huit espaces restent des liens
      ordinaires ; Échap, le fond, la croix ou un glissé vers le bas la ferment ; le focus revient au bouton. */
@@ -104,7 +112,8 @@
     const panel = sheet.querySelector('.m-sheet-panel'), grid = document.getElementById('mGrid');
     const fill = () => {
       if (!window.Spaces || grid.childElementCount) return;
-      grid.innerHTML = Spaces.NAV.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
+      const plus = V2 ? Spaces.NAV.filter(([k]) => !['home', 'courses', 'progress'].includes(k)) : Spaces.NAV; // V2 : ces trois-là sont déjà dans la barre
+      grid.innerHTML = plus.map(([k, h, i, l]) => `<a href="${h}" data-sheet-close data-msp="${k}"><span class="m-ico"><i class="ph-fill ph-${i}" aria-hidden="true"></i></span><b>${l}</b><small>${DESC[k] || ''}</small></a>`).join('');
     };
     const mark = () => { const h = (location.hash || '#/').split('/').slice(0, 2).join('/'); grid.querySelectorAll('a').forEach((a) => { if (a.getAttribute('href') === (h === '#' ? '#/' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
     let opener = null;
@@ -136,15 +145,15 @@
     });
     addEventListener('hashchange', close);
     // Glisser vers le bas pour fermer (depuis la poignée ou l'en-tête)
-    let y0 = null, dy = 0;
-    panel.addEventListener('pointerdown', (e) => { if (!e.target.closest('.m-grab, .m-sheet-h') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; panel.setPointerCapture(e.pointerId); panel.classList.add('drag'); });
-    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
-    const end = () => { if (y0 == null) return; y0 = null; panel.classList.remove('drag'); if (dy > 90) close(); else panel.style.transform = ''; };
+    let y0 = null, dy = 0, py = 0, pt = 0, v = 0; // la feuille suit le doigt ; un geste vif la ferme, même court ; vers le haut, elle résiste
+    panel.addEventListener('pointerdown', (e) => { if (!e.target.closest('.m-grab, .m-sheet-h') || e.target.closest('button')) return; y0 = py = e.clientY; pt = e.timeStamp; dy = v = 0; panel.setPointerCapture(e.pointerId); panel.classList.add('drag'); });
+    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = e.clientY - y0; if (dy < 0) dy = -((1 - 1 / ((-dy * 0.55) / 400 + 1)) * 400); const dt = e.timeStamp - pt; if (dt > 0) { v = (e.clientY - py) / dt; py = e.clientY; pt = e.timeStamp; } panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 == null) return; y0 = null; panel.classList.remove('drag'); if (dy > 24 && (dy > 120 || v > 0.5)) close(); else panel.style.transform = ''; };
     panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end);
   }
   // Onde de sève : retour immédiat au clic, sur les boutons pleins (pas sur les liens ni les champs)
   document.addEventListener('pointerdown', (e) => {
-    if (reduce() || e.button) return;
+    if (V2 || reduce() || e.button) return;
     const b = e.target.closest && e.target.closest('#app .btn:not(.ghost):not(.link-btn), #app .btn.big');
     if (!b || b.disabled) return;
     const r = b.getBoundingClientRect();

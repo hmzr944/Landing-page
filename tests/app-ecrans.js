@@ -6,6 +6,7 @@
      (huit espaces, Échap et le fond la ferment, le focus revient au bouton).
    - Aucune erreur JavaScript, aucun débordement, sur toutes les routes, en clair et en sombre.
    Lancer depuis la racine du dépôt :  node tests/app-ecrans.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');

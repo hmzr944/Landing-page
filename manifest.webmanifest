@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F8F6",
-  "theme_color": "#F3F8F6",
+  "background_color": "#EEF3EF",
+  "theme_color": "#EEF3EF",
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

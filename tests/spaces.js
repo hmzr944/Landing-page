@@ -1,5 +1,6 @@
 /* Arbor Learning 2.0 (js/spaces.js) : huit espaces, arbre de savoir, compagnon sourcé, courbe de mémoire.
    Données fabriquées (reprises de tests/learning-flow.js). Lancer :  node tests/spaces.js   (Playwright requis) */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');

@@ -133,7 +133,7 @@
         <span class="onb-label" id="onbLvlL">Où en es-tu ?</span>
         <div class="onb-pills" role="radiogroup" aria-labelledby="onbLvlL">${LEVELS.map(([k, l]) => `<label><input type="radio" name="onbLvl" value="${k}" ${profile.level === k ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</div>
         <label for="onbExam">Échéance</label>
-        <input id="onbExam" type="date" value="${esc(profile.examDate || '')}" />
+        <input id="onbExam" autocomplete="off" type="date" value="${esc(profile.examDate || '')}" />
       </div></div>
       <div class="onb-foot"><button class="btn big" data-onb="next">Continuer</button><button type="button" class="link-btn" data-onb="later">Passer, je préciserai plus tard</button></div>`, s2);
     const save = () => {

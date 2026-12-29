@@ -11,7 +11,7 @@
   function syncGraphite() {
     const t = root.dataset.theme;
     const dark = t === 'dark' || (!t && darkMq.matches);
-    root.classList.toggle('graphite', !root.classList.contains('in-org') && dark);
+    root.classList.toggle('graphite', !root.classList.contains('in-org') && !root.classList.contains('v2') && dark);
   }
   syncGraphite();
   new MutationObserver(syncGraphite).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });

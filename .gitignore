@@ -1,3 +1,7 @@
 # Fichier de verrou créé par les tests Deno de supabase/functions
 deno.lock
 node_modules/
+
+# Cache local de la CLI Supabase (projet lié, versions) : propre à chaque machine
+supabase/.temp/
+tests/eval/resultats/

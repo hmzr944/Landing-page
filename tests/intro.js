@@ -49,14 +49,25 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     await page.mouse.move(330, 400); await page.mouse.down(); await page.mouse.move(80, 410, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(1200);
     check('I08 un glissement vers la gauche passe à la page suivante', (await titre(page)) === 'Une expérience vivante');
     await page.click('.intro-go'); await page.waitForTimeout(1200);
-    check('I09 page 3 : « Progresse durablement » et « C’est parti »', (await titre(page)) === 'Progresse durablement' && (await page.textContent('.intro-go')).trim() === 'C’est parti');
+    const alt = await page.$$eval('.intro-alt [data-i]', (b) => b.map((x) => x.textContent.trim()));
+    check('I09 page 3 : « Progresse durablement », « Créer mon compte » et les autres choix de compte, sans écran intermédiaire', (await titre(page)) === 'Progresse durablement' && (await page.textContent('.intro-go')).trim() === 'Créer mon compte'
+      && JSON.stringify(alt) === JSON.stringify(['J’ai déjà un compte', 'Essayer sans compte', 'J’ai une invitation']), alt.join(' | '));
     const pts = await page.$$eval('.intro-dots i', (d) => d.map((x) => x.classList.contains('on')));
     check('I10 la pastille active suit la page', JSON.stringify(pts) === '[false,false,true]');
+    await page.mouse.move(330, 400); await page.mouse.down(); await page.mouse.move(80, 410, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(900);
+    check('I10b au-delà de la dernière page, le glissement ne fait rien (on sort par un choix)', !!(await page.$('.arbor-intro')) && (await titre(page)) === 'Progresse durablement');
     await page.click('.intro-go'); await page.waitForTimeout(1200);
-    check('I11 « C’est parti » ferme la présentation et ouvre l’écran de compte', !(await page.$('.arbor-intro')) && !!(await page.$('.wel')));
+    const scr = await page.evaluate(() => ({ h1: (document.querySelector('.wel h1') || {}).textContent || '', landing: !!document.querySelector('.wel-hero') }));
+    check('I11 « Créer mon compte » ouvre directement la création de compte (pas l’écran « Tout peut devenir… »)', !(await page.$('.arbor-intro')) && scr.h1 === 'Crée ton compte' && !scr.landing, scr.h1);
     check('I12 la présentation est mémorisée', !!(await page.evaluate(() => localStorage.getItem('arbor:intro'))));
+    await page.click('.wel [data-wel="back"]'); await page.waitForTimeout(1200);
+    check('I12b « Retour » depuis la création de compte ramène à la dernière page de la présentation', !(await page.$('.wel.show')) && (await titre(page)) === 'Progresse durablement');
+    await page.reload(); await page.waitForTimeout(1500);
+    check('I13 relancée sans compte choisi : reprise à la dernière page, jamais l’écran intermédiaire', (await titre(page)) === 'Progresse durablement' && !(await page.$('.wel-hero')));
+    await page.click('.intro-alt [data-i="guest"]'); await page.waitForTimeout(1200);
+    check('I13b « Essayer sans compte » ferme tout et ouvre l’app', !(await page.$('.arbor-intro')) && !(await page.$('.wel.show')));
     await page.reload(); await page.waitForTimeout(1200);
-    check('I13 elle ne revient pas au lancement suivant', !(await page.$('.arbor-intro')));
+    check('I13c une fois le choix fait, plus rien ne s’ouvre au lancement', !(await page.$('.arbor-intro')) && !(await page.$('.wel.show')));
     check('I14 aucun débordement horizontal', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await ctx.close();
   }

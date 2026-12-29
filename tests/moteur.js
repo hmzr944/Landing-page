@@ -31,6 +31,11 @@ const suite = (b, seq, type) => seq.reduce((x, c) => M.observer(x, { correct: c,
   check('M09 type de réponse : choix → QCM, rappel → rappel, niveau 4 → construite', M.typeDe({ type: 'choix' }) === 'qcm' && M.typeDe({ activity: 'rappel' }) === 'rappel' && M.typeDe({ niveau: 4 }) === 'construit');
   const d = M.depuisObservation(null, { outcome: 'juste', activity: 'diagnostic' });
   check('M10 un diagnostic mesure sans faire apprendre', d.p < M.observer(M.depart('inconnu'), { correct: true, type: 'qcm' }).p);
+  { // refonte pédagogique : une réponse juste obtenue avec un indice pèse moins qu'une réponse seule (OATutor : pas de crédit plein)
+    const seul = M.depuisObservation({ p: 0.3, n: 1, ok: 0 }, { outcome: 'juste', activity: 'socratique' });
+    const aide = M.depuisObservation({ p: 0.3, n: 1, ok: 0 }, { outcome: 'juste', activity: 'socratique', aide: 'indice' });
+    check('M10b réussite aidée (indice) : estimation relevée, mais moins qu’une réussite autonome', aide.p > 0.3 && aide.p < seul.p, `${aide.p} < ${seul.p}`);
+  }
 }
 
 // 3. Activité suivante (sélecteur d'action, seuils 0,30 / 0,70 / 0,85)

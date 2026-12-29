@@ -38,6 +38,7 @@ function sampleState() {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, serviceWorkers: 'block' });
     if (init) await ctx.addInitScript(init.fn, init.arg);
     await ctx.addInitScript(() => { try { localStorage.setItem('arbor:intro', '1'); } catch (e) { /* rien */ } }); // présentation : tests/intro.js
+    await ctx.route('**/js/intro.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // écrans de compte testés seuls : la présentation y mène depuis sa dernière page (tests/intro.js)
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     return { ctx, page };

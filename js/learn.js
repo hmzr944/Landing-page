@@ -104,6 +104,12 @@
     const cur = etapeCourante(e), idx = ETAPES.findIndex(([k]) => k === cur);
     const f = S.fiche, [lab, icn] = STATUT[f.meta.statut] || ['', 'info'];
     const b = Parcours.bilan(S.st);
+    const outils = `<button type="button" class="btn sm" data-learn-tool="cp" aria-haspopup="dialog">${d.ic('chats-circle')}Demander au compagnon</button>
+        <button type="button" class="btn sm ghost" data-learn-tool="focus" aria-pressed="${focusOn()}">${d.ic(focusOn() ? 'corners-in' : 'corners-out')}${focusOn() ? 'Quitter le plein écran' : 'Plein écran'}</button>`;
+    if (window.V2 && V2.on()) return `<header class="learn-rail a-lecon">
+      <div class="al-t"><a class="icon-btn" href="${d.back(S.view)}" aria-label="Quitter la leçon">${d.ic('x')}</a><h1 class="learn-title">${d.esc(f.meta.notion)}</h1><div class="learn-tools">${outils}</div></div>
+      <ol class="learn-steps">${ETAPES.map(([k, l], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}" ${i === idx ? 'aria-current="step"' : ''}><span class="ls-dot" aria-hidden="true"></span><span class="ls-l">${l}</span></li>`).join('')}</ol>
+      ${S.demo ? '<p class="al-n">Fiche d’essai. Rien n’est enregistré.</p>' : ''}</header>`;
     return `<aside class="learn-rail">
       <p class="learn-eyebrow">${S.demo ? 'Démonstration' : 'Apprendre'}</p>
       <h1 class="learn-title">${d.esc(f.meta.notion)}</h1>
@@ -117,10 +123,20 @@
       </dl>
       ${S.demo ? '<p class="learn-note">Rien n’est enregistré pendant la démonstration.</p>' : ''}
       <div class="learn-tools">
-        <button type="button" class="btn sm" data-learn-tool="cp" aria-haspopup="dialog">${d.ic('chats-circle')}Demander au compagnon</button>
-        <button type="button" class="btn sm ghost" data-learn-tool="focus" aria-pressed="${focusOn()}">${d.ic(focusOn() ? 'corners-in' : 'corners-out')}${focusOn() ? 'Quitter le plein écran' : 'Plein écran'}</button>
+        ${outils}
       </div>
     </aside>`;
+  }
+
+  /* V2 : ce que mesure le parcours, replié sous la leçon */
+  function details(d) {
+    const b = Parcours.bilan(S.st), [lab] = STATUT[S.fiche.meta.statut] || [''];
+    return `<details class="a-pli learn-details"><summary>Détails du parcours</summary><dl class="learn-meta">
+      <div><dt>Source</dt><dd class="prov-chip">${S.demo ? 'Fiche d’essai fabriquée' : lab}</dd></div>
+      <div><dt>Explication</dt><dd>${S.st.niveau === 'simple' ? 'simple' : 'standard'}</dd></div>
+      <div><dt>Remèdes</dt><dd class="num">${b.remedes}</dd></div><div><dt>Changements de méthode</dt><dd class="num">${b.changements}</dd></div>
+      ${b.p != null ? `<div><dt>Maîtrise estimée</dt><dd class="num">${Math.round(b.p * 100)} %</dd></div>` : ''}</dl>
+      ${S.demo ? '<p class="learn-note">Rien n’est enregistré pendant la démonstration.</p>' : ''}</details>`;
   }
 
   function itemHtml(e, d) {
@@ -172,6 +188,13 @@
       <button type="button" class="btn" data-learn="next" autofocus>Continuer ${d.ic('arrow-right')}</button></div>`;
   }
 
+  /* Un raisonnement écrit « 1. … 2. … 3. … » se lit mieux en liste. Le texte lui-même n'est pas modifié. */
+  function texteLu(texte, d) {
+    const p = String(texte || '').trim().split(/(?:^|\s)(?=\d\.\s)/).filter(Boolean);
+    const suite = p.length > 1 && p.every((x, i) => x.startsWith(`${i + 1}. `));
+    return suite ? `<ol class="learn-text a-etapes">${p.map((x) => `<li>${d.esc(x.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol>` : `<p class="learn-text">${d.esc(texte)}</p>`;
+  }
+
   function stage(e, d) {
     const f = S.fiche;
     if (e.type === 'situation') return `<p class="learn-eyebrow">Un exemple concret</p><p class="learn-lead">${d.esc(e.texte)}</p>
@@ -181,7 +204,7 @@
       <p class="muted small">Si tu découvres, Arbor ajoute un exemple résolu pas à pas avant les exercices. Si tu as des bases, une question les vérifie d’abord.</p></fieldset>`;
     if (e.type === 'explication') return `<p class="learn-eyebrow">Explication · ${e.niveau === 'simple' ? 'simple' : 'standard'}</p>
       ${e.raison && e.raison.methode ? `<p class="learn-why">${d.ic('shuffle')} On reprend plus simplement.</p>` : ''}
-      <p class="learn-text">${d.esc(e.texte)}</p>
+      ${window.V2 && V2.on() ? texteLu(e.texte, d) : `<p class="learn-text">${d.esc(e.texte)}</p>`}${window.Visuels ? Visuels.pour(f.meta.id) : ''}
       <div class="learn-key"><p class="learn-idea">${d.esc(e.idee)}</p><ul>${e.elements.map((x) => `<li>${d.esc(x)}</li>`).join('')}</ul></div>
       ${e.glossaire.length ? `<details class="learn-glo"><summary>Glossaire (${e.glossaire.length})</summary><dl>${e.glossaire.map((g) => `<dt>${d.esc(g.terme)}</dt><dd>${d.esc(g.explication)}</dd>`).join('')}</dl></details>` : ''}
       <div class="learn-actions"><button type="button" class="btn" data-learn="next">S’exercer ${d.ic('arrow-right')}</button></div>`;
@@ -189,7 +212,7 @@
       const r = e.rep || {};
       const why = e.raison && e.raison.confusion ? `Pour défaire la confusion « ${d.esc(e.raison.confusion)} »` : e.raison && e.raison.resolu ? 'Avant de t’exercer, voici le raisonnement complet sur un cas.' : 'Une autre façon de voir';
       return `<p class="learn-eyebrow">${e.raison && e.raison.resolu ? 'Exemple résolu, pas à pas' : REP_LABEL[r.type] || 'Représentation'}</p><p class="learn-why">${d.ic('shuffle')} ${why}</p>
-        <p class="learn-text">${d.esc(r.texte || '')}</p>${r.limite ? `<p class="learn-limit"><b>Limite de cette image :</b> ${d.esc(r.limite)}</p>` : ''}
+        ${window.V2 && V2.on() ? texteLu(r.texte, d) : `<p class="learn-text">${d.esc(r.texte || '')}</p>`}${r.limite ? `<p class="learn-limit"><b>Limite de cette image :</b> ${d.esc(r.limite)}</p>` : ''}
         <div class="learn-actions"><button type="button" class="btn" data-learn="next">Continuer ${d.ic('arrow-right')}</button></div>`;
     }
     if (e.type === 'item') return itemHtml(e, d);
@@ -221,7 +244,8 @@
     const e = Parcours.courant(S.st);
     if (e.type === 'item') S.lastEns = e.ens;
     const idx = Math.max(0, ETAPES.findIndex(([k]) => k === etapeCourante(e)));
-    app.innerHTML = `<section class="learn">${rail(e, d)}<article class="learn-stage card" aria-live="polite">${barre(idx / (ETAPES.length - 1))}${stage(e, d)}</article></section>`;
+    app.innerHTML = `<section class="learn">${rail(e, d)}<article class="learn-stage card" aria-live="polite">${barre(idx / (ETAPES.length - 1))}${stage(e, d)}</article>${window.V2 && V2.on() ? details(d) : ''}</section>`;
+    if (window.Visuels) Visuels.brancher(app);
     const f = app.querySelector('[autofocus]'); if (f) f.focus({ preventScroll: cleDe(e) !== vu.cle });
     enchainer(app, S.key + '|' + cleDe(e), idx / (ETAPES.length - 1));
     bind(app, d);
@@ -335,7 +359,15 @@
     } else if (!nouvelle && fb && !vu.fb) {
       st.querySelectorAll('.learn-fb, .learn-choice.ko, .learn-choice.ok').forEach((x) => x.classList.add('mo-just'));
       // le retour et son bouton « Continuer » doivent tenir au-dessus de la barre de navigation flottante (téléphone)
-      const r = st.querySelector('.learn-fb').getBoundingClientRect(), bas = basVisible();
+      const feuille = st.querySelector('.learn-fb');
+      // téléphone (V2) : le retour est une feuille fixe en bas ; on remonte les réponses pour qu'aucune ne reste dessous
+      if (getComputedStyle(feuille).position === 'fixed') {
+        const bons = [...st.querySelectorAll('.learn-choice.ok, .learn-choice.ko')], haut = innerHeight - feuille.offsetHeight - 24;
+        const b = Math.max(0, ...bons.map((x) => x.getBoundingClientRect().bottom));
+        if (b > haut) window.scrollBy({ top: b - haut, behavior: calme() ? 'auto' : 'smooth' });
+        vu = { cle, p, fb }; return;
+      }
+      const r = feuille.getBoundingClientRect(), bas = basVisible();
       if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas + 12, r.top - (parseFloat(getComputedStyle(st).scrollMarginTop) || 0)), behavior: calme() ? 'auto' : 'smooth' });
     }
     vu = { cle, p, fb };

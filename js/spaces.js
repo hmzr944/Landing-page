@@ -27,7 +27,7 @@
 
   /* Barre latérale Learning (ordinateur) : huit espaces, puis les espaces professionnels si le compte en a */
   function sideNav(active) {
-    const link = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`;
+    const link = ([k, h, i, l]) => `<a href="${h}" data-sp="${k}" title="${l}" ${k === active ? 'aria-current="page"' : ''}>${d.ic(i, k === active)}<span>${l}</span></a>`;
     // Deux sections nommées (Apprendre, S'exercer) : mêmes huit espaces, mêmes liens, même ordre (raccourcis 1 à 8 inchangés)
     return `<nav class="sp-nav" aria-label="Espaces Arbor"><p class="sp-sec" aria-hidden="true">Apprendre</p>${NAV.slice(0, 4).map(link).join('')}<div class="sp-rule" aria-hidden="true"></div><p class="sp-sec" aria-hidden="true">S’exercer</p>${NAV.slice(4).map(link).join('')}</nav>`;
   }
@@ -70,6 +70,7 @@
   }
   // Pose le cadre après le rendu : les écouteurs déjà branchés suivent les éléments déplacés
   function frame(app, state, sp) {
+    if (window.V2 && V2.on()) return; // V2 : pas de panneau « À côté », ses liens sont dans la barre et les trois espaces
     const root = app.querySelector(':scope > .d2.sp');
     if (!root || root.querySelector(':scope > .sp-main')) return;
     const main = document.createElement('div'); main.className = 'sp-main';
@@ -92,7 +93,7 @@
   /* ---------- Explorer : commencer un nouveau domaine ---------- */
   function explorer(app, state, prefill = '') {
     const subs = state.subjects;
-    app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection : choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
+    app.innerHTML = `<div class="d2 sp">${head('Explorer', 'Que veux-tu apprendre ?', 'Les mathématiques, la programmation, une langue, une procédure, une collection&nbsp;: choisis un point de départ. Arbor découpe, explique à partir de situations, puis te fait pratiquer.')}
       <form class="ex-start" id="exStart">
         <label class="ex-q"><span>Un sujet, une question ou un objectif</span><input class="input" name="q" required maxlength="200" value="${d.esc(String(prefill || '').slice(0, 200))}" placeholder="Les fractions · Pourquoi le ciel est bleu ? · Apprendre les boucles en Python" autocomplete="off" /></label>
         <label><span>Ton niveau</span><select class="input" name="niveau"><option value="debutant">Je découvre</option><option value="intermediaire">J’ai des bases</option><option value="avance">Je veux approfondir</option></select></label>
@@ -148,7 +149,7 @@
     const fragile = ns.filter((x) => x.state === 'fragile').slice(0, 6);
     const parcours = ns.filter((x) => x.n.fiche).slice(0, 6);
     const due = (ov && ov.due) || 0;
-    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', 'S’entraîner, pour de vrai', 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
+    app.innerHTML = `<div class="d2 sp">${head('Pratiquer', (window.V2 && V2.on()) ? 'S’entraîner' : 'S’entraîner, pour de vrai', 'Retrouver de mémoire, appliquer dans une situation, transférer ailleurs : c’est ce qui fait tenir une connaissance.')}
       <div class="dbento">
         ${card('b-w5', 0, 'Révisions du jour', `<div class="b-big"><b class="num">${due}</b><span>${due ? `carte${due > 1 ? 's' : ''} à retrouver de mémoire, au bon moment` : 'rien à réviser maintenant'}</span></div>
           ${due ? '<button type="button" class="btn" data-act="session-start">Commencer</button>' : '<button type="button" class="btn ghost" data-act="quick-start">5 minutes d’entraînement libre</button>'}`)}

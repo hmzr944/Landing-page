@@ -8,6 +8,7 @@
    - R  « réduire les animations » et mode calme : mêmes repères (défilement, focus, progression), aucun mouvement ;
    - G  les cartes « poussent » à la première visite d'un écran, pas aux suivantes.
    Lancer depuis la racine du dépôt :  node tests/motion-system.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

@@ -299,8 +299,8 @@ const DICTEE = 'La photosynthèse c’est quand la plante fabrique du sucre avec
     await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('arbor:v1') || '{}'); st.subjects = [{ id: 'docsub00001', title: 'Biologie', color: '#1E7A57', icon: 'dna', createdAt: 1, updatedAt: 2, root: { id: 'docsub00001r', title: 'Biologie', notes: '', explain: '', keyPoints: [], exercises: [], srs: null, status: 'todo', collapsed: false, children: [] } }]; localStorage.setItem('arbor:v1', JSON.stringify(st)); });
     await page.reload(); await page.waitForTimeout(900);
     const before = sent.length;
-    if (k === 'I2') check('I1 l’accueil montre les cinq portes d’entrée, sans débordement', (await page.$$('.st-doors .door')).length === 5 && await noOverflow(page));
-    await page.click(`.st-doors [data-entry="${entry}"]`); await page.waitForTimeout(600);
+    if (k === 'I2') check('I1 l’accueil montre les cinq portes d’entrée, sans débordement', (await page.$$('.a-portes button')).length === 5 && await noOverflow(page));
+    await page.click(`.a-portes [data-entry="${entry}"]`); await page.waitForTimeout(600);
     check(`${k} « ${entry} » ouvre directement la bonne porte, sans repasser par l’introduction ; rien n’est envoyé`, await page.isVisible('.onb') && re.test(await page.textContent('.onb')) && sent.length === before);
     await ctx.close();
   }

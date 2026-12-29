@@ -332,16 +332,17 @@
     async function send(text) {
       const btn = app.querySelector('#tkSend'); btn.disabled = true; msg.textContent = 'Pousse réfléchit…';
       try {
-        const r = await Tutor.ask({ mode, notion: { title: k().title, course: o.name }, passages: passagesOf(k()), history, message: text || '', hint: false, learner: { state: '', misconceptions: [], prerequisites: [] } });
+        const r = await Tutor.ask({ mode, notion: { title: k().title, course: o.name }, passages: passagesOf(k()), history, message: text || '', ui: 2, hint: false, learner: { state: '', misconceptions: [], prerequisites: [] } });
         if (text) history.push({ role: 'student', text });
-        history.push({ role: 'tutor', text: r.reply });
-        line('Pousse', `<p>${d.esc(r.reply)}</p>${(r.citations || []).map((c) => `<small class="tk-cite">${d.ic('quotes', true)}« ${d.esc(c.quote)} »${c.page ? ` · p. ${c.page}` : ''}</small>`).join('')}
+        // la question finale arrive à part (au plus une) ; le geste du tuteur suit l'échange (supabase/functions/tutor/pedagogy.ts)
+        history.push({ role: 'tutor', text: [r.reply, r.question].filter(Boolean).join(' '), ...(r.step ? { move: r.step } : {}), ...(r.hint_level ? { hint_level: r.hint_level } : {}), ...(r.quality && r.quality !== 'aucune' ? { quality: r.quality } : {}) });
+        line('Pousse', `${String(r.reply || '').split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${d.esc(x.trim())}</p>`).join('')}${r.question ? `<p><b>${d.esc(r.question)}</b></p>` : ''}${r.beyond_course ? `<small>En dehors du support : ${d.esc(r.beyond_course)}</small>` : ''}${(r.citations || []).slice(0, 1).map((c) => `<small class="tk-cite">${d.ic('quotes', true)}« ${d.esc(c.quote)} »${c.page ? ` · p. ${c.page}` : ''}</small>`).join('')}
           ${(r.correct_points || []).length ? `<p class="tk-ok">${d.ic('check-circle', true)}<b>Juste</b></p><ul>${r.correct_points.map((x) => `<li>${d.esc(x)}</li>`).join('')}</ul>` : ''}
           ${(r.missing || []).length ? `<p class="tk-miss">${d.ic('plus-circle', true)}<b>À compléter</b></p><ul>${r.missing.map((x) => `<li>${d.esc(x)}</li>`).join('')}</ul>` : ''}`);
         msg.textContent = '';
       } catch (e) {
         if (text) history = history.filter((h) => h.text !== text);
-        msg.textContent = e.kind === 'auth' ? 'Ta session a expiré : reconnecte-toi.' : e.kind === 'offline' ? 'Pas de connexion : Pousse en a besoin. Ta saisie est gardée.' : e.kind === 'quota' ? 'Tu as utilisé tes échanges du mois avec Pousse.' : `${e.message} Réessaie dans un instant.`;
+        msg.textContent = e.kind === 'auth' ? 'Ta session a expiré : reconnecte-toi.' : e.kind === 'offline' ? 'Pas de connexion : Pousse en a besoin. Ta saisie est gardée.' : e.kind === 'quota' ? 'Tu as utilisé tes échanges du mois avec Pousse.' : e.kind === 'config' ? e.message : `${e.message} Réessaie dans un instant.`;
         if (text) ta.value = text;
       }
       btn.disabled = false;

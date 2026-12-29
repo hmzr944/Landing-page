@@ -73,7 +73,10 @@
   function summarize(node, o) {
     const ev = node.ev || { n: 0, ok: 0, recall: [], miss: 0, last: 0 };
     ev.n++; ev.last = o.at || Date.now();
-    if (o.outcome === 'juste') { ev.ok++; ev.lastOkAt = ev.last; }
+    // Une réussite aidée (indice, guidage du tuteur) est comptée à part : elle ne vaut pas une réussite autonome
+    // et ne répare pas une confusion (OATutor : pas de crédit plein après un indice).
+    if (o.outcome === 'juste' && o.aide && o.aide !== 'autonome') ev.aided = (ev.aided || 0) + 1;
+    else if (o.outcome === 'juste') { ev.ok++; ev.lastOkAt = ev.last; }
     if (o.outcome === 'faux') ev.miss++;
     // rappels réussis, un par jour : la preuve d'une mémoire qui tient dans le temps
     if (o.activity === 'rappel' && o.outcome === 'juste') {

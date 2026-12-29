@@ -100,7 +100,7 @@
     // Écrans de compte : formulaire à gauche, panneau de la méthode à droite sur grand écran (références Mobbin : SchoolAI, Clay, Motion)
     el.classList.toggle('is-auth', ['signup', 'login', 'forgot', 'check', 'code', 'reset', 'linkerr'].includes(screen));
     el.querySelector('[data-wel="to-login"]').hidden = !land;
-    el.querySelector('[data-wel="back"]').hidden = land || !history.length;
+    el.querySelector('[data-wel="back"]').hidden = land || (!history.length && !sortie);
     el.querySelector('.wel-title').textContent = TITLES[screen] || '';
     el.querySelector('.wel-brand').hidden = !land && !!TITLES[screen];
     // l'en-tête devient opaque dès que le contenu passe dessous (sans écouteur de défilement)
@@ -129,9 +129,11 @@
     paint(SCREENS[name](opts), opts.dir || 'next');
     bind[name] && bind[name](opts);
   }
+  // Écran ouvert depuis la présentation (Intro) : au premier écran, « Retour » ferme et rend la main à la présentation
+  let sortie = null;
   function back() {
     const prev = history.pop();
-    if (!prev) return;
+    if (!prev) { if (sortie) { const s = sortie; sortie = null; close(); s(); } return; }
     screen = prev;
     paint(SCREENS[prev]({}), 'prev');
     bind[prev] && bind[prev]({});
@@ -475,9 +477,9 @@
   function open(deps, start = 'landing', opts = {}) {
     d = deps || {};
     if (el) el.remove();
-    history = []; screen = ''; standalone = !!opts.standalone;
+    history = []; screen = ''; standalone = !!opts.standalone; sortie = opts.onExit || null;
     shell();
-    if (start !== 'landing') history.push('landing');
+    if (start !== 'landing' && !sortie) history.push('landing');
     screen = start;
     paint(SCREENS[start](opts), null);
     bind[start] && bind[start](opts);
@@ -489,6 +491,13 @@
   window.Welcome = {
     shouldOpen: () => !done() && !(window.Tutor && Tutor.signedIn()),
     open: (deps) => open(deps, 'landing'),
+    // Choix fait sur la dernière page de la présentation du téléphone : on va droit à l'écran voulu, sans l'accueil
+    // « Tout peut devenir un point de départ » (la présentation en tient lieu). onExit : « Retour » depuis cet écran.
+    start: (deps, k, onExit) => {
+      if (k === 'guest' || k === 'join') { d = deps || {}; return finish(k); }
+      if (k === 'login') email = (window.Tutor && Tutor.lastEmail()) || email;
+      open(deps, k === 'login' ? 'login' : 'signup', { onExit });
+    },
     // Écran de compte seul, par exemple depuis les réglages : 'login' ou 'signup'
     auth: (deps, start = 'login') => { email = (window.Tutor && Tutor.lastEmail()) || email; open(deps, start, { standalone: true }); },
     active: () => !!el,

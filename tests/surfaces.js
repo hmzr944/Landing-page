@@ -8,6 +8,7 @@
    - Lumière : le reflet existant (.glass::after) prend la teinte sève, au survol à la souris ; rien en mouvement réduit.
    - Repli : « contraste élevé » rend les surfaces opaques.
    Lancer depuis la racine du dépôt :  node tests/surfaces.js   (Playwright requis). */
+require('./ancienne-interface'); // interface d'avant la V2 (?flags=-v2) ; la V2 : tests/v2.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
