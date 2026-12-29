@@ -9,7 +9,7 @@ un style moderne, proche d'iOS, avec du verre et des dégradés sur la navigatio
 - **Verre.** La navigation et les commandes flottent au-dessus. Elles seules sont en verre.
 - **Contenu.** Tout ce qui se lit est posé sur des cartes opaques et arrondies.
 - **Couleur.** Chaque programme a la sienne, avec son icône. On la retrouve dans la barre latérale, sur sa carte et dans la carte du jour.
-- **Signature.** Les cernes : un cerne par notion, calculé depuis les réponses de l'apprenant. Sans donnée, pas de cerne.
+- **Signature.** L'arbre : une feuille par notion, calculée depuis les réponses de l'apprenant (il remplace les cernes depuis le 29 décembre).
 
 ## Les six skills retenus, et leur rôle
 
@@ -67,7 +67,7 @@ sur téléphone, graisse 700 ; texte 16 à 17 px. Ni l'application ni le site n'
 | Étape de leçon, réponse | La barre avance, le retour s'ouvre | 200 à 240 ms |
 | Retour d'une réponse (téléphone) | La feuille monte du bas | 340 ms |
 | Titre dans la barre (téléphone) | Fondu et 6 px | 180 à 220 ms |
-| Cernes du jour | Se tracent du cœur vers l'écorce, une fois par session | 700 ms au total |
+| Arbre du jour | Se trace une fois par session | 700 ms au total |
 
 Sur le site, les titres et les blocs ne sont plus cachés puis révélés au défilement.
 
@@ -92,6 +92,22 @@ retire les déplacements.
 
 Règles propres au téléphone : 44 px au moins pour toute action, textes d'onglet à 12 px, contenu qui passe sous la barre avec un flou progressif,
 aucune information donnée par la seule couleur.
+
+## Le thème d'Arbor (29 décembre 2026)
+
+- **Un paysage et une couleur par espace.** Aujourd'hui est vert, Mon programme bleu, Mes progrès ambre. Le haut de l'écran, l'onglet actif et les
+  collines disent où l'on est. Elles sont dessinées en SVG, sans image à charger.
+- **L'arbre.** Feuille vide : à découvrir. Claire : en cours. Pleine : retenue. Orange : à revoir. L'état est aussi écrit, jamais porté par la couleur seule.
+- **Le sombre est une forêt**, pas un noir : `#0A1C15`, `#122B21`, `#1B3A2D`.
+- **Règle technique.** Le réglage « Automatique » ne pose pas `data-theme`. Toute règle sombre existe donc aussi dans `prefers-color-scheme: dark`.
+
+Mobbin, écrans étudiés pour cette passe, pour leurs principes et sans copie : parcours d'accueil de
+[Nibble](https://mobbin.com/flows/5df9112e-cba3-41a0-bad1-cf6ea08161e6) et [Brilliant](https://mobbin.com/flows/30231b26-5284-4891-b613-193a16c55b2e) ;
+premières étapes chez [Strava](https://mobbin.com/screens/9e550f02-8d7a-4e05-be89-aae812901ec4) et
+[Monarch](https://mobbin.com/screens/368e875d-7f7c-4cf2-8ede-a3e5d222f127) ; paysage chez
+[Pi](https://mobbin.com/screens/36fcfab3-65c9-49e6-8678-40c3c42180ba) et [Calm](https://mobbin.com/screens/6f7e7e51-41d1-4694-bc72-0202e7aac5c1) ;
+cartes de parcours chez [Ahead](https://mobbin.com/screens/1ae37391-2ea3-4ad8-89dc-e146f731fce7) et
+[Noom](https://mobbin.com/screens/7328d9ae-184b-4cbf-8941-d5ed2d74a1a4).
 
 ## Références étudiées
 

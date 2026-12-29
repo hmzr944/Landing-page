@@ -13,7 +13,7 @@ Autres comparaisons : [ordinateur](img/v2-avant-apres-bureau.webp), [téléphone
 | Zone | État | Détail |
 |---|---|---|
 | Aujourd'hui | Terminé | Une carte du jour à la couleur du programme, trois suites au plus, un champ pour commencer |
-| Mon programme | Terminé | Une carte par programme : ses cernes, son état, la notion suivante |
+| Mon programme | Terminé | Une carte par programme : son arbre, son état, la notion suivante |
 | Mes progrès | Terminé | Compris, appliqué, retenu : trois anneaux sur téléphone, trois cartes sur ordinateur. L'activité est à part |
 | Notion, sommaire, carte | Terminé | L'essentiel d'abord, le reste replié |
 | Leçon et révision | Terminé | Plein écran sur téléphone ; le retour s'ouvre par le bas, la bonne réponse reste visible |
@@ -27,7 +27,7 @@ l'application n'a été supprimée ni désactivée.
 
 ## Fichiers
 
-- `js/v2.js` : les trois espaces, la barre du haut, les cernes, les anneaux. `js/visuels.js` : le levier à manipuler.
+- `js/v2.js` : les trois espaces, la barre du haut, l'arbre, les anneaux. `js/visuels.js` : le levier à manipuler.
 - `js/app.js`, `js/learn.js`, `js/v3-app.js` : branchements, feuille de retour, feuille « Plus » qui suit le doigt.
 - `styles-arbor.css` : jetons, puis une couche `arbor` qui neutralise les anciennes feuilles, puis les écrans. Cette couche utilise `!important`, car les
   anciennes feuilles en contiennent plus de 700 ; c'est une dette, à solder en retirant les anciennes feuilles.
@@ -90,10 +90,17 @@ Arbor est une application web installable. Un essai iOS existe (simulateur, `.gi
 - Textes en français seulement.
 - iPad : la mise en page fonctionne à 768 px mais n'exploite pas la largeur.
 
-**Atout** : les cernes, calculés depuis les vraies réponses. C'est une identité, pas une preuve d'unicité.
+**Atout** : l'arbre, calculé depuis les vraies réponses. C'est une identité, pas une preuve d'unicité.
+
+## Passe « parcours » du 29 décembre 2026 (branche `arbor-v2-parcours`)
+
+Audit de tous les écrans, puis correction des 17 points relevés : voir `arbor-parcours-utilisateur-audit.md`. Les 57 suites automatiques ont été lancées
+ensemble ; celles qui échouaient et celles touchées par les dernières retouches ont été relancées et passent, comme `responsive` (17 écrans, 6 largeurs).
+Contraste mesuré en clair et en sombre à 390 et 1440 px : rien sous 4,5:1. `production` a été lancée contre une copie locale, après adaptation de ses
+contrôles d'ordinateur à la barre latérale. Non lancées : `db-rls`, `ai-server`, `benchmark`, `desktop-shots`.
 
 ## Problèmes restants
 
 - Bloquants de lancement de l'audit du 11 décembre : pages légales, vente de Plus en mode test, offre Groq, envoi des e-mails.
-- La page Tarifs annonce encore une synchronisation « dès sa sortie » et un « hébergement dans l'Union européenne » : les deux sont inexacts.
+- Le parcours n'a pas été observé avec de vrais utilisateurs. Le tuteur et la synchronisation n'ont pas été rejoués contre le vrai serveur.
 - La police et le flou n'ont pas été jugés sur un vrai appareil Apple.

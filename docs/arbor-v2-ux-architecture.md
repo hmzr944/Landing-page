@@ -35,6 +35,13 @@ L'ordre de priorité existant (`homeFocus()`) est conservé : révisions dues, d
 Il s'écrit maintenant en une phrase, avec les notions concernées, la durée estimée et un bouton. Viennent ensuite trois suites au plus, en
 liste, puis le champ « Apprendre autre chose ».
 
+## Premier jour et aide (29 décembre 2026)
+
+- L'accueil guidé demande d'abord le sujet. Objectif et niveau sont facultatifs.
+- « Comment ça marche » : trois étapes, cochées d'après l'activité réelle. Le bloc disparaît quand elles sont acquises.
+- Un bouton « Aide » sur chaque écran dit à quoi il sert et quoi y faire.
+- Le nom dans le menu est celui de la page : Nouveau sujet, Créer un parcours, S'entraîner, Mon arbre, Chercher dans mes cours.
+
 ## Programme et notion
 
 Un programme s'ouvre sur son **sommaire** : chapitres, notions et leur état en toutes lettres. Une notion s'ouvre sur la prochaine étape et ce

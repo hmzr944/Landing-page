@@ -126,7 +126,7 @@
 
     // Lecture impossible (hors connexion, serveur muet) : on le dit, au lieu de faire croire que l'entreprise est vide
     if (x.panne) {
-      app.innerHTML = `${head}<div class="d2">${pageHead('', 'Vue d’ensemble', `Les données de ${d.esc(o.name)} n’ont pas pu être chargées. Rien n’est perdu : elles sont sur le serveur.`)}<p><button type="button" class="btn" data-reessayer>Réessayer</button></p></div>`;
+      app.innerHTML = `${head}<div class="d2">${pageHead('', 'Vue d’ensemble', `${navigator.onLine ? '' : 'Pas de connexion. '}Les données de ${d.esc(o.name)} n’ont pas pu être chargées. Rien n’est perdu : elles sont sur le serveur.`)}<p><button type="button" class="btn" data-reessayer>Réessayer</button></p></div>`;
       app.querySelector('[data-reessayer]').onclick = () => cockpit(app, o, head, deps);
       return;
     }

@@ -50,21 +50,24 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${n
     for (const [hash, name] of [['#/', 'accueil'], ['#/cours', 'cours'], [`#/s/${sid}`, 'fiche'], [`#/s/${sid}/${rid}/carte`, 'carte'], ['#/progression', 'progression'], ['#/methode', 'methode']]) {
       await go(page, hash, 1200);
       const L = await layout(page);
+      // barre latérale : c'est elle que le contenu ne doit pas recouvrir, et il se centre dans la place qui reste
+      const bord = await page.evaluate(() => { const r = document.querySelector('.topbar').getBoundingClientRect(); return r.height > innerHeight * 0.8 ? r.right : 0; });
+      if (bord) L.under = L.left >= bord;
       if (L.overflow || !L.under) bad.push(`${name}${L.overflow ? ' (débordement)' : ''}${!L.under ? ' (sous la barre du haut)' : ''}`);
       // sur grand écran, le contenu ne s'étire pas d'un bord à l'autre et reste centré
       // pages à colonne latérale (un cours) : c'est la colonne de lecture qui doit rester étroite ; la carte utilise tout l'écran
       if (w >= 1920 && name === 'fiche') {
         const col = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('#app .sec-head')].map((x) => x.parentElement).filter((x) => !x.closest('aside, nav, #treePane')).map((x) => x.getBoundingClientRect().width)));
         if (col > 1000) narrow.push(`${name} (colonne de ${Math.round(col)} px)`);
-      } else if (w >= 1920 && name !== 'carte' && (L.width > 1500 || Math.abs(L.left - (L.vw - L.right)) > 80)) narrow.push(`${name} (${Math.round(L.left)}–${Math.round(L.right)})`);
+      } else if (w >= 1920 && name !== 'carte' && (L.width > 1500 || Math.abs(L.left - bord - (L.vw - L.right)) > 80)) narrow.push(`${name} (${Math.round(L.left)}–${Math.round(L.right)})`);
       await shot(page, `student-${w}-${name}`);
     }
     check(`A2 ${w}×${h} : 6 écrans Student sans débordement, rien sous la barre du haut`, !bad.length, bad.join(', '));
     if (w >= 1920) check('A3 1920×1080 : contenu centré et à largeur de lecture (la carte du cours, elle, utilise tout l’écran)', !narrow.length, narrow.join(', '));
-    const nav = await page.evaluate(() => [...document.querySelectorAll('.topnav a')].filter((a) => a.getBoundingClientRect().width > 0).length);
-    check(`A4 ${w}×${h} : navigation d’ordinateur visible (Aujourd’hui, Mes cours, Progression), pas de barre basse`, nav === 3 && !(await page.isVisible('.bottom-nav')));
+    const nav = await page.evaluate(() => [...document.querySelectorAll('.a-nav a > span:first-of-type')].filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.textContent.trim()).join('|'));
+    check(`A4 ${w}×${h} : navigation d’ordinateur visible (Aujourd’hui, Mon programme, Mes progrès), pas de barre basse`, /^Aujourd’hui\|Mon programme\|Mes progrès/.test(nav) && !(await page.isVisible('.bottom-nav')));
     await go(page, '#/', 1000);
-    check(`A5 ${w}×${h} : les cinq portes d’entrée sont sur l’accueil`, (await page.$$('.st-doors .door')).length === 5);
+    check(`A5 ${w}×${h} : l’accueil propose une action et un champ pour un nouveau sujet`, (await page.$$('.a-action .btn')).length >= 1 && (await page.$$('#aQ')).length === 1);
     await page.click('#settingsBtn'); await wait(page, 500);
     const modal = await page.evaluate(() => { const r = document.querySelector('.modal').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.width <= 640; });
     check(`A6 ${w}×${h} : la fenêtre des réglages tient à l’écran`, modal);

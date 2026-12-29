@@ -38,6 +38,17 @@ Introduction (3 pages) ─ compte ou « Essayer sans compte »
 
 Écrans vérifiés sans défaut de compréhension notable : création de compte, révision, leçon d'essai, abonnement, méthode.
 
+## État des corrections (29 décembre 2026)
+
+Les 17 points sont corrigés sur la branche `arbor-v2-parcours`. Deux défauts de plus, trouvés par les tests, sont corrigés : une erreur au double
+appui sur « Terminer » en fin de leçon, et l'écran « Rejoindre une équipe » trop large sur téléphone.
+
+Ce que voit maintenant une personne qui arrive : introduction → compte ou essai → « Que veux-tu apprendre ? » → sa première leçon → l'accueil, qui
+propose l'étape suivante. L'objectif et le niveau restent disponibles, sans être imposés.
+
+Vérifié par `tests/v2.js` (V33 à V42) : contraste de l'introduction en sombre automatique, pastille, couleur de chaque espace, aide de neuf écrans, noms
+du menu, création depuis l'accueil, absence de source, version, première leçon jusqu'au bout. Espace pro hors connexion : `tests/desk2.js` (K07, K08).
+
 ## Limites
 
 Relevé fait par moi, pas par de vrais utilisateurs : la compréhension se juge en regardant deux ou trois personnes s'en servir. Les actions
