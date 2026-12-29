@@ -94,7 +94,7 @@
     const up = dessus(v), seul = v.name === 'home' && !A.state().subjects.length;
     ret.hidden = !up; if (up) { ret.href = up[0]; ret.setAttribute('aria-label', `Retour : ${up[1]}`); }
     h.classList.toggle('barre-racine', !up && !seul); h.classList.toggle('barre-marque', seul); h.classList.remove('barre-titre');
-    const t = [...app.querySelectorAll('.a-date b, h1, textarea.title-input')].find((e) => e.getClientRects().length && !e.closest('.tree-pane'));
+    const t = [...app.querySelectorAll('.a-date b, h1, textarea.title-input')].find((e) => e.getClientRects().length && !e.closest('.tree-pane') && !e.classList.contains('sr-only'));
     // carte et révision d'un programme : pas de titre dans la page, il reste donc dans la barre
     const s = v.name === 'subject' && A.state().subjects.find((x) => x.id === v.sid);
     tb.querySelector('.a-barre-t').textContent = t ? (t.value || t.textContent).trim() : s ? s.title : '';
@@ -116,7 +116,7 @@
     if (f.kind === 'review') {
       const dues = all.filter((x) => x.n.srs && x.n.srs.last != null && SRS.isDue(x.n.srs));
       const par = plan.sum.per.slice().sort((a, b) => b.list.filter(aReprendre).length - a.list.filter(aReprendre).length)[0];
-      return { s: par.s, titre: `${pl(ov.due, 'révision')} à faire aujourd’hui`, texte: `${dues.length ? `${noms(dues)}. ` : ''}${duree(min)}`, b: `<button class="btn big" data-act="session-start">Commencer la révision</button>${court}` };
+      return { s: par.s, titre: `${pl(ov.due, 'révision')} à faire aujourd’hui`, texte: `${dues.length ? `${noms(dues)}. ` : ''}${duree(min)}`, b: `<button class="btn big" data-act="session-start">Commencer la révision</button>${court}` };
     }
     if (f.kind === 'struggle') return { s: f.s, titre: esc(f.n.title), texte: `Tu l’as manquée plusieurs fois. Pousse te propose une autre explication, un exemple et un exercice ciblé.`, b: `<a class="btn big" href="${link(f.s.id, f.n.id)}">Reprendre avec Pousse</a><button class="btn ghost" data-act="session-start">Ma révision du jour</button>` };
     if (f.kind === 'lesson') return { s: f.s, titre: esc(f.n.title), texte: `Ta prochaine leçon dans ${esc(f.s.title)}. ${duree(Math.max(2, Lesson.minutes(f.n)))}`, b: `<button class="btn big" data-act="lesson-next">Commencer la leçon</button>` };

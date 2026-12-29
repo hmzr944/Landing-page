@@ -8,7 +8,11 @@
 | **Mon programme** `#/cours` | Qu'est-ce que j'apprends ? | Les programmes, leurs chapitres et notions, la leçon, Pousse |
 | **Mes progrès** `#/progression` | Qu'est-ce que je sais ? | Ce qui est compris, appliqué, retenu ; ce qui faiblit ; l'activité, à part |
 
-Sur ordinateur, la barre latérale liste aussi les programmes. Sur téléphone : les trois espaces et « Plus ».
+Sur ordinateur, la barre latérale liste aussi les programmes. Sur téléphone : les trois espaces, « Plus », et un bouton « + » pour apprendre un sujet.
+
+**Barre du haut sur téléphone et tablette.** Les trois espaces sont des racines : grand titre, recherche et réglages. Partout ailleurs, un bouton
+retour mène au niveau au-dessus (une notion ramène à son chapitre). Dans « Mon programme », la capsule contient « Importer un PDF » et « Nouveau
+programme » ; les réglages restent dans « Plus ». Pendant une révision ou une leçon, la barre d'onglets disparaît.
 
 ## Où sont passés les huit anciens espaces
 

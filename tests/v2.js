@@ -139,6 +139,23 @@ const ROUTES = ['#/', '#/cours', '#/progression', '#/explorer', '#/studio', '#/p
       check('V27 ?flags=-v2 rend l’interface précédente', await old.page.evaluate(() => !document.documentElement.classList.contains('v2') && document.querySelectorAll('#spNav .sp-nav a').length >= 8 && !document.querySelector('.a-jour')));
       await old.ctx.close();
     })(),
+    (async () => { // Téléphone : barre du haut, retour, titre replié, feuille de réponse, barre d'onglets
+      const { ctx, page, aller } = await ouvrir({ w: 390, h: 844 });
+      const etat = () => page.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; return { retour: v('.a-retour'), href: document.querySelector('.a-retour').getAttribute('href'), titre: document.documentElement.classList.contains('barre-titre'), texte: document.querySelector('.a-barre-t').textContent, onglets: v('.bottom-nav') }; });
+      await aller('#/progression'); const racine = await etat();
+      await page.evaluate(() => scrollTo(0, 500)); await page.waitForTimeout(400); const defile = await etat();
+      check('V29 un espace n’a pas de bouton retour ; son titre passe dans la barre quand on défile', !racine.retour && !racine.titre && defile.titre && defile.texte === 'Mes progrès', JSON.stringify([racine, defile]));
+      await aller('#/trophees'); const sous = await etat();
+      await page.click('.a-retour'); await page.waitForTimeout(400);
+      check('V30 ailleurs, le retour ramène au niveau au-dessus', sous.retour && await page.evaluate(() => location.hash) === '#/progression', JSON.stringify(sous));
+      await aller('#/apprendre/demo'); await page.click('[data-learn="sait-pas"]'); await page.waitForTimeout(400);
+      for (let k = 0; k < 4 && !(await page.locator('.learn-choice').count()); k++) { await page.locator('.learn-actions .btn').first().click(); await page.waitForTimeout(400); }
+      await page.locator('.learn-choice').first().click(); await page.waitForTimeout(900);
+      const f = await page.evaluate(() => { const q = document.querySelector('.learn-fb'), h = q.getBoundingClientRect().top; return { fixe: getComputedStyle(q).position === 'fixed', cache: [...document.querySelectorAll('.learn-choice.ok, .learn-choice.ko')].some((e) => e.getBoundingClientRect().bottom > h) }; });
+      check('V31 le retour d’une réponse s’ouvre par le bas sans cacher la bonne réponse', f.fixe && !f.cache, JSON.stringify(f));
+      await aller('#/reviser'); check('V32 pendant une révision, la barre d’onglets s’efface ; le retour reste', !(await etat()).onglets && (await etat()).retour);
+      await ctx.close();
+    })(),
   ]).catch((e) => check('déroulement', false, e.message.split('\n')[0]));
   check('V28 aucune erreur JavaScript', !erreurs.length, erreurs.slice(0, 6).join(' | '));
   await browser.close(); server.close();

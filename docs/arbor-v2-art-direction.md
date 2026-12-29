@@ -65,6 +65,8 @@ sur téléphone, graisse 700 ; texte 16 à 17 px. Ni l'application ni le site n'
 | Changement d'onglet (téléphone) | La pastille glisse vers l'onglet choisi | 380 ms |
 | Feuille du bas | Suit le doigt ; un geste vif la ferme ; vers le haut, elle résiste | selon le geste |
 | Étape de leçon, réponse | La barre avance, le retour s'ouvre | 200 à 240 ms |
+| Retour d'une réponse (téléphone) | La feuille monte du bas | 340 ms |
+| Titre dans la barre (téléphone) | Fondu et 6 px | 180 à 220 ms |
 | Cernes du jour | Se tracent du cœur vers l'écorce, une fois par session | 700 ms au total |
 
 Sur le site, les titres et les blocs ne sont plus cachés puis révélés au défilement.
@@ -73,6 +75,23 @@ Sur le site, les titres et les blocs ne sont plus cachés puis révélés au dé
 
 Trois replis : « réduire la transparence », « augmenter le contraste », et navigateur sans flou. Le verre devient alors opaque. « Réduire les animations »
 retire les déplacements.
+
+## Téléphone (28 décembre 2026)
+
+Écrans d'iPhone étudiés sur Mobbin, et la décision que chacun a inspirée. Rien n'est copié.
+
+| Référence | Décision dans Arbor |
+|---|---|
+| [ElevenLabs](https://mobbin.com/screens/67cbbe26-95bc-4408-8029-3f9126b859a3), [Cal AI](https://mobbin.com/screens/61178e40-0dea-465d-8537-64da93a26343) | Barre d'onglets flottante et bouton « + » rond à côté |
+| [The Outsiders](https://mobbin.com/screens/ee550909-e4d5-4508-83ec-8275853dbff9), [Crouton](https://mobbin.com/screens/b3ad203f-f9c3-492d-baf6-55d4e1e788b0) | Grand titre, sans logo ; il passe dans la barre quand on défile |
+| [Monzo, accueil](https://mobbin.com/screens/af8c8652-b2d3-453c-9ced-b0e0b9d82124) | Boutons du haut réunis dans une capsule de verre |
+| [Monzo, cours](https://mobbin.com/screens/3de45a06-2a6b-412c-8d28-c129deeffa68), [Acorns](https://mobbin.com/screens/c50e439a-6caf-49f2-b34b-028fa4e87eac) | Listes groupées : icône, titre, détail, chevron |
+| [Alan](https://mobbin.com/screens/0beb6ddd-93bb-49de-bb61-ce71c2017e76), [Quizlet](https://mobbin.com/screens/4f303c97-3a12-49ee-83ab-97254c04e17b), [Speechify](https://mobbin.com/screens/b8dd9a51-9814-4b51-80a4-3b180ce9f88c) | Le retour d'une réponse s'ouvre par le bas, avec « Continuer » en pleine largeur |
+| [Quizlet, accueil](https://mobbin.com/screens/15f84fb7-e67c-4483-b5d5-c5650540b051) | Champ en capsule, une seule reprise mise en avant |
+| [Mindvalley, progrès](https://mobbin.com/screens/cce2d6e8-e3ab-4ba5-bec6-ac64814b2243) | À éviter : une grille de compteurs d'activité. Arbor montre trois anneaux de preuves |
+
+Règles propres au téléphone : 44 px au moins pour toute action, textes d'onglet à 12 px, contenu qui passe sous la barre avec un flou progressif,
+aucune information donnée par la seule couleur.
 
 ## Références étudiées
 

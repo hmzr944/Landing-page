@@ -606,7 +606,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0A0F
   .v2:not(.in-org) .topbar .topbar-actions .icon-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; border-radius: var(--a-rond) !important; background: none !important; box-shadow: none !important; color: var(--a-encre) !important; font-size: 1.25rem !important; }
   .v2:not(.in-org) .topbar .a-retour { width: 44px !important; height: 44px !important; border-radius: var(--a-rond) !important; background: var(--a-doux) !important; box-shadow: var(--a-doux-ombre) !important; color: var(--a-encre) !important; font-size: 1.25rem !important; }
   .v2:not(.in-org)[data-ecran='courses'] .topbar .topbar-actions { display: none !important; }
-  .v2:not(.in-org)[data-ecran='study'] .bottom-nav { display: none !important; }
+  .v2:not(.in-org)[data-ecran='study']:has(.study-card):not(:has(.summary)) .bottom-nav { display: none !important; }
   .v2:not(.in-org) .toasts { top: calc(8px + env(safe-area-inset-top)) !important; bottom: auto !important; }
   .v2:not(.in-org) .trophy-pop { inset: calc(8px + env(safe-area-inset-top)) auto auto 50% !important; }
   .v2:not(.in-org) #app .back-link, .v2:not(.in-org) #app .crumbs { display: none !important; }
@@ -629,6 +629,7 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0A0F
   .v2:not(.in-org) #app .courses-page .row-btns .btn i { display: block !important; font-size: 1.25rem !important; }
   .v2:not(.in-org) #app .courses-page .row-btns .btn span { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
   .v2:not(.in-org).barre-racine #app .page-head { margin: -52px 0 20px !important; min-height: 44px !important; display: flex !important; align-items: center !important; }
+  .v2:not(.in-org).barre-racine #app .progress-page .page-head { margin-top: -52px !important; margin-bottom: 8px !important; padding: 0 !important; height: 44px !important; }
   .v2:not(.in-org).barre-racine #app .page-head h1 { font-size: 2rem !important; line-height: 44px !important; }
   .v2:not(.in-org) #app :is(.d2-head, .study-head, .method-head) { margin-top: 0 !important; }
   .v2:not(.in-org) #app .a-date { margin: -56px 0 0 !important; }
@@ -670,7 +671,18 @@ html.v2.v2[data-theme='dark']:not(.in-org) { color-scheme: dark; --a-fond: #0A0F
   .v2:not(.in-org) #app .sp-subs small { grid-column: 2 !important; text-align: left !important; margin: 0 !important; }
   .v2:not(.in-org) #app .bill-now .row-btns { display: grid !important; gap: 8px !important; }
 }
+@media (min-width: 1024px) {
+  .v2:not(.in-org) .tp-foot { gap: 4px !important; padding-inline: 8px !important; }
+  .v2:not(.in-org) .tp-foot .btn { flex: 1 1 auto !important; padding-inline: 6px !important; letter-spacing: -.01em !important; }
+}
+@media (max-width: 389px) {
+  .v2:not(.in-org) #app .ask-actions .btn i { display: none !important; }
+  .v2:not(.in-org) #app .ask-actions .btn { font-size: 1rem !important; }
+  .v2:not(.in-org) #app .practice-card { padding-inline: 16px !important; }
+}
 @media (max-width: 359px) {
+  .v2:not(.in-org) #app .ask-actions { display: grid !important; }
+  .v2:not(.in-org) #app .practice-card .row-btns { grid-template-columns: minmax(0, 1fr) !important; }
   .v2:not(.in-org) #app .a-action h1 { font-size: 1.5rem !important; }
   .v2:not(.in-org).barre-racine #app .page-head h1 { font-size: 1.625rem !important; }
   .v2:not(.in-org) #app .btn.big { padding-inline: 12px !important; }
@@ -941,7 +953,7 @@ html[data-theme='dark'].v2 [style*='--pc'] { --pc-i: color-mix(in oklab, var(--p
 .v2 .a-action figure { width: 320px; }
 .v2 .a-action figcaption { color: #fff; margin-top: 12px; padding: 12px 16px; border-radius: 18px; background: rgb(4 24 16 / .44); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22); }
 .v2 .a-action figcaption b { color: #fff; }
-.v2 .a-action .k-rep { color: #FFD3A1; }
+.v2 .a-action .k-rep { color: #FFE3C2; }
 .v2 .a-action ::selection { background: rgb(255 255 255 / .3); color: #fff; }
 .v2 .a-deux { gap: 24px; }
 .v2 .a-deux > section > h2, .v2 .a-demande label { font-size: 1.375rem; font-weight: 680; letter-spacing: -.018em; padding-left: 4px; }
@@ -1005,7 +1017,7 @@ html[data-theme='dark'].v2 .a-faits b { color: color-mix(in oklab, var(--t) 60%,
 @media (max-width: 699px) {
   .v2 .courses-page .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
   .v2 .a-jour { gap: 32px; }
-  .v2 .a-action { min-height: 0; margin-inline: 0; padding: 28px 24px 20px; border-radius: 32px; background: radial-gradient(120% 60% at 90% 100%, color-mix(in oklab, var(--pc, #15694A) 45%, #F4C46E) 0%, transparent 72%), radial-gradient(110% 60% at 20% 88%, color-mix(in oklab, var(--pc, #15694A) 74%, #B9F2C9) 0%, transparent 72%), linear-gradient(170deg, var(--f), var(--m) 60%); }
+  .v2 .a-action { min-height: 0; margin-inline: 0; padding: 28px 24px 20px; border-radius: 32px; background: radial-gradient(120% 60% at 90% 100%, color-mix(in oklab, color-mix(in oklab, var(--pc, #15694A) 74%, #F4C46E) 72%, #06140D) 0%, transparent 72%), radial-gradient(110% 60% at 20% 88%, color-mix(in oklab, color-mix(in oklab, var(--pc, #15694A) 88%, #B9F2C9) 78%, #06140D) 0%, transparent 72%), linear-gradient(170deg, var(--f), var(--m) 60%); }
   .v2 .a-action figure { width: auto; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
   .v2 .a-action figure svg { width: 116px; height: 116px; }
   .v2 .a-action figcaption { margin: 0; }
@@ -1064,7 +1076,7 @@ html[data-theme='dark'].v2 .a-faits b { color: color-mix(in oklab, var(--t) 60%,
   .v2 .a-action figcaption :is(b, .k-un) { display: none; }
   .v2 .a-deux { gap: 32px; }
   .v2 .a-demande > div:first-of-type { position: relative; display: block; }
-  .v2 .a-demande .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v2 .a-demande .btn span { font-size: 1rem; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .v2 .a-demande .btn i { display: block; }
   .v2 .a-portes { flex-wrap: nowrap; overflow-x: auto; margin: 12px -20px -4px; padding: 0 20px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 20px; overscroll-behavior-x: contain; }
   .v2 .a-portes::-webkit-scrollbar { display: none; }
